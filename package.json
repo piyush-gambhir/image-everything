@@ -2,7 +2,7 @@
   "name": "image-everything",
   "version": "0.2.3",
   "private": true,
-  "packageManager": "pnpm@12.15.0",
+  "packageManager": "pnpm@12.23.0",
   "engines": {
     "node": "26.x"
   },
@@ -25,7 +25,7 @@
   },
   "devDependencies": {
     "husky": "^9.1.7",
-    "lint-staged": "^17.6.1",
+    "lint-staged": "^17.6.3",
     "turbo": "^2.11.13"
   },
   "lint-staged": {
