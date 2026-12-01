@@ -3,9 +3,8 @@
 import { readFile, readdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
-const root = fileURLToPath(new URL("../", import.meta.url));
+const root = path.resolve(import.meta.dirname, "..");
 const require = createRequire(
   new URL("../backend/package.json", import.meta.url),
 );

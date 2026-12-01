@@ -5,75 +5,75 @@ import {
   videoFileTypes,
 } from "@/utils/zod/file-types"
 
-const emailSchema = z.string().email({ message: "Invalid email address" })
+const emailSchema = z.email({ error: "Invalid email address" })
 
-const urlSchema = z.string().url({ message: "Invalid URL" })
+const urlSchema = z.url({ error: "Invalid URL" })
 
-const stringSchema = z.string().min(1, { message: "String cannot be empty" })
+const stringSchema = z.string().min(1, { error: "String cannot be empty" })
 
-const numberSchema = z.number().min(0, { message: "Number must be positive" })
+const numberSchema = z.number().min(0, { error: "Number must be positive" })
 
-const integerSchema = z.number().int({ message: "Value must be an integer" })
+const integerSchema = z.number().int({ error: "Value must be an integer" })
 
-const dateSchema = z.date({ message: "Invalid date" })
+const dateSchema = z.date({ error: "Invalid date" })
 
 const stringArraySchema = z.array(z.string(), {
-  message: "Array must contain strings",
+  error: "Array must contain strings",
 })
 
 const passwordSchema = z
   .string()
-  .min(8, { message: "Password must be at least 8 characters long" })
-  .max(16, { message: "Password must be no more than 16 characters long" })
+  .min(8, { error: "Password must be at least 8 characters long" })
+  .max(16, { error: "Password must be no more than 16 characters long" })
   .regex(/[a-z]/, {
-    message: "Password must contain at least one lowercase letter",
+    error: "Password must contain at least one lowercase letter",
   })
   .regex(/[A-Z]/, {
-    message: "Password must contain at least one uppercase letter",
+    error: "Password must contain at least one uppercase letter",
   })
-  .regex(/\d/, { message: "Password must contain at least one number" })
+  .regex(/\d/, { error: "Password must contain at least one number" })
   .regex(/[@$!%*?&]/, {
-    message:
+    error:
       "Password must contain at least one special character (@, $, !, %, *, ?, &)",
   })
 
 const createImageFileSchema = (maxFileSize: number, allowedTypes: string[]) =>
   z.object({
     type: z.string().refine((type) => allowedTypes.includes(type), {
-      message: `Invalid image type. Only ${allowedTypes.join(", ")} are allowed.`,
+      error: `Invalid image type. Only ${allowedTypes.join(", ")} are allowed.`,
     }),
     size: z.number().refine((size) => size <= maxFileSize, {
-      message: `File size should be less than ${maxFileSize / (1024 * 1024)} MB.`,
+      error: `File size should be less than ${maxFileSize / (1024 * 1024)} MB.`,
     }),
   })
 
 const createVideoFileSchema = (maxFileSize: number, allowedTypes: string[]) =>
   z.object({
     type: z.string().refine((type) => allowedTypes.includes(type), {
-      message: `Invalid video type. Only ${allowedTypes.join(", ")} are allowed.`,
+      error: `Invalid video type. Only ${allowedTypes.join(", ")} are allowed.`,
     }),
     size: z.number().refine((size) => size <= maxFileSize, {
-      message: `File size should be less than ${maxFileSize / (1024 * 1024)} MB.`,
+      error: `File size should be less than ${maxFileSize / (1024 * 1024)} MB.`,
     }),
   })
 
 const createAudioFileSchema = (maxFileSize: number, allowedTypes: string[]) =>
   z.object({
     type: z.string().refine((type) => allowedTypes.includes(type), {
-      message: `Invalid audio type. Only ${allowedTypes.join(", ")} are allowed.`,
+      error: `Invalid audio type. Only ${allowedTypes.join(", ")} are allowed.`,
     }),
     size: z.number().refine((size) => size <= maxFileSize, {
-      message: `File size should be less than ${maxFileSize / (1024 * 1024)} MB.`,
+      error: `File size should be less than ${maxFileSize / (1024 * 1024)} MB.`,
     }),
   })
 
 const createPDFFileSchema = (maxFileSize: number, allowedTypes: string[]) =>
   z.object({
     type: z.string().refine((type) => allowedTypes.includes(type), {
-      message: `Invalid PDF type. Only ${allowedTypes.join(", ")} are allowed.`,
+      error: `Invalid PDF type. Only ${allowedTypes.join(", ")} are allowed.`,
     }),
     size: z.number().refine((size) => size <= maxFileSize, {
-      message: `File size should be less than ${maxFileSize / (1024 * 1024)} MB.`,
+      error: `File size should be less than ${maxFileSize / (1024 * 1024)} MB.`,
     }),
   })
 

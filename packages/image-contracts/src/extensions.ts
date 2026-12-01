@@ -28,7 +28,7 @@ export const ColorSpaceOptionsSchema = output
       value.format === "tiff",
     {
       path: ["format"],
-      message: "CMYK requires JPEG or TIFF output",
+      error: "CMYK requires JPEG or TIFF output",
     },
   );
 export const ExtractChannelOptionsSchema = output.extend({
@@ -53,7 +53,7 @@ export const LevelsOptionsSchema = output
   })
   .refine((value) => value.black < value.white, {
     path: ["white"],
-    message: "White point must exceed black point",
+    error: "White point must exceed black point",
   });
 export const ColorMatrixOptionsSchema = output.extend({
   matrix: z
@@ -101,7 +101,7 @@ export const AffineOptionsSchema = output
   })
   .refine((value) => Math.abs(value.a * value.d - value.b * value.c) >= 0.01, {
     path: ["a"],
-    message:
+    error:
       "Affine matrix must be invertible (absolute determinant at least 0.01)",
   });
 export const VignetteOptionsSchema = output.extend({
@@ -133,7 +133,7 @@ export const SliceOptionsSchema = z
     format: z.enum(["png", "jpeg", "webp"]).default("png"),
   })
   .refine((value) => value.columns * value.rows <= 20, {
-    message: "At most 20 tiles may be generated",
+    error: "At most 20 tiles may be generated",
   });
 export const SpriteSheetOptionsSchema = z.object({
   cellWidth: dimension.default(64),
@@ -156,13 +156,13 @@ export const IconSetOptionsSchema = z
   })
   .refine((value) => new Set(value.sizes).size === value.sizes.length, {
     path: ["sizes"],
-    message: "Icon sizes must be unique",
+    error: "Icon sizes must be unique",
   })
   .refine(
     (value) => !value.includeIco || value.sizes.some((size) => size <= 256),
     {
       path: ["sizes"],
-      message: "ICO output needs at least one size at or below 256",
+      error: "ICO output needs at least one size at or below 256",
     },
   );
 export const PixelInspectOptionsSchema = z.object({

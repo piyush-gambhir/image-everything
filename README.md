@@ -61,7 +61,7 @@ builds, verification, and publishing workflows. See [workers](workers/README.md)
 
 ## Quickstart
 
-Requirements: Node 26 (26.13.1 or newer) and pnpm 12.23.0.
+Requirements: Node 26 (26.13.1 or newer) and pnpm 12.25.1.
 
 ```bash
 pnpm install

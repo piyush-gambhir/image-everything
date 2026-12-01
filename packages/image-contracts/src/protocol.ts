@@ -48,7 +48,7 @@ export const ValidationIssueSchema = z.object({
 });
 
 export const ProblemSchema = z.object({
-  type: z.string().url(),
+  type: z.url(),
   title: z.string().min(1),
   status: z.number().int().min(400).max(599),
   code: ErrorCodeSchema,

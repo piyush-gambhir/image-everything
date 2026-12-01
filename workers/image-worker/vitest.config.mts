@@ -3,7 +3,7 @@ import path from "node:path";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
-  root: __dirname,
+  root: import.meta.dirname,
   test: {
     environment: "node",
     include: ["__tests__/**/*.test.ts"],
@@ -15,7 +15,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@image-everything/contracts": path.resolve(
-        __dirname,
+        import.meta.dirname,
         "../../packages/image-contracts/src/index.ts",
       ),
     },

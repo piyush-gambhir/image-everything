@@ -1,8 +1,8 @@
-import type { z, ZodTypeAny } from "zod";
+import type { z } from "zod";
 
 import { ProblemException, problem } from "@/shared/problem";
 
-export function parseOptions<T extends ZodTypeAny>(
+export function parseOptions<T extends z.ZodType>(
   raw: string | undefined,
   schema: T,
 ): z.infer<T> {
