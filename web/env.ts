@@ -7,8 +7,8 @@ export const env = createEnv({
     NODE_ENV: z.enum(["development", "test", "production"]),
   },
   client: {
-    NEXT_PUBLIC_APP_URL: z.string().url().optional(),
-    NEXT_PUBLIC_API_URL: z.string().url().optional(),
+    NEXT_PUBLIC_APP_URL: z.url().optional(),
+    NEXT_PUBLIC_API_URL: z.url().optional(),
     NEXT_PUBLIC_API_KEY: z.string().min(1).optional(),
   },
   runtimeEnv: {

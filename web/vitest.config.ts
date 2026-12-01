@@ -23,16 +23,16 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./"),
-      "@/app": path.resolve(__dirname, "./app"),
-      "@/hooks": path.resolve(__dirname, "./hooks"),
-      "@/utils": path.resolve(__dirname, "./utils"),
-      "@/components": path.resolve(__dirname, "./components"),
+      "@": path.resolve(import.meta.dirname, "./"),
+      "@/app": path.resolve(import.meta.dirname, "./app"),
+      "@/hooks": path.resolve(import.meta.dirname, "./hooks"),
+      "@/utils": path.resolve(import.meta.dirname, "./utils"),
+      "@/components": path.resolve(import.meta.dirname, "./components"),
       "@image-everything/contracts": path.resolve(
-        __dirname,
+        import.meta.dirname,
         "../packages/image-contracts/src/index.ts"
       ),
-      zod: path.resolve(__dirname, "./node_modules/zod/index.js"),
+      zod: path.resolve(import.meta.dirname, "./node_modules/zod/index.js"),
     },
   },
 })

@@ -15,12 +15,12 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./src"),
+      "@": path.resolve(import.meta.dirname, "./src"),
       "@image-everything/contracts": path.resolve(
-        __dirname,
+        import.meta.dirname,
         "../packages/image-contracts/src/index.ts",
       ),
-      zod: path.resolve(__dirname, "./node_modules/zod/index.js"),
+      zod: path.resolve(import.meta.dirname, "./node_modules/zod/index.js"),
     },
   },
 });

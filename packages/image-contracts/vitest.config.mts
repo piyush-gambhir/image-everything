@@ -6,14 +6,19 @@ const dependencyFallback =
   process.env.IMAGE_EVERYTHING_TEST_DEPENDENCY_FALLBACK === "1";
 
 export default defineConfig({
-  root: __dirname,
+  root: import.meta.dirname,
   test: {
     environment: "node",
     include: ["__tests__/**/*.test.ts"],
   },
   resolve: {
     alias: dependencyFallback
-      ? { zod: path.resolve(__dirname, "../../backend/node_modules/zod") }
+      ? {
+          zod: path.resolve(
+            import.meta.dirname,
+            "../../backend/node_modules/zod",
+          ),
+        }
       : {},
   },
 });

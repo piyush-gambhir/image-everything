@@ -61,7 +61,7 @@ export const CompressToSizeOptionsSchema = z
   })
   .refine((value) => value.minQuality <= value.maxQuality, {
     path: ["minQuality"],
-    message: "minQuality must be less than or equal to maxQuality",
+    error: "minQuality must be less than or equal to maxQuality",
   });
 
 export const ResizeOptionsSchema = z
@@ -137,7 +137,7 @@ export const EncodeOptionsSchema = ConvertOptionsSchema.extend({
     MAX_RAW_BYTES,
   {
     path: ["width"],
-    message: `Raw pixel data may not exceed ${MAX_RAW_BYTES} bytes`,
+    error: `Raw pixel data may not exceed ${MAX_RAW_BYTES} bytes`,
   },
 );
 export const ToBase64OptionsSchema = z.object({
@@ -172,7 +172,7 @@ export const ResponsiveOptionsSchema = z
       value.widths.length * value.formats.length <=
       LIMITS.maxResponsiveVariants,
     {
-      message: `At most ${LIMITS.maxResponsiveVariants} responsive variants are allowed`,
+      error: `At most ${LIMITS.maxResponsiveVariants} responsive variants are allowed`,
     },
   );
 
@@ -229,7 +229,7 @@ export const ExtendOptionsSchema = z
     background: HexColorSchema.default("#00000000"),
   })
   .refine((value) => value.top + value.right + value.bottom + value.left > 0, {
-    message: "At least one edge must be extended",
+    error: "At least one edge must be extended",
   });
 
 export const AlphaOptionsSchema = z.discriminatedUnion("action", [
@@ -261,7 +261,7 @@ export const NormalizeOptionsSchema = z.discriminatedUnion("mode", [
       upper: z.number().min(1).max(100).default(99),
     })
     .refine((value) => value.lower < value.upper, {
-      message: "lower must be less than upper",
+      error: "lower must be less than upper",
     }),
   z.object({
     mode: z.literal("clahe"),
@@ -379,7 +379,7 @@ const metadataEditFields = {
   copyright: z.string().trim().max(500).optional(),
   description: z.string().trim().max(2000).optional(),
   software: z.string().trim().max(200).optional(),
-  capturedAt: z.string().datetime({ offset: true }).optional(),
+  capturedAt: z.iso.datetime({ offset: true }).optional(),
   density: z.number().int().min(1).max(100_000).optional(),
   preserveExisting: z.boolean().default(false),
 };
@@ -394,7 +394,7 @@ export const MetadataEditOptionsSchema = MetadataEditFieldsSchema.refine(
     value.software !== undefined ||
     value.capturedAt !== undefined ||
     value.density !== undefined,
-  { message: "Provide at least one metadata field to edit" },
+  { error: "Provide at least one metadata field to edit" },
 );
 
 export const StatsOptionsSchema = z.object({

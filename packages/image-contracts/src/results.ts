@@ -3,7 +3,7 @@ import { z } from "zod";
 import { InputFormatSchema, OutputFormatSchema } from "./formats";
 import { ProblemSchema } from "./protocol";
 
-const NullableFiniteSchema = z.number().finite().nullable();
+const NullableFiniteSchema = z.number().nullable();
 
 export const MetadataCategoryItemSchema = z.object({
   label: z.string(),

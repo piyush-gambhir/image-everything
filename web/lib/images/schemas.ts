@@ -26,7 +26,7 @@ export const resizeOptionsSchema = z
     withoutEnlargement: z.boolean().optional(),
   })
   .refine((d) => d.width !== undefined || d.height !== undefined, {
-    message: "At least one of width or height must be provided",
+    error: "At least one of width or height must be provided",
   })
 
 export const convertOptionsSchema = z.object({
