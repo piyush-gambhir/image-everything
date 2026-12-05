@@ -53,6 +53,11 @@ jobs:
           docker build -f backend/Dockerfile -t image-api:ci .
           docker run --rm --entrypoint node image-worker:ci -e 'if(!require("fs").readFileSync("/app/LICENSE","utf8").includes("MIT License"))process.exit(1)'
           docker run --rm --entrypoint node image-api:ci -e 'if(!require("fs").readFileSync("/app/LICENSE","utf8").includes("MIT License"))process.exit(1)'
+      - name: Build Lambda image
+        # The Lambda Web Adapter image comes from ECR Public, which rate-limits
+        # GitHub's shared runners; set the BUILD_LAMBDA_IMAGE variable to run this.
+        if: vars.BUILD_LAMBDA_IMAGE == 'true'
+        run: docker build --target lambda -f workers/image-worker/Dockerfile -t image-worker-lambda:ci .
       - name: Start gateway and private worker
         run: |
           docker network create image-runtime-ci
