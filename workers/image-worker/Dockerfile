@@ -7,7 +7,7 @@ ARG LAMBDA_ADAPTER_IMAGE=public.ecr.aws/awsguru/aws-lambda-adapter:1.1.0@sha256:
 FROM ${LAMBDA_ADAPTER_IMAGE} AS lambda-adapter
 
 
-FROM --platform=$BUILDPLATFORM node:26.14.0-bookworm-slim AS prepare
+FROM --platform=$BUILDPLATFORM node:26.15.0-bookworm-slim AS prepare
 RUN npm install --global --allow-scripts=pnpm pnpm@12.25.1
 ENV PNPM_HOME=/pnpm
 ENV PATH=$PNPM_HOME/bin:$PNPM_HOME:$PATH
@@ -18,7 +18,7 @@ RUN pnpm add -g turbo@^2
 COPY . .
 RUN turbo prune @image-everything/image-worker --docker
 
-FROM node:26.14.0-bookworm-slim AS base
+FROM node:26.15.0-bookworm-slim AS base
 ENV PNPM_HOME=/pnpm
 ENV PATH=$PNPM_HOME/bin:$PNPM_HOME:$PATH
 WORKDIR /app
@@ -39,7 +39,7 @@ RUN --mount=type=secret,id=turbo_token \
 
 RUN pnpm --filter @image-everything/image-worker deploy --prod /image-worker
 
-FROM node:26.14.0-bookworm-slim AS app
+FROM node:26.15.0-bookworm-slim AS app
 ENV NODE_ENV=production
 ENV PORT=3020
 WORKDIR /app
