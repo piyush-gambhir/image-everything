@@ -1,11 +1,10 @@
 import { RootProvider } from "fumadocs-ui/provider/next"
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
 
 import SearchDialog from "@/components/search-dialog"
 import { Toaster } from "@/components/ui/sonner"
 import { env } from "@/env"
-import { TOOL_IDS } from "@image-everything/contracts"
 
 import "./globals.css"
 
@@ -39,28 +38,29 @@ export const metadata: Metadata = {
     "Sharp API",
     "open source image tools",
   ],
+  alternates: { canonical: "./" },
   openGraph: {
     type: "website",
     siteName: "Image Everything",
-    title: "Image Everything — every image tool in one place",
-    description: `${TOOL_IDS.length} functional still-image tools and the same versioned REST API for every common image job.`,
-    url: siteUrl,
+    url: "./",
     images: [
       {
         url: "/og.png",
-        width: 1731,
-        height: 909,
-        alt: "Image Everything — Every image job. One clean workspace.",
+        width: 1200,
+        height: 630,
+        alt: "Edit images by hand or by API",
       },
     ],
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Image Everything — every image tool in one place",
-    description: `${TOOL_IDS.length} functional still-image tools and the same versioned REST API for every common image job.`,
-    images: ["/og.png"],
-  },
+  twitter: { card: "summary_large_image", images: ["/og.png"] },
   robots: { index: true, follow: true },
+}
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+  ],
 }
 
 export default function RootLayout({

@@ -14,7 +14,7 @@ export function SiteHeader() {
   const tool = resolvedSlug ? getToolBySlug(resolvedSlug) : undefined
 
   return (
-    <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center gap-3 border-b bg-background/90 px-4 backdrop-blur-md sm:px-6">
+    <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center gap-3 border-b bg-background/90 px-4 backdrop-blur-md sm:px-8">
       <SidebarTrigger className="-ml-1" />
       <nav
         aria-label="Breadcrumb"

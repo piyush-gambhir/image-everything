@@ -27,12 +27,6 @@ export async function generateMetadata({
   return {
     title: tool.title,
     description: tool.description,
-    alternates: { canonical: `/${tool.slug}` },
-    openGraph: {
-      title: `${tool.title} · Image Everything`,
-      description: tool.description,
-      url: `/${tool.slug}`,
-    },
   }
 }
 
