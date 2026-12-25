@@ -1,10 +1,11 @@
 "use client"
 
-import { BookOpen, GitFork, Images, Search } from "lucide-react"
+import { BookOpen, LayoutGrid, Search } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import * as React from "react"
 
+import { Mark } from "@/components/wordmark"
 import { Input } from "@/components/ui/input"
 import {
   Sidebar,
@@ -18,6 +19,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
+import { site } from "@/lib/site"
 import { CATEGORY_META, TOOL_MANIFEST } from "@/lib/tools/manifest"
 import { TOOL_ICON_REGISTRY } from "@/lib/tools/registry"
 import { TOOL_CATEGORIES } from "@/lib/tools/types"
@@ -40,17 +42,12 @@ export function AppSidebar() {
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" asChild isActive={pathname === "/"}>
-              <Link href="/">
-                <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                  <Images className="size-4" />
-                </div>
-                <div className="flex flex-col gap-0.5 leading-none">
-                  <span className="font-semibold">Image Everything</span>
-                  <span className="text-xs text-muted-foreground">
-                    {TOOL_MANIFEST.length} still-image tools
-                  </span>
-                </div>
+            <SidebarMenuButton size="lg" asChild>
+              <Link href="/" aria-label={`${site.name} home`}>
+                <Mark className="size-6! shrink-0" />
+                <span className="text-[0.9375rem] font-semibold tracking-[-0.015em]">
+                  {site.name}
+                </span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -62,17 +59,33 @@ export function AppSidebar() {
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Find a tool…"
             aria-label="Search sidebar tools"
-            className="h-8 pl-8 text-xs"
+            className="h-9 bg-surface-2 pl-8 text-sm"
           />
         </div>
       </SidebarHeader>
       <SidebarContent>
+        <SidebarGroup className="pb-0">
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname === "/tools"}
+                tooltip="All tools"
+              >
+                <Link href="/tools">
+                  <LayoutGrid className="size-4" />
+                  <span>All tools</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroup>
         {TOOL_CATEGORIES.map((category) => {
           const tools = filtered.filter((tool) => tool.category === category)
           if (tools.length === 0) return null
           return (
             <SidebarGroup key={category}>
-              <SidebarGroupLabel>
+              <SidebarGroupLabel className="text-[13px] font-semibold text-foreground">
                 {CATEGORY_META[category].label}
               </SidebarGroupLabel>
               <SidebarGroupContent>
@@ -111,27 +124,11 @@ export function AppSidebar() {
       <SidebarFooter>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton
-              asChild
-              isActive={pathname === "/api-reference"}
-              tooltip="API Reference"
-            >
-              <Link href="/api-reference">
+            <SidebarMenuButton asChild tooltip="API reference">
+              <Link href="/docs/api-reference">
                 <BookOpen className="size-4" />
-                <span>API Reference</span>
+                <span>API reference</span>
               </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-          <SidebarMenuItem>
-            <SidebarMenuButton asChild tooltip="GitHub">
-              <a
-                href="https://github.com/piyush-gambhir/image-everything"
-                target="_blank"
-                rel="noreferrer"
-              >
-                <GitFork className="size-4" />
-                <span>GitHub</span>
-              </a>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

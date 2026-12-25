@@ -1,0 +1,62 @@
+---
+title: Raw pixels and Base64
+description: Move images in and out of formats that code can work with.
+---
+
+## Read raw pixels
+
+`decode` turns an image into a ZIP with two files.
+
+```bash
+curl --fail-with-body http://localhost:3001/api/v2/images/decode \
+  -H "Authorization: Bearer $API_KEY" \
+  -F file=@photo.png \
+  -F 'options={"channels":"rgba"}' \
+  -o decoded.zip
+```
+
+- `pixels.raw` holds 8-bit RGB or RGBA values, row by row, with no padding between rows. Alpha is not premultiplied.
+- `manifest.json` holds the width, height, channels, stride and byte length.
+
+## Write raw pixels
+
+`encode` does the reverse. Use the width and height from `manifest.json`:
+
+```bash
+curl --fail-with-body http://localhost:3001/api/v2/images/encode \
+  -H "Authorization: Bearer $API_KEY" \
+  -F file=@pixels.raw \
+  -F 'options={"width":640,"height":480,"channels":"rgba","format":"png","lossless":true}' \
+  -o restored.png
+```
+
+The file must contain exactly `width × height × channels` bytes. Raw data is limited to 25 MiB and 20,000 pixels per side.
+
+<Callout>
+  These endpoints work with pixel buffers. They do not read camera RAW files.
+</Callout>
+
+## Convert to Base64
+
+```bash
+curl --fail-with-body http://localhost:3001/api/v2/images/to-base64 \
+  -H "Authorization: Bearer $API_KEY" \
+  -F file=@photo.png \
+  -F 'options={"dataUrl":true}'
+```
+
+The JSON response has `data`, `encoding`, `format`, `contentType` and `bytes`. The original file bytes are kept as they are, including metadata.
+
+## Convert from Base64
+
+Upload a text file with Base64 or an image data URL:
+
+```bash
+curl --fail-with-body http://localhost:3001/api/v2/images/from-base64 \
+  -H "Authorization: Bearer $API_KEY" \
+  -F file=@image.txt \
+  -F 'options={"format":"webp","quality":85}' \
+  -o decoded.webp
+```
+
+The image is encoded again and its metadata is removed. Links to remote images are not fetched.

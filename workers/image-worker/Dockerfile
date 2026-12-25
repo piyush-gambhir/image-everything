@@ -8,7 +8,7 @@ FROM ${LAMBDA_ADAPTER_IMAGE} AS lambda-adapter
 
 
 FROM --platform=$BUILDPLATFORM node:26.15.1-bookworm-slim AS prepare
-RUN npm install --global --allow-scripts=pnpm pnpm@12.25.1
+RUN npm install --global --allow-scripts=pnpm pnpm@12.30.1
 ENV PNPM_HOME=/pnpm
 ENV PATH=$PNPM_HOME/bin:$PNPM_HOME:$PATH
 ENV TURBO_TELEMETRY_DISABLED=1
@@ -22,7 +22,7 @@ FROM node:26.15.1-bookworm-slim AS base
 ENV PNPM_HOME=/pnpm
 ENV PATH=$PNPM_HOME/bin:$PNPM_HOME:$PATH
 WORKDIR /app
-RUN npm install --global --allow-scripts=pnpm pnpm@12.25.1
+RUN npm install --global --allow-scripts=pnpm pnpm@12.30.1
 
 FROM base AS dependencies
 COPY --from=prepare /app/out/json/ ./

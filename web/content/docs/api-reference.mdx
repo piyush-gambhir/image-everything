@@ -1,0 +1,57 @@
+---
+title: API reference
+description: Request format, response headers, errors and every endpoint.
+---
+
+The base URL is your API server followed by `/api/v2`. With the default setup, that is `http://localhost:3001/api/v2`.
+
+## Requests
+
+Send `multipart/form-data` with `POST`.
+
+| Field     | Used by                                                          |
+| --------- | ---------------------------------------------------------------- |
+| `file`    | Tools that take one image, raw file or text file                 |
+| `files`   | Batch, collage and sprite sheet. Repeat the field for each image |
+| `other`   | Compare, as the second image                                     |
+| `overlay` | Watermark, when the watermark is an image                        |
+| `options` | All tools. A JSON object sent as a string                        |
+
+## Authentication
+
+If the server has an `API_KEY`, send it as a bearer token:
+
+```http
+Authorization: Bearer YOUR_API_KEY
+```
+
+Health checks and `/api/v2/capabilities` never need a key.
+
+## Responses
+
+A tool returns an image, a ZIP or JSON. Image responses include these headers:
+
+| Header                              | Meaning                           |
+| ----------------------------------- | --------------------------------- |
+| `X-Output-Format`                   | Format of the result              |
+| `X-Output-Width`, `X-Output-Height` | Size in pixels                    |
+| `X-Output-Size`                     | Size in bytes                     |
+| `Content-Disposition`               | A safe file name for the download |
+
+Errors use `application/problem+json`. A `503` with the code `WORKER_UNAVAILABLE` means the server is busy, and you can try again.
+
+## Endpoints
+
+Open an endpoint to see its options, defaults and allowed values.
+
+<EndpointList />
+
+## Other endpoints
+
+| Endpoint                   | Returns                                    |
+| -------------------------- | ------------------------------------------ |
+| `GET /api/v2/capabilities` | Formats and limits of the running server   |
+| `GET /api/health`          | Whether the API process is up              |
+| `GET /api/ready`           | Whether the API can reach the image worker |
+| `GET /api/docs`            | Swagger UI                                 |
+| `GET /api/openapi.json`    | The OpenAPI document                       |

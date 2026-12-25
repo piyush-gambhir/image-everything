@@ -1,21 +1,27 @@
 import Link from "next/link"
 
+import { MarketingHeader } from "@/components/marketing-header"
+
 export default function NotFound() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center p-8">
-      <div className="w-full max-w-md space-y-4 text-center">
-        <h1 className="text-6xl font-bold">404</h1>
-        <h2 className="text-2xl font-semibold">Page Not Found</h2>
-        <p className="text-sm text-gray-600 dark:text-gray-400">
-          The page you are looking for does not exist or has been moved.
-        </p>
-        <Link
-          href="/"
-          className="mt-4 inline-block rounded-lg bg-black px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200"
-        >
-          Go back home
-        </Link>
-      </div>
-    </div>
+    <>
+      <MarketingHeader />
+      <main className="flex flex-1 flex-col justify-center py-24">
+        <div className="site-container">
+          <h1 className="display-2">This page does not exist</h1>
+          <p className="lead mt-4">
+            The address may have changed. All tools are on one page.
+          </p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link href="/tools" className="btn btn-primary">
+              Open the tools
+            </Link>
+            <Link href="/docs" className="btn btn-secondary">
+              Read the docs
+            </Link>
+          </div>
+        </div>
+      </main>
+    </>
   )
 }
