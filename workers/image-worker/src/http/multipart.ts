@@ -261,7 +261,7 @@ export async function parseMultipartRequest(
       fieldName: disposition.name,
       filename: disposition.filename || "image",
       contentType: part.headers["content-type"],
-      buffer: Buffer.from(part.body),
+      buffer: part.body,
     });
     if (files.length > LIMITS.maxFiles + 1) {
       throw new DomainError(
