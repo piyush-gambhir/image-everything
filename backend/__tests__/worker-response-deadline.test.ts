@@ -287,16 +287,21 @@ describe("private worker response lifetime", () => {
         fn: Parameters<typeof setTimeout>[0],
         delay?: number,
         ...args: unknown[]
-      ) => realSetTimeout(fn, delay === 5_000 ? 60 : delay, ...args)) as typeof setTimeout);
+      ) =>
+        realSetTimeout(
+          fn,
+          delay === 5_000 ? 60 : delay,
+          ...args,
+        )) as typeof setTimeout);
     try {
       await expect(client.ready()).resolves.toMatchObject({ status: "ready" });
-    await expect(client.capabilities()).resolves.toMatchObject({
-      apiVersion: "v2",
-    });
-    readinessStalls = true;
-    await expect(client.ready()).rejects.toMatchObject(timeoutProblem);
-    expect(signals[0]?.aborted).toBe(false);
-    expect(signals[1]?.aborted).toBe(false);
+      await expect(client.capabilities()).resolves.toMatchObject({
+        apiVersion: "v2",
+      });
+      readinessStalls = true;
+      await expect(client.ready()).rejects.toMatchObject(timeoutProblem);
+      expect(signals[0]?.aborted).toBe(false);
+      expect(signals[1]?.aborted).toBe(false);
       expect(signals[2]?.aborted).toBe(true);
     } finally {
       timeoutSpy.mockRestore();
