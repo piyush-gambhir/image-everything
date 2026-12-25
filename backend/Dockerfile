@@ -21,7 +21,8 @@ RUN npm install --global --allow-scripts=pnpm pnpm@12.30.1
 FROM base AS dependencies
 COPY --from=prepare /app/out/json/ ./
 COPY .npmrc ./
-RUN pnpm install --frozen-lockfile
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
+    pnpm install --frozen-lockfile
 
 FROM dependencies AS build
 COPY --from=prepare /app/out/full/ ./

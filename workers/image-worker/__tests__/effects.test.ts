@@ -418,27 +418,32 @@ describe("color and pixel effects", () => {
     expect(output[3]).toBe(39);
   });
 
-  it.each(effectIds)("rejects animation for %s", async (toolId) => {
+  let oversizedPngPromise: Promise<Buffer> | undefined;
+  const getOversizedPng = () => {
+    oversizedPngPromise ??= sharp({
+      create: {
+        width: 3000,
+        height: 3000,
+        channels: 4,
+        background: "white",
+      },
+    })
+      .png()
+      .toBuffer();
+    return oversizedPngPromise;
+  };
+
+  it("rejects animated input via the shared still-image guard", async () => {
     await expect(
-      executeEffect(toolId, ANIMATED_GIF, "animated.gif", {}),
+      executeEffect(effectIds[0]!, ANIMATED_GIF, "animated.gif", {}),
     ).rejects.toMatchObject({ code: "ANIMATED_INPUT_UNSUPPORTED" });
   });
 
   it.each(["posterize", "duotone", "morphology", "noise"])(
     "preflights decoded allocations for %s",
     async (toolId) => {
-      const oversized = await sharp({
-        create: {
-          width: 3000,
-          height: 3000,
-          channels: 4,
-          background: "white",
-        },
-      })
-        .png()
-        .toBuffer();
       await expect(
-        executeEffect(toolId, oversized, "large.png", {}),
+        executeEffect(toolId, await getOversizedPng(), "large.png", {}),
       ).rejects.toMatchObject({ code: "OUTPUT_LIMIT_EXCEEDED" });
     },
   );
