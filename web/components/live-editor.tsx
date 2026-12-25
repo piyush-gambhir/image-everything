@@ -2,6 +2,8 @@
 
 import * as React from "react"
 
+import { asset } from "@/lib/asset"
+
 const WIDTH = 1200
 const HEIGHT = 750
 const DARK = [23, 32, 92] as const
@@ -198,7 +200,7 @@ export function LiveEditor() {
       context.drawImage(image, 0, 0, WIDTH, HEIGHT)
       setSource(context.getImageData(0, 0, WIDTH, HEIGHT))
     }
-    image.src = "/sample.jpg"
+    image.src = asset("/sample.jpg")
     return () => {
       image.onload = null
     }

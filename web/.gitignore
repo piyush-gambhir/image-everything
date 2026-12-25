@@ -37,3 +37,7 @@ next-env.d.ts
 
 # fumadocs
 .source/
+
+# cloudflare
+.cloudflare/
+.wrangler/

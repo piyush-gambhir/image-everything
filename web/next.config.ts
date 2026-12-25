@@ -7,18 +7,29 @@ const allowedDevOrigins = process.env.DEV_ORIGINS?.split(",")
   .map((host) => host.trim())
   .filter(Boolean)
 
+// Set for the public site: static files, served from a path on a shared domain.
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH
+const staticSite: NextConfig = {
+  output: "export",
+  basePath,
+  trailingSlash: true,
+  images: { unoptimized: true },
+}
+
+async function redirects() {
+  return [
+    {
+      source: "/api-reference",
+      destination: "/docs/api-reference",
+      permanent: true,
+    },
+    { source: "/api/og", destination: "/og.png", permanent: false },
+  ]
+}
+
 const nextConfig: NextConfig = {
   allowedDevOrigins,
-  async redirects() {
-    return [
-      {
-        source: "/api-reference",
-        destination: "/docs/api-reference",
-        permanent: true,
-      },
-    ]
-  },
-  output: "standalone",
+  ...(basePath ? staticSite : { output: "standalone", redirects }),
   transpilePackages: ["@image-everything/contracts"],
   turbopack: {
     resolveAlias: {
