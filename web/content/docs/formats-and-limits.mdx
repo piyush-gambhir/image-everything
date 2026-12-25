@@ -19,6 +19,10 @@ curl http://localhost:3001/api/v2/capabilities
 
 The server looks at the bytes of a file, not its name. Animated and multi-page files are rejected instead of being flattened without telling you.
 
+## Encoder effort
+
+`effort` trades encoding time for smaller files. An effort you send is always used as is. If you leave it out, PNG, WebP and GIF use 4. AVIF uses 3 up to 4 megapixels and 0 above that, so that large photos finish within the 30-second limit. In compress to size, every allowed attempt counts towards the 4 megapixels.
+
 ## Limits
 
 | Limit                     | Value                                               |
