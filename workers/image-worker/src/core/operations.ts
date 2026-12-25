@@ -618,6 +618,7 @@ export async function compressImageToSize(
         background: options.background,
         metadata: options.metadata,
       },
+      opened.width * opened.height * options.maxIterations,
     );
     const fits = candidate.bytes <= options.targetBytes;
     if (
@@ -673,7 +674,13 @@ export async function resizeImage(
   const opened = await openStillImage(buffer);
   const resized = resizePipeline(opened.image, opened, options);
   const format = await sourceOutputFormat(opened.format);
-  return encodeImage(resized.pipeline, format, originalName);
+  return encodeImage(
+    resized.pipeline,
+    format,
+    originalName,
+    {},
+    resized.dimensions.width * resized.dimensions.height,
+  );
 }
 
 export async function convertImage(
@@ -734,6 +741,9 @@ export async function responsiveImages(
         format,
         `${options.filenamePrefix}-${width}`,
         { quality: options.quality, background: options.background },
+        (options.withoutEnlargement ? Math.min(width, opened.width) : width) **
+          2 *
+          (opened.height / opened.width),
       );
       const name = `${safeFilenameBase(options.filenamePrefix)}-${result.width}w.${FORMAT_EXTENSIONS[format]}`;
       const variantKey = `${result.width}:${format}`;

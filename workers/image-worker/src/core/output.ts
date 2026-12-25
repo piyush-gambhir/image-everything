@@ -141,7 +141,7 @@ export function applyEncoder(
       return pipeline.avif({
         quality,
         lossless: options.lossless ?? false,
-        effort: options.effort ?? 4,
+        effort: options.effort ?? 3,
       });
     case "gif":
       return pipeline.gif({
@@ -156,13 +156,34 @@ export function applyEncoder(
   }
 }
 
+// AVIF costs about 2 CPU seconds per megapixel at effort 3 and 0.3 at effort 0,
+// so large images only fit the request deadline at effort 0.
+const AVIF_EFFORT_PIXEL_LIMIT = 4_000_000;
+
+function defaultAvifEffort(pixels: number): number {
+  return pixels <= AVIF_EFFORT_PIXEL_LIMIT ? 3 : 0;
+}
+
+async function inputPixels(pipeline: Sharp): Promise<number> {
+  const { width, height } = await pipeline.metadata();
+  return width * height;
+}
+
 export async function encodeImage(
   pipeline: Sharp,
   format: OutputFormat,
   originalName: string,
   options: Partial<EncoderOptions> = {},
+  // Pixels to encode, for callers that resize or encode more than once.
+  pixels?: number,
 ): Promise<ImageExecutionResult> {
   await ensureOutputFormat(format);
+  if (format === "avif" && options.effort === undefined) {
+    options = {
+      ...options,
+      effort: defaultAvifEffort(pixels ?? (await inputPixels(pipeline))),
+    };
+  }
   const metadata = (options.metadata ?? "strip") as MetadataDisposition;
   const prepared = applyMetadataDisposition(
     pipeline.timeout({ seconds: Math.ceil(LIMITS.deadlineMs / 1000) }),

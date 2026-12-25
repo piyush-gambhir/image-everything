@@ -90,6 +90,38 @@ export function formatsForEncoderOption(option: string): string[] {
     .map(([format]) => format)
 }
 
+const encoderEffort = {
+  type: "range",
+  path: "effort",
+  label: "Encoder effort",
+  description:
+    "Higher is slower. Leave the number empty for the default: 4 for PNG, WebP and GIF; for AVIF, 3 for small images and 0 for large ones.",
+  step: 1,
+  optional: true,
+} as const
+
+export const allFormatEffortControls = [
+  {
+    ...encoderEffort,
+    min: 0,
+    max: 9,
+    unset: "Automatic",
+    visibleWhen: { path: "format", equals: "avif" },
+  },
+  {
+    ...encoderEffort,
+    min: 0,
+    max: 9,
+    unset: 4,
+    visibleWhen: {
+      path: "format",
+      oneOf: formatsForEncoderOption("effort").filter(
+        (format) => format !== "avif"
+      ),
+    },
+  },
+] as const
+
 const convertControls = [
   outputFormat,
   {
@@ -127,42 +159,34 @@ const convertControls = [
     visibleWhen: { path: "format", equals: "jpeg" },
   },
   {
-    type: "range",
-    path: "effort",
-    label: "Encoder effort",
+    ...encoderEffort,
     min: 0,
     max: 9,
-    step: 1,
+    unset: "Automatic",
     visibleWhen: {
       path: "format",
       oneOf: ["avif"],
     },
   },
   {
-    type: "range",
-    path: "effort",
-    label: "Encoder effort",
+    ...encoderEffort,
     min: 0,
     max: 6,
-    step: 1,
+    unset: 4,
     visibleWhen: { path: "format", equals: "webp" },
   },
   {
-    type: "range",
-    path: "effort",
-    label: "Encoder effort",
+    ...encoderEffort,
     min: 1,
     max: 9,
-    step: 1,
+    unset: 4,
     visibleWhen: { path: "format", equals: "gif" },
   },
   {
-    type: "range",
-    path: "effort",
-    label: "Encoder effort",
+    ...encoderEffort,
     min: 1,
     max: 9,
-    step: 1,
+    unset: 4,
     visibleWhen: {
       path: "format",
       equals: "png",
@@ -248,7 +272,6 @@ export const TOOL_MANIFEST = [
       lossless: false,
       progressive: true,
       mozjpeg: true,
-      effort: 4,
       compressionLevel: 9,
       chromaSubsampling: "4:2:0",
       background: "#ffffff",
@@ -296,18 +319,7 @@ export const TOOL_MANIFEST = [
           { label: "4:4:4 (sharper color)", value: "4:4:4" },
         ],
       },
-      {
-        type: "range",
-        path: "effort",
-        label: "Encoder effort",
-        min: 0,
-        max: 9,
-        step: 1,
-        visibleWhen: {
-          path: "format",
-          oneOf: formatsForEncoderOption("effort"),
-        },
-      },
+      ...allFormatEffortControls,
       {
         type: "range",
         path: "compressionLevel",
@@ -509,7 +521,6 @@ export const TOOL_MANIFEST = [
       quality: 85,
       lossless: false,
       progressive: false,
-      effort: 4,
       compressionLevel: 9,
       background: "#ffffff",
       metadata: "strip",

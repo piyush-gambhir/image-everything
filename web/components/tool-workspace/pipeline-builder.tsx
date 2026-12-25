@@ -20,6 +20,7 @@ import {
   type PipelineOperation,
 } from "@/lib/tools/pipeline"
 import {
+  allFormatEffortControls,
   formatsForEncoderOption,
   getToolById,
   type ToolId,
@@ -75,14 +76,7 @@ export const OUTPUT_CONTROLS: readonly ToolControl[] = [
     label: "MozJPEG",
     visibleWhen: { path: "format", equals: "jpeg" },
   },
-  {
-    type: "range",
-    path: "effort",
-    label: "Encoder effort",
-    min: 0,
-    max: 9,
-    visibleWhen: { path: "format", oneOf: formatsForEncoderOption("effort") },
-  },
+  ...allFormatEffortControls,
   {
     type: "range",
     path: "compressionLevel",
