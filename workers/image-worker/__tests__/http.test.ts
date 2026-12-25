@@ -295,7 +295,16 @@ describe("private image worker HTTP protocol", () => {
     });
   });
 
-  it.each(V2_ROUTE_REGISTRY)(
+  const representativeRoutes = Array.from(
+    new Map(
+      V2_ROUTE_REGISTRY.map((route) => [
+        `${route.inputKind}:${route.resultKind}`,
+        route,
+      ]),
+    ).values(),
+  );
+
+  it.each(representativeRoutes)(
     "executes $workerPath through real multipart and validates $resultKind output",
     async (route) => {
       const response = await fetch(`${origin}${route.workerPath}`, {

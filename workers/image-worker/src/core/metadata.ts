@@ -8,8 +8,13 @@ import {
 import exifr from "exifr";
 import sharp, { type Sharp } from "sharp";
 
-import { openStillImage, sourceOutputFormat } from "./input";
+import {
+  describeStillImage,
+  openStillImage,
+  sourceOutputFormat,
+} from "./input";
 import { encodeImage, type ImageExecutionResult } from "./output";
+import { assertSourceEncodable } from "./input";
 
 type MetadataBlocks = {
   ifd0?: Record<string, unknown>;
@@ -113,7 +118,7 @@ export async function inspectMetadata(
   buffer: Buffer,
   options: MetadataOptions,
 ): Promise<MetadataResult> {
-  const opened = await openStillImage(buffer);
+  const opened = await describeStillImage(buffer);
   const blocks = await parseMetadataBlocks(buffer);
   const raw = options.includeRaw
     ? {
@@ -147,6 +152,7 @@ export async function cleanMetadata(
   originalName: string,
   options: MetadataCleanOptions,
 ): Promise<ImageExecutionResult> {
+  await assertSourceEncodable(buffer);
   const opened = await openStillImage(buffer);
   const preserveTaggedOrientation =
     options.policy === "preserve-selected" &&
@@ -184,6 +190,7 @@ export async function editMetadata(
   originalName: string,
   options: MetadataEditOptions,
 ): Promise<ImageExecutionResult> {
+  await assertSourceEncodable(buffer);
   const opened = await openStillImage(buffer);
   const pipeline = await applyMetadataEdits(opened.image, options);
   const format = await sourceOutputFormat(opened.format);

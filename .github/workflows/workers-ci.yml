@@ -32,25 +32,80 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: "26.15.1"
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+      - name: Get pnpm store directory
+        shell: bash
+        run: echo "STORE_PATH=$(pnpm store path --silent)" >> "$GITHUB_ENV"
+      - name: Restore pnpm store cache
+        id: pnpm_cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.STORE_PATH }}
+          key: ${{ runner.os }}-${{ runner.arch }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-pnpm-store-
       - run: pnpm install --frozen-lockfile
-      - name: Verify shared contracts and runtime packages
+      - name: Save pnpm store cache
+        if: github.event_name != 'pull_request' && steps.pnpm_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.STORE_PATH }}
+          key: ${{ steps.pnpm_cache.outputs.cache-primary-key }}
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - name: Verify packages and build production containers in parallel
+        env:
+          WRITE_DOCKER_CACHE: ${{ github.event_name != 'pull_request' }}
         run: |
-          pnpm --filter @image-everything/contracts build
-          pnpm check:boundaries
-          pnpm --filter @image-everything/contracts --filter @image-everything/backend --filter @image-everything/image-worker lint
-          pnpm --filter @image-everything/contracts --filter @image-everything/backend --filter @image-everything/image-worker typecheck
-          pnpm --filter @image-everything/contracts --filter @image-everything/backend --filter @image-everything/image-worker typecheck:compat
-          pnpm --filter @image-everything/contracts --filter @image-everything/backend --filter @image-everything/image-worker test
-          pnpm --filter @image-everything/backend --filter @image-everything/image-worker build
-      - name: Build production containers
-        run: |
+          set -euo pipefail
           IMAGE_WORKER_TOKEN=ci-private-worker-token API_KEY=ci-public-api-key docker compose -f docker-compose.published.yml config --quiet
-          docker build -f workers/image-worker/Dockerfile -t image-worker:ci .
-          docker build -f backend/Dockerfile -t image-api:ci .
+          cache_args() {
+            local scope="$1"
+            echo "--cache-from=type=gha,scope=${scope}"
+            if [ "${WRITE_DOCKER_CACHE}" = "true" ]; then
+              echo "--cache-to=type=gha,mode=max,scope=${scope}"
+            fi
+          }
+
+          (
+            pnpm --filter @image-everything/contracts build
+            pnpm check:boundaries
+            pnpm --filter @image-everything/contracts --filter @image-everything/backend --filter @image-everything/image-worker lint
+            pnpm --filter @image-everything/contracts --filter @image-everything/backend --filter @image-everything/image-worker typecheck
+            pnpm --filter @image-everything/contracts --filter @image-everything/backend --filter @image-everything/image-worker typecheck:compat
+            pnpm --filter @image-everything/contracts --filter @image-everything/backend --filter @image-everything/image-worker test
+            pnpm --filter @image-everything/backend --filter @image-everything/image-worker build
+          ) > "$RUNNER_TEMP/packages.log" 2>&1 &
+          pid_pkgs=$!
+
+          docker buildx build -f workers/image-worker/Dockerfile \
+            $(cache_args ci-image-worker) --load -t image-worker:ci . \
+            > "$RUNNER_TEMP/docker-worker.log" 2>&1 &
+          pid_worker=$!
+
+          docker buildx build -f backend/Dockerfile \
+            $(cache_args ci-image-api) --load -t image-api:ci . \
+            > "$RUNNER_TEMP/docker-api.log" 2>&1 &
+          pid_api=$!
+
+          fail=0
+          for entry in "packages:$pid_pkgs:$RUNNER_TEMP/packages.log" \
+                       "worker-image:$pid_worker:$RUNNER_TEMP/docker-worker.log" \
+                       "api-image:$pid_api:$RUNNER_TEMP/docker-api.log"; do
+            IFS=: read -r name pid log <<< "$entry"
+            if ! wait "$pid"; then
+              echo "::error::$name failed"
+              fail=1
+            fi
+            echo "::group::$name output"
+            cat "$log"
+            echo "::endgroup::"
+          done
+          [ "$fail" -eq 0 ] || exit 1
+
           docker run --rm --entrypoint node image-worker:ci -e 'if(!require("fs").readFileSync("/app/LICENSE","utf8").includes("MIT License"))process.exit(1)'
           docker run --rm --entrypoint node image-api:ci -e 'if(!require("fs").readFileSync("/app/LICENSE","utf8").includes("MIT License"))process.exit(1)'
       - name: Build Lambda image
