@@ -308,7 +308,10 @@ describe("private worker response lifetime", () => {
       uploads: [
         {
           fieldName: "file",
-          file: { buffer: pooled, originalname: "pooled.bin" } as Express.Multer.File,
+          file: {
+            buffer: pooled,
+            originalname: "pooled.bin",
+          } as Express.Multer.File,
         },
       ],
     });
