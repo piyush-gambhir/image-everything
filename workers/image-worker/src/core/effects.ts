@@ -1,3 +1,5 @@
+import { setImmediate as yieldToEventLoop } from "node:timers/promises";
+
 import {
   ChromaKeyOptionsSchema,
   ColorMatrixOptionsSchema,
@@ -27,6 +29,9 @@ type RgbaImage = {
   height: number;
 };
 type Rgb = [number, number, number];
+
+/** Samples handled between yields: roughly 10 ms of work. */
+const MORPHOLOGY_CHUNK = 1_048_576;
 
 function byte(value: number): number {
   return Math.max(0, Math.min(255, Math.round(value)));
@@ -98,51 +103,75 @@ function setRgb(image: RgbaImage, offset: number, values: Rgb): void {
   image.data[offset + 2] = byte(values[2]);
 }
 
-function morphologyPass(
+/** Sets samples[i] to the maximum of samples i, i + near and i + far. */
+function maximumOfThree(
+  samples: Uint8Array,
+  from: number,
+  to: number,
+  near: number,
+  far: number,
+): void {
+  for (let i = from; i < to; i += 1) {
+    samples[i] = Math.max(samples[i], samples[i + near], samples[i + far]);
+  }
+}
+
+/**
+ * Replaces RGB with the maximum (dilate) or minimum (erode) over a square
+ * window. Works on a copy padded by the radius, so windows need no edge cases,
+ * and yields between chunks so other requests are served meanwhile.
+ */
+async function morphology(
   image: RgbaImage,
   radius: number,
   maximum: boolean,
-  horizontal: boolean,
-): void {
+): Promise<void> {
   const { width, height, data } = image;
-  const length = horizontal ? width : height;
-  const lines = horizontal ? height : width;
-  const output = Buffer.from(data);
-  const queue = new Int32Array(length);
   const started = Date.now();
-  for (let line = 0; line < lines; line += 1) {
-    if (line % 64 === 0) deadlineCheck(started);
-    const offset = (index: number, channel: number) =>
-      (horizontal ? line * width + index : index * width + line) * 4 + channel;
-    for (let channel = 0; channel < 3; channel += 1) {
-      let head = 0;
-      let tail = 0;
-      let next = 0;
-      for (let index = 0; index < length; index += 1) {
-        const right = Math.min(length - 1, index + radius);
-        while (next <= right) {
-          const value = data[offset(next, channel)];
-          while (
-            tail > head &&
-            (maximum
-              ? data[offset(queue[tail - 1], channel)] <= value
-              : data[offset(queue[tail - 1], channel)] >= value)
-          ) {
-            tail -= 1;
-          }
-          queue[tail++] = next++;
-        }
-        while (queue[head] < index - radius) head += 1;
-        output[offset(index, channel)] = data[offset(queue[head], channel)];
-      }
+  const window = 2 * radius + 1;
+  const stride = (width + 2 * radius) * 3;
+  // Inverting the samples turns a minimum into a maximum, and makes the zero
+  // padding neutral for both.
+  const invert = maximum ? 0 : 255;
+  const samples = new Uint8Array(stride * (height + 2 * radius));
+  for (let y = 0, source = 0; y < height; y += 1) {
+    let target = (y + radius) * stride + radius * 3;
+    for (let x = 0; x < width; x += 1, source += 4) {
+      samples[target++] = data[source] ^ invert;
+      samples[target++] = data[source + 1] ^ invert;
+      samples[target++] = data[source + 2] ^ invert;
     }
   }
-  image.data = output;
-}
 
-function morphology(image: RgbaImage, radius: number, maximum: boolean): void {
-  morphologyPass(image, radius, maximum, true);
-  morphologyPass(image, radius, maximum, false);
+  // Across, then down. Each pass joins three overlapping windows of `size`
+  // samples into one up to three times as wide, starting at the same sample.
+  // Passes read only ahead of the sample they write, so they run in place.
+  for (const step of [3, stride]) {
+    let size = 1;
+    while (size < window) {
+      const grown = Math.min(window, size * 3);
+      const far = (grown - size) * step;
+      const near = Math.min(size * step, far);
+      const end = samples.length - far;
+      for (let from = 0; from < end; from += MORPHOLOGY_CHUNK) {
+        deadlineCheck(started);
+        const to = Math.min(end, from + MORPHOLOGY_CHUNK);
+        maximumOfThree(samples, from, to, near, far);
+        await yieldToEventLoop();
+      }
+      size = grown;
+    }
+  }
+
+  // Windows start `radius` before their pixel, which cancels out the padding.
+  for (let y = 0, target = 0; y < height; y += 1) {
+    let source = y * stride;
+    for (let x = 0; x < width; x += 1, target += 4) {
+      data[target] = samples[source++] ^ invert;
+      data[target + 1] = samples[source++] ^ invert;
+      data[target + 2] = samples[source++] ^ invert;
+    }
+  }
 }
 
 function finish(
@@ -319,7 +348,7 @@ export async function executeEffect(
     case "morphology": {
       const options = MorphologyOptionsSchema.parse(inputOptions);
       const image = await rgbaImage(buffer);
-      morphology(image, options.radius, options.mode === "dilate");
+      await morphology(image, options.radius, options.mode === "dilate");
       return finish(image, filename, options);
     }
     case "replace-color": {
