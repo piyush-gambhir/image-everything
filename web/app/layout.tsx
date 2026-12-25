@@ -1,15 +1,21 @@
-import type { Metadata } from "next"
+import { RootProvider } from "fumadocs-ui/provider/next"
+import type { Metadata, Viewport } from "next"
+import { Geist, Geist_Mono } from "next/font/google"
 
-import { AppSidebar } from "@/components/app-sidebar"
-import { SiteHeader } from "@/components/site-header"
-import { ThemeProvider } from "@/components/theme-provider"
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
+import SearchDialog from "@/components/search-dialog"
 import { Toaster } from "@/components/ui/sonner"
-import { TooltipProvider } from "@/components/ui/tooltip"
 import { env } from "@/env"
-import { TOOL_IDS } from "@image-everything/contracts"
 
 import "./globals.css"
+
+const geist = Geist({
+  subsets: ["latin"],
+  variable: "--font-geist",
+})
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
+})
 
 const siteUrl = new URL(env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000")
 
@@ -32,28 +38,29 @@ export const metadata: Metadata = {
     "Sharp API",
     "open source image tools",
   ],
+  alternates: { canonical: "./" },
   openGraph: {
     type: "website",
     siteName: "Image Everything",
-    title: "Image Everything — every image tool in one place",
-    description: `${TOOL_IDS.length} functional still-image tools and the same versioned REST API for every common image job.`,
-    url: siteUrl,
+    url: "./",
     images: [
       {
         url: "/og.png",
-        width: 1731,
-        height: 909,
-        alt: "Image Everything — Every image job. One clean workspace.",
+        width: 1200,
+        height: 630,
+        alt: "Edit images by hand or by API",
       },
     ],
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Image Everything — every image tool in one place",
-    description: `${TOOL_IDS.length} functional still-image tools and the same versioned REST API for every common image job.`,
-    images: ["/og.png"],
-  },
+  twitter: { card: "summary_large_image", images: ["/og.png"] },
   robots: { index: true, follow: true },
+}
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+  ],
 }
 
 export default function RootLayout({
@@ -62,20 +69,16 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className="font-sans antialiased">
-      <body>
-        <ThemeProvider>
-          <TooltipProvider>
-            <SidebarProvider>
-              <AppSidebar />
-              <SidebarInset>
-                <SiteHeader />
-                <main className="flex flex-1 flex-col">{children}</main>
-              </SidebarInset>
-            </SidebarProvider>
-          </TooltipProvider>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${geist.variable} ${geistMono.variable} font-sans antialiased`}
+    >
+      <body className="flex min-h-svh flex-col">
+        <RootProvider search={{ SearchDialog }}>
+          {children}
           <Toaster />
-        </ThemeProvider>
+        </RootProvider>
       </body>
     </html>
   )

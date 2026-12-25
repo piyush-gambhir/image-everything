@@ -1,7 +1,7 @@
 "use client"
 
 import { TOOL_OPTION_SCHEMAS } from "@image-everything/contracts"
-import { Loader2, Play, RotateCcw, Server, ShieldAlert } from "lucide-react"
+import { Loader2, Play, RotateCcw, ShieldAlert } from "lucide-react"
 import * as React from "react"
 
 import {
@@ -10,7 +10,6 @@ import {
   WorkspaceHeader,
   WorkspaceMain,
 } from "@/components/image-workspace"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { useToolOperation } from "@/hooks/use-image-operation"
@@ -21,12 +20,7 @@ import {
 } from "@/hooks/use-capabilities"
 import { MAX_OVERLAY_BYTES } from "@/lib/files"
 import { PUBLIC_API_KEY_NOTICE } from "@/lib/api"
-import {
-  CATEGORY_META,
-  cloneToolDefaults,
-  type ToolId,
-} from "@/lib/tools/manifest"
-import { TOOL_ICON_REGISTRY } from "@/lib/tools/registry"
+import { cloneToolDefaults, type ToolId } from "@/lib/tools/manifest"
 import type { ToolRequestInput } from "@/lib/tools/request"
 import type { ToolDefinition } from "@/lib/tools/types"
 
@@ -113,7 +107,6 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
     toolCapability?.available !== false &&
     selectedUnavailable === null &&
     !operation.isLoading
-  const Icon = TOOL_ICON_REGISTRY[tool.id as ToolId]
   const controlMode = TOOL_CONTROL_REGISTRY[tool.id as ToolId]
 
   const run = async () => {
@@ -126,22 +119,8 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
 
   return (
     <ImageWorkspace className="max-w-7xl">
-      <WorkspaceHeader
-        icon={Icon ? <Icon className="size-5" /> : undefined}
-        title={tool.title}
-        description={tool.description}
-      />
+      <WorkspaceHeader title={tool.title} description={tool.description} />
       <WorkspaceMain>
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="secondary">
-            {CATEGORY_META[tool.category].label}
-          </Badge>
-          <Badge variant="outline">POST {tool.endpoint}</Badge>
-          <Badge variant="outline">
-            {tool.resultKind.toUpperCase()} result
-          </Badge>
-        </div>
-
         {tool.inputKind === "single" || tool.inputKind === "overlay" ? (
           <ToolFileInput
             files={primaryFiles}
@@ -212,7 +191,7 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
                 <p className="mt-1 text-sm leading-6 text-muted-foreground">
                   {operation.error.detail}
                 </p>
-                <p className="mt-2 font-mono text-[10px] text-muted-foreground">
+                <p className="mt-2 font-mono text-xs text-muted-foreground">
                   {operation.error.code}
                   {operation.error.status
                     ? ` · HTTP ${operation.error.status}`
@@ -241,23 +220,16 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
 
       <WorkspaceAside className="lg:sticky lg:top-20 lg:self-start">
         <Card>
-          <CardHeader className="flex-row items-center justify-between gap-3 space-y-0 pb-4">
-            <div>
-              <CardTitle className="text-sm">Options</CardTitle>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {controlMode === "pipeline"
-                  ? "Build a reusable processing recipe."
-                  : "Configure this operation."}
-              </p>
-            </div>
+          <CardHeader className="flex items-center justify-between gap-3">
+            <CardTitle className="text-base">Options</CardTitle>
             <Button
               type="button"
               variant="ghost"
-              size="icon-sm"
+              size="sm"
               aria-label="Reset options"
               onClick={resetOptions}
             >
-              <RotateCcw />
+              <RotateCcw /> Reset
             </Button>
           </CardHeader>
           <CardContent>
@@ -280,27 +252,29 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
           </CardContent>
         </Card>
 
-        <Button
-          type="button"
-          size="lg"
-          disabled={!canRun}
-          onClick={() => void run()}
-          className="w-full"
-        >
-          {operation.isLoading ? (
-            <>
-              <Loader2 className="animate-spin" /> Processing…
-            </>
-          ) : (
-            <>
-              <Play /> Run {tool.shortTitle}
-            </>
-          )}
-        </Button>
+        <div className="sticky bottom-0 z-10 -mt-px bg-background py-4">
+          <Button
+            type="button"
+            size="lg"
+            disabled={!canRun}
+            onClick={() => void run()}
+            className="h-12 w-full text-base"
+          >
+            {operation.isLoading ? (
+              <>
+                <Loader2 className="animate-spin" /> Processing…
+              </>
+            ) : (
+              <>
+                <Play /> Run {tool.shortTitle}
+              </>
+            )}
+          </Button>
+        </div>
         {optionIssue && (
           <p
             role="alert"
-            className="rounded-xl border border-warning/20 bg-warning-soft px-3 py-2 text-xs leading-5 text-warning"
+            className="rounded-xl border border-warning/20 bg-warning-soft px-3 py-2 text-[13px] leading-5 text-warning"
           >
             <span className="font-semibold">Check options:</span>{" "}
             {optionIssue.path.length > 0
@@ -312,7 +286,7 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
         {capabilities.status === "loading" && (
           <p
             role="status"
-            className="rounded-xl bg-muted px-3 py-2 text-xs text-muted-foreground"
+            className="rounded-xl bg-muted px-3 py-2 text-[13px] text-muted-foreground"
           >
             Checking this server’s codecs and operation support…
           </p>
@@ -320,7 +294,7 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
         {capabilities.status === "error" && (
           <p
             role="status"
-            className="rounded-xl border border-warning/20 bg-warning-soft px-3 py-2 text-xs leading-5 text-warning"
+            className="rounded-xl border border-warning/20 bg-warning-soft px-3 py-2 text-[13px] leading-5 text-warning"
           >
             Capability discovery was unavailable: {capabilities.error} You can
             still submit the request; the API will report unavailable codecs
@@ -330,7 +304,7 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
         {toolCapability?.available === false && (
           <p
             role="alert"
-            className="rounded-xl border border-destructive/20 bg-destructive/10 px-3 py-2 text-xs leading-5 text-destructive"
+            className="rounded-xl border border-destructive/20 bg-destructive/10 px-3 py-2 text-[13px] leading-5 text-destructive"
           >
             This server cannot run {tool.shortTitle}. {toolCapability.reason}
           </p>
@@ -338,7 +312,7 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
         {selectedUnavailable && (
           <p
             role="alert"
-            className="rounded-xl border border-warning/20 bg-warning-soft px-3 py-2 text-xs leading-5 text-warning"
+            className="rounded-xl border border-warning/20 bg-warning-soft px-3 py-2 text-[13px] leading-5 text-warning"
           >
             {selectedUnavailable.toUpperCase()} encoding is unavailable on this
             server. Choose one of the enabled formats.
@@ -355,21 +329,30 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
           </Button>
         )}
 
-        <div className="rounded-xl border bg-muted/40 p-3 text-xs leading-5 text-muted-foreground">
-          <p className="flex items-center gap-2 font-medium text-foreground">
-            <Server className="size-4" /> Server upload
-          </p>
-          <p className="mt-1">{PUBLIC_API_KEY_NOTICE}</p>
-        </div>
-
         {tool.notes?.map((note) => (
           <p
             key={note}
-            className="rounded-xl bg-info-soft px-3 py-2 text-xs leading-5 text-info"
+            className="rounded-xl bg-info-soft px-3 py-2 text-[13px] leading-5 text-info"
           >
             {note}
           </p>
         ))}
+
+        <dl className="space-y-3 border-t pt-4 text-[13px] leading-5 text-muted-foreground">
+          <div>
+            <dt className="sr-only">API request</dt>
+            <dd className="flex flex-wrap justify-between gap-x-4 gap-y-1">
+              <span className="font-mono text-xs leading-5 break-all text-foreground">
+                POST {tool.endpoint}
+              </span>
+              <span>{tool.resultKind.toUpperCase()} result</span>
+            </dd>
+          </div>
+          <div>
+            <dt className="sr-only">Privacy</dt>
+            <dd>{PUBLIC_API_KEY_NOTICE}</dd>
+          </div>
+        </dl>
       </WorkspaceAside>
     </ImageWorkspace>
   )

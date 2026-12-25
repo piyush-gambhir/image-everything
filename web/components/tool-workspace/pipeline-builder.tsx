@@ -305,7 +305,7 @@ export function PipelineBuilder({
             <h2 id="pipeline-steps-heading" className="text-sm font-semibold">
               Pipeline steps
             </h2>
-            <p className="mt-1 text-xs text-muted-foreground">
+            <p className="mt-1 text-[13px] text-muted-foreground">
               {steps.length}/{MAX_STEPS} steps · executed from top to bottom
             </p>
           </div>
@@ -344,7 +344,7 @@ export function PipelineBuilder({
         {importError && (
           <p
             role="alert"
-            className="rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive"
+            className="rounded-lg bg-destructive/10 px-3 py-2 text-[13px] text-destructive"
           >
             {importError}
           </p>
@@ -394,14 +394,14 @@ export function PipelineBuilder({
                   open={index === 0}
                 >
                   <summary className="flex cursor-pointer list-none items-center gap-3 px-3 py-3">
-                    <span className="grid size-7 shrink-0 place-items-center rounded-full bg-muted text-xs font-semibold tabular-nums">
+                    <span className="grid size-7 shrink-0 place-items-center rounded-full bg-muted text-[13px] font-semibold tabular-nums">
                       {index + 1}
                     </span>
                     <span className="min-w-0 flex-1 truncate text-sm font-medium">
                       {definition?.label ?? step.op}
                     </span>
                     {!step.enabled && (
-                      <span className="text-[10px] font-semibold tracking-wide text-muted-foreground uppercase">
+                      <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                         disabled
                       </span>
                     )}
@@ -478,7 +478,7 @@ export function PipelineBuilder({
           <h2 id="pipeline-output-heading" className="text-sm font-semibold">
             Terminal output
           </h2>
-          <p className="mt-1 text-xs leading-5 text-muted-foreground">
+          <p className="mt-1 text-[13px] leading-5 text-muted-foreground">
             Encoding and metadata settings run once after every enabled pixel
             step.
           </p>

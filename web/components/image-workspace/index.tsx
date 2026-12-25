@@ -13,9 +13,12 @@ export function ImageWorkspace({
 }) {
   return (
     <div
-      className={cn("container mx-auto w-full max-w-6xl px-6 py-6", className)}
+      className={cn(
+        "mx-auto w-full max-w-6xl px-4 py-8 sm:px-8 sm:py-10",
+        className
+      )}
     >
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(340px,420px)]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)]">
         {children}
       </div>
     </div>
@@ -39,9 +42,9 @@ export function WorkspaceHeader({
         </div>
       )}
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="text-3xl font-semibold tracking-[-0.03em]">{title}</h1>
         {description && (
-          <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-2 max-w-2xl text-base leading-relaxed text-muted-foreground">
             {description}
           </p>
         )}

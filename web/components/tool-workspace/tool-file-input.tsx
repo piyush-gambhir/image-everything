@@ -149,7 +149,7 @@ export function ToolFileInput({
       <div className="flex items-center justify-between gap-3">
         <div>
           <h2 className="text-sm font-semibold">{label}</h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">
+          <p className="mt-0.5 text-[13px] text-muted-foreground">
             {multiple
               ? `${files.length}/${maximumFiles} files · ${formatBytes(totalSize)}`
               : `${details.singular} · up to ${formatBytes(maxBytes)}`}
@@ -192,8 +192,11 @@ export function ToolFileInput({
           role="button"
           tabIndex={0}
           className={cn(
-            "grid min-h-36 cursor-pointer place-items-center rounded-xl border border-dashed bg-card px-5 py-6 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-            isOver ? "border-primary bg-brand-soft" : "hover:bg-muted/40"
+            "grid cursor-pointer place-items-center rounded-xl border border-dashed bg-card px-5 py-10 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+            files.length ? "min-h-36" : "min-h-72 lg:min-h-[26rem]",
+            isOver
+              ? "border-brand bg-brand-soft"
+              : "hover:border-brand/50 hover:bg-surface-1"
           )}
         >
           <div>
@@ -206,14 +209,14 @@ export function ToolFileInput({
                 <FileCode className="size-5" />
               )}
             </span>
-            <p className="mt-3 text-sm font-medium">
+            <p className="mt-4 text-lg font-medium tracking-[-0.01em]">
               {isOver
                 ? "Drop to add"
                 : files.length
                   ? "Add more images"
                   : details.drop}
             </p>
-            <p className="mt-1 text-xs leading-5 text-muted-foreground">
+            <p className="mt-1 text-[13px] leading-5 text-muted-foreground">
               {details.formats}
             </p>
           </div>
@@ -238,10 +241,10 @@ export function ToolFileInput({
             >
               <FileImage className="size-4 shrink-0 text-muted-foreground" />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-xs font-medium">
+                <span className="block truncate text-[13px] font-medium">
                   {file.name}
                 </span>
-                <span className="text-[10px] text-muted-foreground">
+                <span className="text-xs text-muted-foreground">
                   {formatBytes(file.size)}
                 </span>
               </span>
@@ -282,7 +285,7 @@ export function ToolFileInput({
       )}
 
       {multiple && files.length > 0 && files.length < minimumFiles && (
-        <p className="text-xs text-warning">
+        <p className="text-[13px] text-warning">
           Add {minimumFiles - files.length} more image
           {minimumFiles - files.length === 1 ? "" : "s"} to continue.
         </p>
@@ -331,7 +334,7 @@ function SingleFileCard({
           <div className="max-w-sm text-center">
             <FileImage className="mx-auto size-9 text-muted-foreground" />
             <p className="mt-3 text-sm font-medium">Preview unavailable</p>
-            <p className="mt-1 text-xs leading-5 text-muted-foreground">
+            <p className="mt-1 text-[13px] leading-5 text-muted-foreground">
               Your browser cannot preview this codec, but the configured server
               can process it when runtime capabilities allow.
             </p>
@@ -342,7 +345,7 @@ function SingleFileCard({
             <p className="mt-3 text-sm font-medium">
               {fileKind === "raw" ? "Raw pixel data" : "Base64 text"}
             </p>
-            <p className="mt-1 text-xs leading-5 text-muted-foreground">
+            <p className="mt-1 text-[13px] leading-5 text-muted-foreground">
               {fileKind === "raw"
                 ? "Set the width, height, and pixel channels to match this file before encoding."
                 : "The server will decode the Base64 content and return the selected image format."}
@@ -352,10 +355,10 @@ function SingleFileCard({
       </div>
       <div className="flex flex-wrap items-center gap-3 border-t px-3 py-2">
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-xs font-medium">
+          <span className="block truncate text-[13px] font-medium">
             {file.name}
           </span>
-          <span className="text-[10px] text-muted-foreground">
+          <span className="text-xs text-muted-foreground">
             {formatBytes(file.size)}
           </span>
         </span>

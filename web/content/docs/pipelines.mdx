@@ -1,0 +1,61 @@
+---
+title: Pipelines and batches
+description: Run several edits in one request, on one image or many.
+---
+
+A pipeline is a list of steps that run in order. The image is decoded once at the start and encoded once at the end, so you do not lose quality between steps.
+
+## Run a pipeline
+
+Send the steps and an output format to `/api/v2/images/process`:
+
+```bash
+curl --fail-with-body http://localhost:3001/api/v2/images/process \
+  -H "Authorization: Bearer $API_KEY" \
+  -F file=@photo.png \
+  -F 'options={
+    "steps": [
+      { "op": "resize", "options": { "width": 800 } },
+      { "op": "filter", "options": { "kind": "grayscale" } }
+    ],
+    "output": { "format": "webp", "quality": 80 }
+  }' \
+  -o processed.webp
+```
+
+A pipeline can have up to 20 steps. If you would rather not write the JSON by hand, build it in the [pipeline editor](/pipeline) and export it.
+
+## Steps you can use
+
+| Group          | Steps                                                     |
+| -------------- | --------------------------------------------------------- |
+| Size and shape | `resize`, `crop`, `rotate`, `trim`, `extend`, `frame`     |
+| Color          | `adjust`, `normalize`, `filter`, `quick-enhance`, `alpha` |
+| Detail         | `blur-sharpen`, `pixelate`                                |
+| Text           | `watermark-text`                                          |
+
+Each step takes the same options as the tool of the same name. The remaining tools have their own endpoints only. To combine them with a pipeline, send the result of one request to the next.
+
+## Apply a pipeline to many images
+
+`/api/v2/images/batch` takes up to 20 images in repeated `files` fields. Put the pipeline inside a `pipeline` option:
+
+```bash
+curl --fail-with-body http://localhost:3001/api/v2/images/batch \
+  -H "Authorization: Bearer $API_KEY" \
+  -F files=@one.jpg \
+  -F files=@two.jpg \
+  -F 'options={
+    "pipeline": {
+      "steps": [{ "op": "resize", "options": { "width": 1200 } }],
+      "output": { "format": "webp", "quality": 80 }
+    }
+  }' \
+  -o images.zip
+```
+
+The response is a ZIP with the processed images and a manifest. All images in one request can total up to 100 MiB.
+
+## Make responsive sizes
+
+To get one image at several widths, use [responsive sets](/responsive-set) instead of a batch. It returns a ZIP with each size.

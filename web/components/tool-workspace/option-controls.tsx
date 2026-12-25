@@ -26,7 +26,7 @@ export function OptionControls({
 }) {
   if (controls.length === 0) {
     return (
-      <p className="rounded-lg bg-muted/50 px-3 py-2 text-xs leading-5 text-muted-foreground">
+      <p className="rounded-lg bg-muted/50 px-3 py-2 text-[13px] leading-5 text-muted-foreground">
         This tool has no required options. Upload an image and run it as-is.
       </p>
     )
@@ -130,7 +130,7 @@ function ControlField({
         <span>
           <span className="block text-sm font-medium">{control.label}</span>
           {control.description && (
-            <span className="mt-0.5 block text-xs leading-5 text-muted-foreground">
+            <span className="mt-0.5 block text-[13px] leading-5 text-muted-foreground">
               {control.description}
             </span>
           )}
@@ -187,7 +187,7 @@ function ControlField({
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">{control.label}</legend>
         {control.description && (
-          <p className="text-xs leading-5 text-muted-foreground">
+          <p className="text-[13px] leading-5 text-muted-foreground">
             {control.description}
           </p>
         )}
@@ -199,7 +199,7 @@ function ControlField({
             return (
               <label
                 key={option.value}
-                className="flex items-center gap-2 rounded-lg border bg-background px-3 py-2 text-xs"
+                className="flex items-center gap-2 rounded-lg border bg-background px-3 py-2 text-[13px]"
               >
                 <input
                   type="checkbox"
@@ -309,7 +309,7 @@ function ControlField({
             className={cn("tabular-nums", control.unit && "pr-14")}
           />
           {control.unit && (
-            <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs text-muted-foreground">
+            <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[13px] text-muted-foreground">
               {control.unit}
             </span>
           )}
@@ -414,14 +414,14 @@ function FieldShell({
       <div className="flex items-center justify-between gap-3">
         <Label htmlFor={id}>{control.label}</Label>
         {value !== undefined && (
-          <span className="text-xs text-muted-foreground tabular-nums">
+          <span className="text-[13px] text-muted-foreground tabular-nums">
             {value}
           </span>
         )}
       </div>
       {children}
       {control.description && (
-        <p className="text-xs leading-5 text-muted-foreground">
+        <p className="text-[13px] leading-5 text-muted-foreground">
           {control.description}
         </p>
       )}
@@ -479,10 +479,14 @@ function JsonControl({
             setError("Enter valid JSON using double quotes for object keys.")
           }
         }}
-        className="min-h-36 w-full resize-y rounded-md border bg-background px-3 py-2 font-mono text-xs leading-5 shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className="min-h-36 w-full resize-y rounded-md border bg-background px-3 py-2 font-mono text-[13px] leading-5 shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       />
       {error && (
-        <p id={`${id}-error`} role="alert" className="text-xs text-destructive">
+        <p
+          id={`${id}-error`}
+          role="alert"
+          className="text-[13px] text-destructive"
+        >
           {error}
         </p>
       )}
@@ -568,7 +572,11 @@ function NumberListControl({
         }}
       />
       {error && (
-        <p id={`${id}-error`} role="alert" className="text-xs text-destructive">
+        <p
+          id={`${id}-error`}
+          role="alert"
+          className="text-[13px] text-destructive"
+        >
           {error}
         </p>
       )}

@@ -1,0 +1,20 @@
+{
+  "title": "Documentation",
+  "pages": [
+    "---Start here---",
+    "index",
+    "quickstart",
+    "tools",
+    "---Guides---",
+    "pipelines",
+    "raw-and-base64",
+    "formats-and-limits",
+    "---Reference---",
+    "api-reference",
+    "configuration",
+    "---Run it yourself---",
+    "self-hosting",
+    "architecture",
+    "troubleshooting"
+  ]
+}

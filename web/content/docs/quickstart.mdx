@@ -1,0 +1,66 @@
+---
+title: Quickstart
+description: Start the API with Docker, then convert an image.
+---
+
+You need Docker with Compose v2. You do not need to clone the repository.
+
+## 1. Start the API
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/piyush-gambhir/image-everything/main/docker-compose.published.yml
+
+export IMAGE_WORKER_TOKEN="$(openssl rand -hex 32)"
+export API_KEY="$(openssl rand -hex 32)"
+
+docker compose -f docker-compose.published.yml up -d --wait
+```
+
+Check that it is ready:
+
+```bash
+curl --fail http://localhost:3001/api/ready
+```
+
+Keep both values. The compose file needs them again each time you start the stack.
+
+## 2. Convert an image
+
+```bash
+curl --fail-with-body http://localhost:3001/api/v2/images/convert \
+  -H "Authorization: Bearer $API_KEY" \
+  -F file=@photo.png \
+  -F 'options={"format":"webp","quality":80}' \
+  -o photo.webp
+```
+
+That is the shape of nearly every request: an image in `file`, settings as a JSON string in `options`, and the result in the response body.
+
+## 3. Try the other tools
+
+Swagger UI runs at `http://localhost:3001/api/docs` and lists every endpoint of your deployment.
+
+## Run the browser tools too
+
+The published containers include the API, not this website. To run both, clone the repository and build it:
+
+```bash
+git clone https://github.com/piyush-gambhir/image-everything.git
+cd image-everything
+export IMAGE_WORKER_TOKEN="$(openssl rand -hex 32)"
+docker compose up --build
+```
+
+The tools open at `http://localhost:3000`.
+
+## Work on the code
+
+You need Node.js 26 (26.14 or newer) and pnpm 12.
+
+```bash
+pnpm install
+cp .env.example .env
+pnpm dev
+```
+
+This starts the website on port 3000, the API on 3001 and the image worker on 3020.

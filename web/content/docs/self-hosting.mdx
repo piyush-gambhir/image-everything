@@ -1,0 +1,51 @@
+---
+title: Self-hosting
+description: Run image-everything on your own server, and keep it up to date.
+---
+
+The [quickstart](/docs/quickstart) sets up everything you need on one machine. This page covers what to change before other people use it.
+
+## Containers
+
+| Image                                                  | Purpose                              |
+| ------------------------------------------------------ | ------------------------------------ |
+| `ghcr.io/piyush-gambhir/image-everything-api`          | Public API                           |
+| `ghcr.io/piyush-gambhir/image-everything-image-worker` | Private worker that processes images |
+
+Both run on AMD64 and ARM64, and as a non-root user.
+
+## Make it reachable
+
+The published compose file only listens on `127.0.0.1`. To change that:
+
+```bash
+export API_BIND_ADDRESS=0.0.0.0
+export API_PORT=3001
+export CORS_ORIGIN=https://images.example.com
+docker compose -f docker-compose.published.yml up -d --wait
+```
+
+- Put an HTTPS proxy in front of the API.
+- Keep the worker on the private network. The compose file does not publish its port.
+- Store `API_KEY` and `IMAGE_WORKER_TOKEN` in a secret manager.
+
+## Choose a size
+
+The worker handles two images at a time. Raise `IMAGE_WORKER_MAX_CONCURRENT_REQUESTS` if you have CPU and memory to spare, and set a memory limit on the container. When all slots are taken, requests get a `503` that is safe to retry.
+
+## Update or roll back
+
+```bash
+docker compose -f docker-compose.published.yml pull
+docker compose -f docker-compose.published.yml up -d --wait
+```
+
+`latest` follows the main branch. To stay on one version, set `IMAGE_TAG` to `sha-` followed by a full commit hash. Both containers then use the same build.
+
+## Include the website
+
+The website needs to know your API address when it is built, so it is not published as an image. Clone the repository and run `docker compose up --build`.
+
+## AWS Lambda
+
+The worker can also run on Lambda, for services that call it directly. See the [deployment guide](https://github.com/piyush-gambhir/image-everything/blob/main/workers/DEPLOYMENT.md#deploy-the-worker-to-aws-lambda) in the repository for limits and steps.

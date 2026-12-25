@@ -1,0 +1,40 @@
+---
+title: Configuration
+description: Environment variables for the API, the worker and the website.
+---
+
+## API
+
+| Variable                   | Default                 | Purpose                                                        |
+| -------------------------- | ----------------------- | -------------------------------------------------------------- |
+| `API_PORT` or `PORT`       | `3001`                  | Port to listen on                                              |
+| `API_KEY`                  | not set                 | Requires this bearer token on processing requests              |
+| `CORS_ORIGIN`              | local website           | Comma-separated origins allowed to call the API from a browser |
+| `RATE_LIMIT_PER_MINUTE`    | `120`                   | Requests per client per minute                                 |
+| `IMAGE_WORKER_URL`         | `http://localhost:3020` | Address of the image worker                                    |
+| `IMAGE_WORKER_TOKEN`       | required                | Shared secret between the API and the worker                   |
+| `IMAGE_WORKER_DEADLINE_MS` | `30000`                 | How long the API waits for the worker                          |
+
+## Image worker
+
+| Variable                               | Default     | Purpose                                           |
+| -------------------------------------- | ----------- | ------------------------------------------------- |
+| `IMAGE_WORKER_TOKEN`                   | required    | Must match the value set for the API              |
+| `IMAGE_WORKER_PORT`                    | `3020`      | Port to listen on                                 |
+| `IMAGE_WORKER_MAX_CONCURRENT_REQUESTS` | `2`         | Images processed at the same time, from 1 to 32   |
+| `IMAGE_WORKER_MAX_REQUEST_BYTES`       | `104857600` | Total image bytes in one request, at most 100 MiB |
+
+## Website
+
+These values are read when the website is built.
+
+| Variable              | Default                 | Purpose                       |
+| --------------------- | ----------------------- | ----------------------------- |
+| `NEXT_PUBLIC_API_URL` | same origin             | API address the browser calls |
+| `NEXT_PUBLIC_APP_URL` | `http://localhost:3000` | Address of the website        |
+| `NEXT_PUBLIC_API_KEY` | not set                 | API key used by the website   |
+
+<Callout type="warn">
+  Anyone who opens the website can read `NEXT_PUBLIC_API_KEY`. Do not put a
+  private key in it.
+</Callout>

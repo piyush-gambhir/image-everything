@@ -1,0 +1,34 @@
+---
+title: Formats and limits
+description: Which files you can send, and how large they can be.
+---
+
+## Formats
+
+| Format                      | Read | Write |
+| --------------------------- | ---- | ----- |
+| JPEG, PNG, WebP, AVIF, TIFF | Yes  | Yes   |
+| GIF, single frame           | Yes  | Yes   |
+| HEIC                        | Yes  | No    |
+
+Support for some formats depends on the image library in your deployment. Ask the running server what it can do:
+
+```bash
+curl http://localhost:3001/api/v2/capabilities
+```
+
+The server looks at the bytes of a file, not its name. Animated and multi-page files are rejected instead of being flattened without telling you.
+
+## Limits
+
+| Limit                     | Value                                               |
+| ------------------------- | --------------------------------------------------- |
+| One image or raw file     | 25 MiB                                              |
+| One Base64 text file      | about 33.34 MiB                                     |
+| All images in one request | 100 MiB                                             |
+| Images in a batch         | 20                                                  |
+| Steps in a pipeline       | 20                                                  |
+| Result size               | 100 MiB                                             |
+| Requests per client       | 120 per minute, [configurable](/docs/configuration) |
+
+Pixel effects such as duotone, levels and chroma key work on up to 6,553,600 pixels, which is 2560 × 2560. Resize larger images first.
