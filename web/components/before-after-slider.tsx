@@ -78,13 +78,13 @@ export function BeforeAfterSlider({
         />
       </div>
       <div
-        className="absolute top-2 left-2 rounded-md bg-background/85 px-2 py-0.5 text-[10px] font-medium tracking-wide text-foreground uppercase backdrop-blur"
+        className="absolute top-2 left-2 rounded-md bg-background/85 px-2 py-0.5 text-xs font-medium tracking-wide text-foreground uppercase backdrop-blur"
         aria-hidden
       >
         {beforeLabel}
       </div>
       <div
-        className="absolute top-2 right-2 rounded-md bg-background/85 px-2 py-0.5 text-[10px] font-medium tracking-wide text-foreground uppercase backdrop-blur"
+        className="absolute top-2 right-2 rounded-md bg-background/85 px-2 py-0.5 text-xs font-medium tracking-wide text-foreground uppercase backdrop-blur"
         aria-hidden
       >
         {afterLabel}

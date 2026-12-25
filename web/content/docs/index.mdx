@@ -1,0 +1,30 @@
+---
+title: Introduction
+description: What image-everything does, and where to go first.
+---
+
+image-everything is a set of 57 tools for working with still images: compress, convert, crop, adjust, watermark, inspect and more. Every tool is available in two ways, and both run the same code.
+
+- **In the browser.** Open a tool, drop in an image, change the settings and download the result.
+- **Over HTTP.** Send the same image and the same settings to `/api/v2/images/…` from a script or an app.
+
+You host it yourself. Images stay in memory while a request is being processed and are not stored afterwards.
+
+<Cards>
+  <Card title="Quickstart" href="/docs/quickstart">
+    Start the API with Docker and convert your first image.
+  </Card>
+  <Card title="Browse the tools" href="/docs/tools">
+    All 57 tools with a short description of each.
+  </Card>
+  <Card title="Pipelines and batches" href="/docs/pipelines">
+    Run several edits in one request, on one image or twenty.
+  </Card>
+  <Card title="API reference" href="/docs/api-reference">
+    Endpoints, options, defaults and errors.
+  </Card>
+</Cards>
+
+## What it does not do
+
+It works on single, still images. It does not edit animations, layered files or camera RAW, and it does not do OCR, video, AI background removal, upscaling or image generation. [Chroma key](/chroma-key) removes a known background colour; it does not detect subjects.

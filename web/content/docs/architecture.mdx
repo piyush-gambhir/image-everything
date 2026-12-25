@@ -1,0 +1,33 @@
+---
+title: Architecture
+description: How a request moves through the website, the API and the worker.
+---
+
+```text
+Browser or script  →  API  →  image worker
+                      │       │
+                      │       └ decodes, edits and encodes the image
+                      └ checks the key, limits and options
+```
+
+## The parts
+
+- **Website** (`web/`). The tools and these docs. It calls the same public API as any other client.
+- **API** (`backend/`). The only public server. It checks the API key, rate limit, upload size and options, then passes the request on.
+- **Image worker** (`workers/image-worker/`). A separate process that runs Sharp and libvips. It accepts requests only with the private worker token.
+- **Contracts** (`packages/image-contracts/`). The list of tools, their options and the limits. The website, API and worker all read from it, so they cannot disagree.
+
+## Why the worker is separate
+
+Image work uses a lot of CPU and native code. Keeping it out of the API process means a heavy image does not slow down other requests, and you can give the worker its own memory limit.
+
+## What happens to your images
+
+- Files are held in memory for one request. Nothing is saved to a database or disk.
+- File names and content types from the client are not trusted. The worker reads the bytes.
+- The worker does not fetch URLs.
+- Error messages do not include paths, stack traces or library output.
+
+## Older endpoints
+
+`/api/v1/images/*` and `/api/images/*` still work. They translate the old option names and call the same worker. Use `/api/v2` for new code.

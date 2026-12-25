@@ -14,24 +14,20 @@ export default function Error({
   }, [error])
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center p-8">
-      <div className="w-full max-w-md space-y-4 text-center">
-        <h2 className="text-2xl font-bold">Something went wrong!</h2>
-        <p className="text-sm text-gray-600 dark:text-gray-400">
-          {error.message || "An unexpected error occurred."}
+    <div
+      role="alert"
+      className="site-container flex flex-1 flex-col items-start justify-center py-24"
+    >
+      <h1 className="heading-2">This page could not load</h1>
+      <p className="lede mt-4">Try again. If it keeps failing, reload.</p>
+      {error.digest && (
+        <p className="mt-3 font-mono text-sm text-muted-foreground">
+          Error ID: {error.digest}
         </p>
-        {error.digest && (
-          <p className="text-xs text-gray-500 dark:text-gray-500">
-            Error ID: {error.digest}
-          </p>
-        )}
-        <button
-          onClick={reset}
-          className="mt-4 rounded-lg bg-black px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200"
-        >
-          Try again
-        </button>
-      </div>
+      )}
+      <button onClick={reset} className="btn btn-primary mt-8 h-11">
+        Try again
+      </button>
     </div>
   )
 }

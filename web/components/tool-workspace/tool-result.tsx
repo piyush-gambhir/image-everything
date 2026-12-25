@@ -24,7 +24,7 @@ export function ToolResult({
       {stale && (
         <div
           role="status"
-          className="flex items-start gap-2 rounded-xl border border-warning/30 bg-warning-soft px-3 py-2.5 text-xs leading-5 text-warning"
+          className="flex items-start gap-2 rounded-xl border border-warning/30 bg-warning-soft px-3 py-2.5 text-[13px] leading-5 text-warning"
         >
           <AlertTriangle className="mt-0.5 size-4 shrink-0" />
           This result belongs to an earlier file or option state. Run the tool
@@ -67,12 +67,12 @@ function ResultCard({
   const isZip = result.kind === "zip"
   return (
     <Card>
-      <CardHeader className="flex-row items-center justify-between gap-4 space-y-0 pb-3">
+      <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-3">
         <div>
           <CardTitle id="tool-result-heading" className="text-sm">
             {title}
           </CardTitle>
-          <p className="mt-1 text-xs text-muted-foreground">
+          <p className="mt-1 text-[13px] text-muted-foreground">
             {result.filename} · {formatBytes(result.size)}
             {result.width && result.height
               ? ` · ${result.width}×${result.height}`
@@ -95,7 +95,7 @@ function ResultCard({
             <div>
               <FileArchive className="mx-auto size-9 text-muted-foreground" />
               <p className="mt-3 text-sm font-medium">ZIP archive ready</p>
-              <p className="mt-1 text-xs leading-5 text-muted-foreground">
+              <p className="mt-1 text-[13px] leading-5 text-muted-foreground">
                 The archive includes the generated assets and its result
                 manifest.
               </p>
@@ -163,7 +163,7 @@ function JsonResult({
 
   return (
     <Card>
-      <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0 pb-3">
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0 pb-3">
         <CardTitle id="tool-result-heading" className="text-sm">
           {title}
         </CardTitle>
@@ -203,14 +203,14 @@ function JsonResult({
       </CardHeader>
       <CardContent className="space-y-3">
         {preview.truncated && (
-          <p className="text-xs leading-5 text-muted-foreground">
+          <p className="text-[13px] leading-5 text-muted-foreground">
             Preview limited to{" "}
             {MAX_JSON_PREVIEW_CHARACTERS.toLocaleString("en-US")} characters.
             Download the complete result above.
           </p>
         )}
         <div className="max-h-[34rem] overflow-auto rounded-xl bg-neutral-950 p-4 text-neutral-100">
-          <pre className="text-xs leading-6 break-all whitespace-pre-wrap">
+          <pre className="text-[13px] leading-6 break-all whitespace-pre-wrap">
             <code>{preview.text}</code>
           </pre>
         </div>

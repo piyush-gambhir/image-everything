@@ -1,0 +1,32 @@
+---
+title: Troubleshooting
+description: What to check when a request does not work.
+---
+
+## The website says it cannot reach the API
+
+1. Open `http://localhost:3001/api/ready`. If it fails, the API or worker is not running.
+2. Check `NEXT_PUBLIC_API_URL`. Rebuild the website after you change it.
+3. Check that `CORS_ORIGIN` on the API contains the exact address in your browser, including the port.
+
+## `/api/ready` fails but `/api/health` works
+
+The API is up but cannot use the worker. Check `IMAGE_WORKER_URL`, and that `IMAGE_WORKER_TOKEN` is the same for both.
+
+## I get a 401
+
+The server has an `API_KEY`. Send it as `Authorization: Bearer …`.
+
+## I get a 503
+
+All worker slots are busy. Try again after a moment, or raise `IMAGE_WORKER_MAX_CONCURRENT_REQUESTS`.
+
+## My file is rejected
+
+- Animated GIF and WebP files and multi-page TIFF files are not supported.
+- The limit is 25 MiB per image. Effects also have a pixel limit, listed in [formats and limits](/docs/formats-and-limits).
+- To find out whether a file is damaged, run [validate](/validate). It decodes every pixel.
+
+## The result is larger than the original
+
+Converting a photo to PNG often makes it larger. Use WebP, AVIF or JPEG for photos. To reach a set file size, use [compress to size](/compress-to-size).
