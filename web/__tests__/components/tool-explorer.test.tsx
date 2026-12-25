@@ -12,7 +12,7 @@ describe("ToolExplorer", () => {
     render(<ToolExplorer />)
 
     expect(
-      screen.getByText(`${TOOL_MANIFEST.length} tools ready to use`)
+      screen.getByText(`${TOOL_MANIFEST.length} tools`)
     ).toBeInTheDocument()
 
     await user.type(
@@ -37,7 +37,7 @@ describe("ToolExplorer", () => {
 
     expect(
       screen.getByText(
-        `${TOOL_MANIFEST.filter((tool) => tool.category === "automation").length} tools ready to use`
+        `${TOOL_MANIFEST.filter((tool) => tool.category === "automation").length} tools`
       )
     ).toBeInTheDocument()
     expect(screen.getByRole("link", { name: /Pipeline/ })).toHaveAttribute(

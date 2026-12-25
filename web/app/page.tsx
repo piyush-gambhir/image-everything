@@ -61,7 +61,7 @@ export default function HomePage() {
       <MarketingHeader />
       <main className="flex-1">
         <section className="sky">
-          <div className="site-container pt-16 pb-20 sm:pt-20 sm:pb-28">
+          <div className="site-container pt-16 pb-16 sm:pt-20 sm:pb-20">
             <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
               <h1 className="display-1">Edit images by hand or by API</h1>
               <p className="lead mt-5 max-w-xl">

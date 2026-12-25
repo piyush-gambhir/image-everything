@@ -73,7 +73,7 @@ export function ToolExplorer() {
 
       <p aria-live="polite" className="mt-6 text-sm text-muted-foreground">
         {filtered.length} {filtered.length === 1 ? "tool" : "tools"}
-        {query ? ` matching “${query}”` : " ready to use"}
+        {query ? ` matching “${query}”` : ""}
       </p>
 
       <div className="mt-4 space-y-10">

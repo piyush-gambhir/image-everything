@@ -252,7 +252,7 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
           </CardContent>
         </Card>
 
-        <div className="sticky bottom-4 z-10 rounded-lg bg-background">
+        <div className="sticky bottom-0 z-10 -mt-px bg-background py-4">
           <Button
             type="button"
             size="lg"

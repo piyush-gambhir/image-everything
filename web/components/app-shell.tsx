@@ -15,7 +15,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <SidebarInset>
           <SiteHeader />
           {HAS_SERVER ? null : (
-            <p className="border-b bg-muted px-4 py-3 text-sm sm:px-6">
+            <p className="border-b bg-muted px-4 py-3 text-sm sm:px-8">
               You can look around, but no image server is connected here and
               nothing is uploaded.{" "}
               <Link
