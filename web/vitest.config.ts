@@ -6,6 +6,8 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: "jsdom",
+    pool: "vmThreads",
+    maxWorkers: 2,
     globals: true,
     setupFiles: ["./vitest.setup.tsx"],
     coverage: {

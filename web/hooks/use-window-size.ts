@@ -10,7 +10,10 @@ export function useWindowSize(throttleMs = 0): WindowSize {
     height: typeof window !== "undefined" ? window.innerHeight : 0,
   })
 
-  const [windowSize, setWindowSize] = useState<WindowSize>(getSize)
+  const [windowSize, setWindowSize] = useState<WindowSize>({
+    width: 0,
+    height: 0,
+  })
   const lastCalled = useRef(0)
   const frame = useRef<number | null>(null)
 

@@ -56,6 +56,28 @@ describe("ApiKeyGuard", () => {
       ),
     ).toBe(true);
   });
+
+  it("rejects non-Bearer Authorization schemes and mismatched key lengths", () => {
+    vi.stubEnv("API_KEY", "required-secret");
+    const guard = new ApiKeyGuard(new Reflector());
+
+    for (const authorization of [
+      "required-secret",
+      "Basic required-secret",
+      "Bearer short",
+      "Bearer required-secret-extra",
+      "Bearer required-secreX",
+    ]) {
+      expect(() =>
+        guard.canActivate(
+          contextFor(TestEndpoints.prototype.privateRoute, {
+            headers: { authorization },
+            query: {},
+          }),
+        ),
+      ).toThrow(UnauthorizedException);
+    }
+  });
 });
 
 function contextFor(
