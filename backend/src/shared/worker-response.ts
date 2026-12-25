@@ -328,7 +328,9 @@ function safeWorkerFilename(header: string | null): string | null {
 function replaceUnsafeCodePoints(value: string): string {
   return Array.from(value, (character) => {
     const codePoint = character.codePointAt(0) ?? 0;
-    return codePoint <= 0x1f || codePoint === 0x7f ? "_" : character;
+    const isControl = codePoint <= 0x1f || codePoint === 0x7f;
+    const isUnpairedSurrogate = codePoint >= 0xd800 && codePoint <= 0xdfff;
+    return isControl || isUnpairedSurrogate ? "_" : character;
   }).join("");
 }
 

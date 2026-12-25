@@ -12,6 +12,9 @@ export type ArchiveEntry = {
   body: Buffer | string;
 };
 
+const PRECOMPRESSED_EXTENSION =
+  /\.(?:jpe?g|png|webp|avif|gif|heic|heif|tiff?)$/i;
+
 export async function createZip(
   filename: string,
   entries: readonly ArchiveEntry[],
@@ -26,10 +29,14 @@ export async function createZip(
   );
   enforceAggregateOutputBytes(entryBytes);
 
-  const archive = new ZipArchive({ zlib: { level: 9 } });
+  const archive = new ZipArchive({ zlib: { level: 1 } });
   const destination = new PassThrough();
   const chunks: Buffer[] = [];
-  destination.on("data", (chunk: Buffer) => chunks.push(Buffer.from(chunk)));
+  let totalBytes = 0;
+  destination.on("data", (chunk: Buffer) => {
+    chunks.push(chunk);
+    totalBytes += chunk.length;
+  });
 
   const completion = new Promise<void>((resolve, reject) => {
     destination.once("end", resolve);
@@ -39,11 +46,15 @@ export async function createZip(
 
   archive.pipe(destination);
   for (const entry of entries) {
-    archive.append(entry.body, { name: sanitizeArchivePath(entry.name) });
+    const name = sanitizeArchivePath(entry.name);
+    archive.append(entry.body, {
+      name,
+      ...(PRECOMPRESSED_EXTENSION.test(name) ? { store: true } : {}),
+    });
   }
   await archive.finalize();
   await completion;
-  const body = Buffer.concat(chunks);
+  const body = Buffer.concat(chunks, totalBytes);
   enforceAggregateOutputBytes(body.length);
   return {
     kind: "zip",

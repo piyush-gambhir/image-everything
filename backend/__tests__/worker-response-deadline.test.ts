@@ -307,4 +307,35 @@ describe("private worker response lifetime", () => {
       timeoutSpy.mockRestore();
     }
   }, 10_000);
+
+  it("uploads the exact slice of a pooled Buffer without leaking adjacent bytes", async () => {
+    const backing = Buffer.alloc(64, 0xaa);
+    const payload = Buffer.from("slice-ok");
+    payload.copy(backing, 16);
+    const pooled = backing.subarray(16, 16 + payload.byteLength);
+    let captured: FormData | undefined;
+    const origFetch = globalThis.fetch;
+    vi.spyOn(globalThis, "fetch").mockImplementationOnce((input, init) => {
+      captured = init?.body as FormData;
+      return origFetch(input, init);
+    });
+
+    const response = await client.execute({
+      route: "complete",
+      uploads: [
+        {
+          fieldName: "file",
+          file: {
+            buffer: pooled,
+            originalname: "pooled.bin",
+          } as Express.Multer.File,
+        },
+      ],
+    });
+    await response.arrayBuffer();
+    const uploaded = captured?.get("file") as File;
+    expect(Buffer.from(await uploaded.arrayBuffer()).toString("utf8")).toBe(
+      "slice-ok",
+    );
+  });
 });

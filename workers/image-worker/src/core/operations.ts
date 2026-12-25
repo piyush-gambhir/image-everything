@@ -432,7 +432,12 @@ async function applyWatermark(
   options: WatermarkOptions,
   overlayBuffer?: Buffer,
 ): Promise<Sharp> {
-  let overlay: { body: Buffer; width: number; height: number };
+  let overlay: {
+    body: Buffer;
+    width: number;
+    height: number;
+    raw?: { width: number; height: number; channels: 1 | 2 | 3 | 4 };
+  };
   if (options.kind === "text") {
     overlay = await textWatermarkOverlay(dimensions, options);
   } else {
@@ -458,28 +463,25 @@ async function applyWatermark(
     const encoded = await openedOverlay.image
       .resize({ width: targetWidth, fit: "inside", withoutEnlargement: true })
       .ensureAlpha()
-      .png()
+      .raw()
       .toBuffer({ resolveWithObject: true });
-    let body = encoded.data;
+    const body = encoded.data;
     if (options.opacity < 1) {
-      body = await sharp(body)
-        .composite([
-          {
-            input: Buffer.from([
-              255,
-              255,
-              255,
-              Math.round(options.opacity * 255),
-            ]),
-            raw: { width: 1, height: 1, channels: 4 },
-            tile: true,
-            blend: "dest-in",
-          },
-        ])
-        .png()
-        .toBuffer();
+      const opacity = options.opacity;
+      for (let offset = 3; offset < body.length; offset += 4) {
+        body[offset] = Math.round(body[offset]! * opacity);
+      }
     }
-    overlay = { body, width: encoded.info.width, height: encoded.info.height };
+    overlay = {
+      body,
+      width: encoded.info.width,
+      height: encoded.info.height,
+      raw: {
+        width: encoded.info.width,
+        height: encoded.info.height,
+        channels: encoded.info.channels,
+      },
+    };
   }
   const position = anchorPosition(
     dimensions,
@@ -488,7 +490,13 @@ async function applyWatermark(
     options.offsetX,
     options.offsetY,
   );
-  return pipeline.composite([{ input: overlay.body, ...position }]);
+  return pipeline.composite([
+    {
+      input: overlay.body,
+      ...(overlay.raw ? { raw: overlay.raw } : {}),
+      ...position,
+    },
+  ]);
 }
 
 async function materializeRaw(
@@ -616,7 +624,7 @@ export async function responsiveImages(
   buffer: Buffer,
   options: ResponsiveOptions,
 ): Promise<ZipExecutionResult> {
-  await openStillImage(buffer);
+  const opened = await openStillImage(buffer);
   const entries: Array<{ name: string; body: Buffer }> = [];
   const manifest: ArchiveManifest = {
     version: 1,
@@ -627,24 +635,37 @@ export async function responsiveImages(
   const uniqueFormats = [...new Set(options.formats)];
   const actualVariants = new Set<string>();
   for (const width of uniqueWidths) {
+    calculateResize(opened, {
+      width,
+      fit: options.fit,
+      position: "center",
+      kernel: "lanczos3",
+      background: options.background,
+      withoutEnlargement: options.withoutEnlargement,
+      withoutReduction: false,
+    });
+    const resized = opened.image.clone().resize({
+      width,
+      fit: options.fit,
+      withoutEnlargement: options.withoutEnlargement,
+      background: options.background,
+    });
+    const sharedRaw =
+      uniqueFormats.length > 1
+        ? await resized.raw().toBuffer({ resolveWithObject: true })
+        : undefined;
     for (const format of uniqueFormats) {
-      const opened = await openStillImage(buffer);
-      calculateResize(opened, {
-        width,
-        fit: options.fit,
-        position: "center",
-        kernel: "lanczos3",
-        background: options.background,
-        withoutEnlargement: options.withoutEnlargement,
-        withoutReduction: false,
-      });
+      const pipeline = sharedRaw
+        ? sharp(sharedRaw.data, {
+            raw: {
+              width: sharedRaw.info.width,
+              height: sharedRaw.info.height,
+              channels: sharedRaw.info.channels,
+            },
+          })
+        : resized;
       const result = await encodeImage(
-        opened.image.resize({
-          width,
-          fit: options.fit,
-          withoutEnlargement: options.withoutEnlargement,
-          background: options.background,
-        }),
+        pipeline,
         format,
         `${options.filenamePrefix}-${width}`,
         { quality: options.quality, background: options.background },
@@ -859,19 +880,24 @@ export async function collageImages(
   const composites = await Promise.all(
     files.map(async (file, index) => {
       const opened = await openStillImage(file.buffer);
-      const body = await opened.image
+      const resized = await opened.image
         .resize({
           width: options.cellWidth,
           height: options.cellHeight,
           fit: options.fit,
           background: options.background,
         })
-        .png()
-        .toBuffer();
+        .raw()
+        .toBuffer({ resolveWithObject: true });
       const column = index % columns;
       const row = Math.floor(index / columns);
       return {
-        input: body,
+        input: resized.data,
+        raw: {
+          width: resized.info.width,
+          height: resized.info.height,
+          channels: resized.info.channels,
+        },
         left: options.padding + column * (options.cellWidth + options.gap),
         top: options.padding + row * (options.cellHeight + options.gap),
       };
