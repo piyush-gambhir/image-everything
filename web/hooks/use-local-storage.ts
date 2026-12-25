@@ -89,6 +89,7 @@ export function useLocalStorage<T>(
   const remove = () => {
     try {
       window.localStorage.removeItem(key)
+      setStoredValue(initialValue)
     } catch (error) {
       console.error(error)
     }

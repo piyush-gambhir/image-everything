@@ -8,7 +8,11 @@ import {
 import exifr from "exifr";
 import sharp, { type Sharp } from "sharp";
 
-import { openStillImage, sourceOutputFormat } from "./input";
+import {
+  describeStillImage,
+  openStillImage,
+  sourceOutputFormat,
+} from "./input";
 import { encodeImage, type ImageExecutionResult } from "./output";
 import { assertSourceEncodable } from "./input";
 
@@ -114,7 +118,7 @@ export async function inspectMetadata(
   buffer: Buffer,
   options: MetadataOptions,
 ): Promise<MetadataResult> {
-  const opened = await openStillImage(buffer);
+  const opened = await describeStillImage(buffer);
   const blocks = await parseMetadataBlocks(buffer);
   const raw = options.includeRaw
     ? {
