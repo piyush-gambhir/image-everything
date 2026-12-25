@@ -74,7 +74,7 @@ jobs:
       cache-scope: ${{ matrix.image }}
       cache-mode: max
       build-args: |
-        TURBO_TEAMID=${{ vars.TURBO_TEAM || secrets.TURBO_TEAM }}
+        TURBO_TEAMID=${{ vars.TURBO_TEAM }}
     secrets:
       registry-auths: |
         - registry: ghcr.io
