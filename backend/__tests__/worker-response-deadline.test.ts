@@ -136,7 +136,7 @@ describe("private worker response lifetime", () => {
       `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
     );
     vi.stubEnv("IMAGE_WORKER_TOKEN", "deadline-test-token");
-    vi.stubEnv("IMAGE_WORKER_DEADLINE_MS", "150");
+    vi.stubEnv("IMAGE_WORKER_DEADLINE_MS", "60");
     vi.stubEnv("API_KEY", "deadline-public-key");
     const fetch = globalThis.fetch;
     vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
@@ -201,7 +201,7 @@ describe("private worker response lifetime", () => {
   it("clears the timer after the streamed response has been fully consumed", async () => {
     const response = await execute("complete");
     expect(await response.text()).toBe("firstsecond");
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    await new Promise((resolve) => setTimeout(resolve, 90));
     expect(signals[0]?.aborted).toBe(false);
   });
 
@@ -209,7 +209,7 @@ describe("private worker response lifetime", () => {
     const response = await execute("stall");
     await response.body!.cancel();
     await vi.waitFor(() => expect(closed.has("/v2/stall")).toBe(true));
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    await new Promise((resolve) => setTimeout(resolve, 90));
     expect(signals[0]?.aborted).toBe(false);
   });
 
@@ -218,7 +218,7 @@ describe("private worker response lifetime", () => {
     await expect(response.arrayBuffer()).rejects.toMatchObject({
       problem: { status: 502, code: "WORKER_BAD_RESPONSE" },
     });
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    await new Promise((resolve) => setTimeout(resolve, 90));
     expect(signals[0]?.aborted).toBe(false);
   });
 
@@ -235,7 +235,7 @@ describe("private worker response lifetime", () => {
     await vi.waitFor(() =>
       expect(closed.has("/v2/invalid-problem")).toBe(true),
     );
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    await new Promise((resolve) => setTimeout(resolve, 90));
     expect(signals[0]?.aborted).toBe(false);
   });
 
@@ -262,7 +262,7 @@ describe("private worker response lifetime", () => {
     const response = await publicRequest("convert", "deadline-partial");
     await response.body!.cancel();
     await vi.waitFor(() => expect(closed.has("/v2/trickle")).toBe(true));
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    await new Promise((resolve) => setTimeout(resolve, 90));
     expect(signals[0]?.aborted).toBe(false);
   });
 
@@ -275,12 +275,21 @@ describe("private worker response lifetime", () => {
     await vi.waitFor(() =>
       expect(closed.has("/v2/invalid-success")).toBe(true),
     );
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    await new Promise((resolve) => setTimeout(resolve, 90));
     expect(signals[0]?.aborted).toBe(false);
   });
 
   it("cleans up discovery responses and preserves stalled discovery body timeouts", async () => {
-    await expect(client.ready()).resolves.toMatchObject({ status: "ready" });
+    const realSetTimeout = globalThis.setTimeout;
+    const timeoutSpy = vi
+      .spyOn(globalThis, "setTimeout")
+      .mockImplementation(((
+        fn: Parameters<typeof setTimeout>[0],
+        delay?: number,
+        ...args: unknown[]
+      ) => realSetTimeout(fn, delay === 5_000 ? 60 : delay, ...args)) as typeof setTimeout);
+    try {
+      await expect(client.ready()).resolves.toMatchObject({ status: "ready" });
     await expect(client.capabilities()).resolves.toMatchObject({
       apiVersion: "v2",
     });
@@ -288,6 +297,9 @@ describe("private worker response lifetime", () => {
     await expect(client.ready()).rejects.toMatchObject(timeoutProblem);
     expect(signals[0]?.aborted).toBe(false);
     expect(signals[1]?.aborted).toBe(false);
-    expect(signals[2]?.aborted).toBe(true);
+      expect(signals[2]?.aborted).toBe(true);
+    } finally {
+      timeoutSpy.mockRestore();
+    }
   }, 10_000);
 });
