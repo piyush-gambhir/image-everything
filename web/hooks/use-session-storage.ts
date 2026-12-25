@@ -53,6 +53,7 @@ export function useSessionStorage<T>(
   const remove = () => {
     try {
       window.sessionStorage.removeItem(key)
+      setStoredValue(initialValue)
     } catch (error) {
       console.error(error)
     }

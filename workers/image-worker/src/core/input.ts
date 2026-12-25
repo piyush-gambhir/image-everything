@@ -7,7 +7,7 @@ import {
 import sharp, { type Metadata, type Sharp } from "sharp";
 
 import { DomainError } from "./errors";
-import { decodeHeic } from "./heic";
+import { decodeHeic, readHeicSize } from "./heic";
 import { getCapabilities } from "./runtime";
 import { isHeifFamily, sniffImageFormat } from "./sniff";
 
@@ -19,6 +19,20 @@ export type OpenedImage = {
   height: number;
 };
 
+type StillImageDescription = Pick<
+  OpenedImage,
+  "format" | "width" | "height"
+> & { metadata: Partial<Metadata> };
+
+// What sharp reports for the raw RGBA pixels openStillImage decodes HEIC into.
+const DECODED_HEIC_METADATA: Partial<Metadata> = {
+  channels: 4,
+  hasAlpha: true,
+  space: "srgb",
+  isProgressive: false,
+  hasProfile: false,
+};
+
 function sharpInput(buffer: Buffer): Sharp {
   return sharp(buffer, {
     failOn: "warning",
@@ -27,7 +41,7 @@ function sharpInput(buffer: Buffer): Sharp {
   }).timeout({ seconds: Math.ceil(LIMITS.deadlineMs / 1000) });
 }
 
-export async function openStillImage(buffer: Buffer): Promise<OpenedImage> {
+async function acceptedFormat(buffer: Buffer): Promise<InputFormat> {
   if (buffer.length === 0) {
     throw new DomainError("MISSING_INPUT", "The uploaded image is empty.", 400);
   }
@@ -48,7 +62,35 @@ export async function openStillImage(buffer: Buffer): Promise<OpenedImage> {
       415,
     );
   }
+  return format;
+}
 
+/**
+ * Like openStillImage, for callers that never read pixels: HEIC input is
+ * described from its container header instead of being decoded in full.
+ */
+export async function describeStillImage(
+  buffer: Buffer,
+): Promise<StillImageDescription> {
+  const format = await acceptedFormat(buffer);
+  if (!isHeifFamily(format)) return openStillImage(buffer);
+  try {
+    const { width, height } = await readHeicSize(buffer);
+    if (width <= 0 || height <= 0) throw new Error("Invalid HEIC dimensions.");
+    return { format, width, height, metadata: DECODED_HEIC_METADATA };
+  } catch (error) {
+    if (error instanceof DomainError) throw error;
+    throw new DomainError(
+      "CORRUPT_INPUT",
+      "The HEIC/HEIF image could not be decoded.",
+      422,
+      { cause: error },
+    );
+  }
+}
+
+export async function openStillImage(buffer: Buffer): Promise<OpenedImage> {
+  const format = await acceptedFormat(buffer);
   let image: Sharp;
   let metadata: Metadata;
   if (isHeifFamily(format)) {
@@ -161,6 +203,22 @@ export async function sourceOutputFormat(
   const output = format as OutputFormat;
   await ensureOutputFormat(output);
   return output;
+}
+
+/**
+ * Call before openStillImage when the output format will come from
+ * sourceOutputFormat: HEIC cannot be encoded, so reject it from its first bytes
+ * instead of after a full decode. Anything openStillImage would refuse without
+ * decoding is left for it to report.
+ */
+export async function assertSourceEncodable(buffer: Buffer): Promise<void> {
+  if (buffer.length === 0 || buffer.length > LIMITS.maxUploadBytes) return;
+  const format = sniffImageFormat(buffer);
+  if (!isHeifFamily(format)) return;
+  const capabilities = await getCapabilities();
+  if (capabilities.formats.decode.includes(format)) {
+    await sourceOutputFormat(format);
+  }
 }
 
 export function enforceOutputDimensions(width: number, height: number): void {

@@ -33,13 +33,17 @@ export const MetadataDispositionSchema = z.enum([
   "privacy",
 ]);
 
+// No default: the worker picks one per format, so an omitted effort stays
+// distinguishable from an explicit one.
+export const EncoderEffortSchema = z.number().int().min(0).max(9).optional();
+
 export const EncoderOptionsSchema = z.object({
   format: AutoOutputFormatSchema.default("auto"),
   quality: QualitySchema.default(80),
   lossless: z.boolean().default(false),
   progressive: z.boolean().default(false),
   mozjpeg: z.boolean().default(true),
-  effort: z.number().int().min(0).max(9).default(4),
+  effort: EncoderEffortSchema,
   compressionLevel: z.number().int().min(0).max(9).default(9),
   chromaSubsampling: z.enum(["4:2:0", "4:4:4"]).default("4:2:0"),
   background: HexColorSchema.default("#ffffff"),
@@ -110,7 +114,7 @@ export const ConvertOptionsSchema = z.object({
   quality: QualitySchema.default(80),
   lossless: z.boolean().default(false),
   progressive: z.boolean().default(false),
-  effort: z.number().int().min(0).max(9).default(4),
+  effort: EncoderEffortSchema,
   compressionLevel: z.number().int().min(0).max(9).default(9),
   background: HexColorSchema.default("#ffffff"),
   metadata: MetadataDispositionSchema.default("strip"),

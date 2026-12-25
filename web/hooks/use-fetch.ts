@@ -63,7 +63,9 @@ export function useFetch<T = unknown>(
       setError(err)
       onError?.(err)
     } finally {
-      setLoading(false)
+      if (abortRef.current === controller) {
+        setLoading(false)
+      }
     }
   }, [url, initStr, parser, onSuccess, onError])
 

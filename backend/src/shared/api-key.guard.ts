@@ -1,3 +1,5 @@
+import { timingSafeEqual } from "node:crypto";
+
 import {
   CanActivate,
   ExecutionContext,
@@ -29,8 +31,9 @@ export class ApiKeyGuard implements CanActivate {
 
     const request = context.switchToHttp().getRequest<Request>();
     const auth = request.headers["authorization"];
-    const provided =
-      typeof auth === "string" ? auth.replace(/^Bearer\s+/i, "").trim() : "";
+    const bearerMatch =
+      typeof auth === "string" ? /^Bearer\s+(\S+)$/i.exec(auth.trim()) : null;
+    const provided = bearerMatch ? bearerMatch[1] : "";
     const queryKey =
       typeof request.query?.api_key === "string"
         ? (request.query.api_key as string)
@@ -54,10 +57,13 @@ export class ApiKeyGuard implements CanActivate {
 }
 
 function safeCompare(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let mismatch = 0;
-  for (let i = 0; i < a.length; i++) {
-    mismatch |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  }
-  return mismatch === 0;
+  const aBuf = Buffer.from(a, "utf8");
+  const bBuf = Buffer.from(b, "utf8");
+  const maxLen = Math.max(aBuf.length, bBuf.length, 1);
+  const paddedA = Buffer.alloc(maxLen);
+  const paddedB = Buffer.alloc(maxLen);
+  aBuf.copy(paddedA);
+  bBuf.copy(paddedB);
+  const equal = timingSafeEqual(paddedA, paddedB);
+  return equal && aBuf.length === bBuf.length;
 }

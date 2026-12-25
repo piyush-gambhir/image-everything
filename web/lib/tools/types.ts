@@ -48,7 +48,11 @@ type NumericControl = BaseControl & {
 }
 
 export type NumberControl = NumericControl & { type: "number" }
-export type RangeControl = NumericControl & { type: "range" }
+export type RangeControl = NumericControl & {
+  type: "range"
+  /** What the server uses while an optional range is unset. */
+  unset?: number | "Automatic"
+}
 
 export type SelectControl = BaseControl & {
   type: "select"

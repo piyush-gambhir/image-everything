@@ -116,7 +116,7 @@ function ControlField({
 }: {
   control: ToolControl
   value: SerializableValue | undefined
-  onChange: (value: SerializableValue) => void
+  onChange: (value: SerializableValue | undefined) => void
   unavailableFormats: ReadonlySet<string>
 }) {
   const id = `option-${control.path.replace(/[^a-z0-9]/gi, "-")}`
@@ -253,12 +253,21 @@ function ControlField({
   }
 
   if (control.type === "range") {
-    const number = typeof value === "number" ? value : (control.min ?? 0)
+    const isSet = typeof value === "number"
+    const number = isSet
+      ? value
+      : typeof control.unset === "number"
+        ? control.unset
+        : (control.min ?? 0)
     return (
       <FieldShell
         id={id}
         control={control}
-        value={`${number}${control.unit ?? ""}`}
+        value={
+          !isSet && control.unset === "Automatic"
+            ? control.unset
+            : `${number}${control.unit ?? ""}`
+        }
       >
         <div className="grid grid-cols-[minmax(0,1fr)_5.5rem] gap-3">
           <input
@@ -277,10 +286,17 @@ function ControlField({
             min={control.min}
             max={control.max}
             step={control.step ?? 1}
-            value={typeof value === "number" ? value : ""}
+            value={isSet ? value : ""}
+            placeholder={
+              control.unset === "Automatic" ? "Auto" : control.unset?.toString()
+            }
             onChange={(event) =>
               onChange(
-                event.target.value === "" ? null : Number(event.target.value)
+                event.target.value !== ""
+                  ? Number(event.target.value)
+                  : control.optional
+                    ? undefined
+                    : null
               )
             }
             className="h-9 tabular-nums"
@@ -624,7 +640,7 @@ export function getValueAtPath(
 export function setValueAtPath(
   value: OptionValues,
   path: string,
-  next: SerializableValue
+  next: SerializableValue | undefined
 ): OptionValues {
   const keys = path.split(".")
   const output = structuredClone(value)
@@ -632,7 +648,8 @@ export function setValueAtPath(
 
   keys.forEach((key, index) => {
     if (index === keys.length - 1) {
-      current[key] = next
+      if (next === undefined) delete current[key]
+      else current[key] = next
       return
     }
     const child = current[key]

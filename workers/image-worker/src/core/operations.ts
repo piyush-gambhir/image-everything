@@ -31,6 +31,7 @@ import { createZip, enforceAggregateOutputBytes } from "./archive";
 import { DomainError, asDomainError } from "./errors";
 import { applyMetadataEdits } from "./metadata";
 import {
+  assertSourceEncodable,
   ensureOutputFormat,
   enforceOutputDimensions,
   openStillImage,
@@ -432,7 +433,12 @@ async function applyWatermark(
   options: WatermarkOptions,
   overlayBuffer?: Buffer,
 ): Promise<Sharp> {
-  let overlay: { body: Buffer; width: number; height: number };
+  let overlay: {
+    body: Buffer;
+    width: number;
+    height: number;
+    raw?: { width: number; height: number; channels: 1 | 2 | 3 | 4 };
+  };
   if (options.kind === "text") {
     overlay = await textWatermarkOverlay(dimensions, options);
   } else {
@@ -458,28 +464,25 @@ async function applyWatermark(
     const encoded = await openedOverlay.image
       .resize({ width: targetWidth, fit: "inside", withoutEnlargement: true })
       .ensureAlpha()
-      .png()
+      .raw()
       .toBuffer({ resolveWithObject: true });
-    let body = encoded.data;
+    const body = encoded.data;
     if (options.opacity < 1) {
-      body = await sharp(body)
-        .composite([
-          {
-            input: Buffer.from([
-              255,
-              255,
-              255,
-              Math.round(options.opacity * 255),
-            ]),
-            raw: { width: 1, height: 1, channels: 4 },
-            tile: true,
-            blend: "dest-in",
-          },
-        ])
-        .png()
-        .toBuffer();
+      const opacity = options.opacity;
+      for (let offset = 3; offset < body.length; offset += 4) {
+        body[offset] = Math.round(body[offset]! * opacity);
+      }
     }
-    overlay = { body, width: encoded.info.width, height: encoded.info.height };
+    overlay = {
+      body,
+      width: encoded.info.width,
+      height: encoded.info.height,
+      raw: {
+        width: encoded.info.width,
+        height: encoded.info.height,
+        channels: encoded.info.channels,
+      },
+    };
   }
   const position = anchorPosition(
     dimensions,
@@ -488,7 +491,13 @@ async function applyWatermark(
     options.offsetX,
     options.offsetY,
   );
-  return pipeline.composite([{ input: overlay.body, ...position }]);
+  return pipeline.composite([
+    {
+      input: overlay.body,
+      ...(overlay.raw ? { raw: overlay.raw } : {}),
+      ...position,
+    },
+  ]);
 }
 
 async function materializeRaw(
@@ -532,12 +541,30 @@ export async function compressImage(
   originalName: string,
   options: CompressOptions,
 ): Promise<ImageExecutionResult> {
+  if (options.format === "auto") await assertSourceEncodable(buffer);
   const opened = await openStillImage(buffer);
   const format =
     options.format === "auto"
       ? await sourceOutputFormat(opened.format)
       : options.format;
   return encodeImage(opened.image, format, originalName, options);
+}
+
+// JPEG and WebP sizes grow fastest at both ends of the quality range. Against
+// this S-shaped axis log(bytes) is close to a straight line.
+const QUALITY_AXIS_END = 105;
+const TYPICAL_SIZE_SLOPE = 0.5;
+const MIN_SIZE_SLOPE = 0.05;
+const MIN_INTERPOLATED_PIXELS = 1_000_000;
+// Near-blank images encode quickly and their sizes jump about between qualities.
+const MIN_INTERPOLATED_BYTES_PER_PIXEL = 0.01;
+
+function qualityToAxis(quality: number): number {
+  return Math.log(quality / (QUALITY_AXIS_END - quality));
+}
+
+function axisToQuality(position: number): number {
+  return QUALITY_AXIS_END / (1 + Math.exp(-position));
 }
 
 export async function compressImageToSize(
@@ -554,12 +581,34 @@ export async function compressImageToSize(
   const closeEnoughBytes = Math.floor(
     options.targetBytes * (1 - options.tolerancePercent / 100),
   );
+  // Each full-size encode is slow, so after the first one aim the next at the
+  // quality where the line through the measured sizes meets the target. Plain
+  // bisection stays for small or near-blank images, for AVIF, and when
+  // maxIterations cannot cover the whole quality range.
+  const pixels = opened.width * opened.height;
+  let interpolate =
+    options.format !== "avif" &&
+    pixels >= MIN_INTERPOLATED_PIXELS &&
+    high - low + 1 < 2 ** options.maxIterations;
+  const aim = Math.log(
+    options.targetBytes * (1 - options.tolerancePercent / 200),
+  );
+  let below: { position: number; logBytes: number } | undefined;
+  let above: { position: number; logBytes: number } | undefined;
+  let predicted: number | undefined;
   for (
     let iteration = 0;
     iteration < options.maxIterations && low <= high;
     iteration += 1
   ) {
-    const quality = Math.floor((low + high) / 2);
+    let quality = Math.floor((low + high) / 2);
+    if (predicted !== undefined) {
+      // Until something fits, keep enough encodes in reserve to bisect down to
+      // minQuality, so "unreachable" is never reported without trying it.
+      const reach = 2 ** (options.maxIterations - iteration - 1) - 1;
+      const highest = best ? high : Math.min(high, low + reach);
+      quality = Math.max(low, Math.min(highest, predicted));
+    }
     const candidate = await encodeImage(
       opened.image.clone(),
       options.format,
@@ -569,8 +618,32 @@ export async function compressImageToSize(
         background: options.background,
         metadata: options.metadata,
       },
+      opened.width * opened.height * options.maxIterations,
     );
-    if (candidate.bytes <= options.targetBytes) {
+    const fits = candidate.bytes <= options.targetBytes;
+    if (
+      iteration === 0 &&
+      candidate.bytes < pixels * MIN_INTERPOLATED_BYTES_PER_PIXEL
+    ) {
+      interpolate = false;
+    }
+    if (interpolate) {
+      const position = qualityToAxis(quality);
+      const logBytes = Math.log(candidate.bytes);
+      const other = fits ? (above ?? below) : (below ?? above);
+      const slope = other
+        ? (logBytes - other.logBytes) / (position - other.position)
+        : TYPICAL_SIZE_SLOPE;
+      predicted = Math.floor(
+        axisToQuality(
+          position + (aim - logBytes) / Math.max(slope, MIN_SIZE_SLOPE),
+        ),
+      );
+      const point = { position, logBytes };
+      if (fits) below = point;
+      else above = point;
+    }
+    if (fits) {
       best = candidate;
       bestQuality = quality;
       if (candidate.bytes >= closeEnoughBytes) break;
@@ -597,10 +670,17 @@ export async function resizeImage(
   originalName: string,
   options: ResizeOptions,
 ): Promise<ImageExecutionResult> {
+  await assertSourceEncodable(buffer);
   const opened = await openStillImage(buffer);
   const resized = resizePipeline(opened.image, opened, options);
   const format = await sourceOutputFormat(opened.format);
-  return encodeImage(resized.pipeline, format, originalName);
+  return encodeImage(
+    resized.pipeline,
+    format,
+    originalName,
+    {},
+    resized.dimensions.width * resized.dimensions.height,
+  );
 }
 
 export async function convertImage(
@@ -616,7 +696,7 @@ export async function responsiveImages(
   buffer: Buffer,
   options: ResponsiveOptions,
 ): Promise<ZipExecutionResult> {
-  await openStillImage(buffer);
+  const opened = await openStillImage(buffer);
   const entries: Array<{ name: string; body: Buffer }> = [];
   const manifest: ArchiveManifest = {
     version: 1,
@@ -627,27 +707,43 @@ export async function responsiveImages(
   const uniqueFormats = [...new Set(options.formats)];
   const actualVariants = new Set<string>();
   for (const width of uniqueWidths) {
+    calculateResize(opened, {
+      width,
+      fit: options.fit,
+      position: "center",
+      kernel: "lanczos3",
+      background: options.background,
+      withoutEnlargement: options.withoutEnlargement,
+      withoutReduction: false,
+    });
+    const resized = opened.image.clone().resize({
+      width,
+      fit: options.fit,
+      withoutEnlargement: options.withoutEnlargement,
+      background: options.background,
+    });
+    const sharedRaw =
+      uniqueFormats.length > 1
+        ? await resized.raw().toBuffer({ resolveWithObject: true })
+        : undefined;
     for (const format of uniqueFormats) {
-      const opened = await openStillImage(buffer);
-      calculateResize(opened, {
-        width,
-        fit: options.fit,
-        position: "center",
-        kernel: "lanczos3",
-        background: options.background,
-        withoutEnlargement: options.withoutEnlargement,
-        withoutReduction: false,
-      });
+      const pipeline = sharedRaw
+        ? sharp(sharedRaw.data, {
+            raw: {
+              width: sharedRaw.info.width,
+              height: sharedRaw.info.height,
+              channels: sharedRaw.info.channels,
+            },
+          })
+        : resized;
       const result = await encodeImage(
-        opened.image.resize({
-          width,
-          fit: options.fit,
-          withoutEnlargement: options.withoutEnlargement,
-          background: options.background,
-        }),
+        pipeline,
         format,
         `${options.filenamePrefix}-${width}`,
         { quality: options.quality, background: options.background },
+        (options.withoutEnlargement ? Math.min(width, opened.width) : width) **
+          2 *
+          (opened.height / opened.width),
       );
       const name = `${safeFilenameBase(options.filenamePrefix)}-${result.width}w.${FORMAT_EXTENSIONS[format]}`;
       const variantKey = `${result.width}:${format}`;
@@ -680,7 +776,9 @@ async function directPixelOperation(
     dimensions: Dimensions,
   ) => Promise<Sharp> | Sharp,
   forcedFormat?: OutputFormat,
+  keepsSourceFormat = !forcedFormat,
 ): Promise<ImageExecutionResult> {
+  if (keepsSourceFormat) await assertSourceEncodable(buffer);
   const opened = await openStillImage(buffer);
   const pipeline = await operation(opened.image, opened);
   const format = forcedFormat ?? (await sourceOutputFormat(opened.format));
@@ -820,8 +918,14 @@ export const watermarkImage = (
   options: WatermarkOptions,
   overlay?: Buffer,
 ) =>
-  directPixelOperation(buffer, originalName, (pipeline, dimensions) =>
-    applyWatermark(pipeline, dimensions, options, overlay),
+  directPixelOperation(
+    buffer,
+    originalName,
+    (pipeline, dimensions) =>
+      applyWatermark(pipeline, dimensions, options, overlay),
+    undefined,
+    // A missing overlay is still reported ahead of the source format.
+    options.kind === "text" || overlay !== undefined,
   );
 
 export async function collageImages(
@@ -859,19 +963,24 @@ export async function collageImages(
   const composites = await Promise.all(
     files.map(async (file, index) => {
       const opened = await openStillImage(file.buffer);
-      const body = await opened.image
+      const resized = await opened.image
         .resize({
           width: options.cellWidth,
           height: options.cellHeight,
           fit: options.fit,
           background: options.background,
         })
-        .png()
-        .toBuffer();
+        .raw()
+        .toBuffer({ resolveWithObject: true });
       const column = index % columns;
       const row = Math.floor(index / columns);
       return {
-        input: body,
+        input: resized.data,
+        raw: {
+          width: resized.info.width,
+          height: resized.info.height,
+          channels: resized.info.channels,
+        },
         left: options.padding + column * (options.cellWidth + options.gap),
         top: options.padding + row * (options.cellHeight + options.gap),
       };
@@ -959,6 +1068,13 @@ export async function processImage(
   originalName: string,
   options: Pipeline,
 ): Promise<ImageExecutionResult> {
+  const extractsAlpha = options.steps.some(
+    (step) =>
+      step.enabled && step.op === "alpha" && step.options.action === "extract",
+  );
+  if (options.output.format === "auto" && !extractsAlpha) {
+    await assertSourceEncodable(buffer);
+  }
   const opened = await openStillImage(buffer);
   let pipeline = opened.image;
   let dimensions: Dimensions = opened;
