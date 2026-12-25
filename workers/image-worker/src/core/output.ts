@@ -100,6 +100,13 @@ function applyMetadataDisposition(
   return pipeline;
 }
 
+/**
+ * zlib level for PNG output when the caller did not choose one. On screenshots
+ * level 9 can take several times the CPU for a file 2-20% smaller, while levels
+ * below 7 save little more time and can grow the file much further.
+ */
+const FALLBACK_PNG_LEVEL = 7;
+
 export function applyEncoder(
   pipeline: Sharp,
   format: OutputFormat,
@@ -118,7 +125,7 @@ export function applyEncoder(
         });
     case "png":
       return pipeline.png({
-        compressionLevel: options.compressionLevel ?? 9,
+        compressionLevel: options.compressionLevel ?? FALLBACK_PNG_LEVEL,
         effort: Math.max(1, Math.min(10, options.effort ?? 4)),
         palette: options.lossless === false,
         quality,

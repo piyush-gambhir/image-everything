@@ -550,6 +550,23 @@ export async function compressImage(
   return encodeImage(opened.image, format, originalName, options);
 }
 
+// JPEG and WebP sizes grow fastest at both ends of the quality range. Against
+// this S-shaped axis log(bytes) is close to a straight line.
+const QUALITY_AXIS_END = 105;
+const TYPICAL_SIZE_SLOPE = 0.5;
+const MIN_SIZE_SLOPE = 0.05;
+const MIN_INTERPOLATED_PIXELS = 1_000_000;
+// Near-blank images encode quickly and their sizes jump about between qualities.
+const MIN_INTERPOLATED_BYTES_PER_PIXEL = 0.01;
+
+function qualityToAxis(quality: number): number {
+  return Math.log(quality / (QUALITY_AXIS_END - quality));
+}
+
+function axisToQuality(position: number): number {
+  return QUALITY_AXIS_END / (1 + Math.exp(-position));
+}
+
 export async function compressImageToSize(
   buffer: Buffer,
   originalName: string,
@@ -564,12 +581,34 @@ export async function compressImageToSize(
   const closeEnoughBytes = Math.floor(
     options.targetBytes * (1 - options.tolerancePercent / 100),
   );
+  // Each full-size encode is slow, so after the first one aim the next at the
+  // quality where the line through the measured sizes meets the target. Plain
+  // bisection stays for small or near-blank images, for AVIF, and when
+  // maxIterations cannot cover the whole quality range.
+  const pixels = opened.width * opened.height;
+  let interpolate =
+    options.format !== "avif" &&
+    pixels >= MIN_INTERPOLATED_PIXELS &&
+    high - low + 1 < 2 ** options.maxIterations;
+  const aim = Math.log(
+    options.targetBytes * (1 - options.tolerancePercent / 200),
+  );
+  let below: { position: number; logBytes: number } | undefined;
+  let above: { position: number; logBytes: number } | undefined;
+  let predicted: number | undefined;
   for (
     let iteration = 0;
     iteration < options.maxIterations && low <= high;
     iteration += 1
   ) {
-    const quality = Math.floor((low + high) / 2);
+    let quality = Math.floor((low + high) / 2);
+    if (predicted !== undefined) {
+      // Until something fits, keep enough encodes in reserve to bisect down to
+      // minQuality, so "unreachable" is never reported without trying it.
+      const reach = 2 ** (options.maxIterations - iteration - 1) - 1;
+      const highest = best ? high : Math.min(high, low + reach);
+      quality = Math.max(low, Math.min(highest, predicted));
+    }
     const candidate = await encodeImage(
       opened.image.clone(),
       options.format,
@@ -580,7 +619,30 @@ export async function compressImageToSize(
         metadata: options.metadata,
       },
     );
-    if (candidate.bytes <= options.targetBytes) {
+    const fits = candidate.bytes <= options.targetBytes;
+    if (
+      iteration === 0 &&
+      candidate.bytes < pixels * MIN_INTERPOLATED_BYTES_PER_PIXEL
+    ) {
+      interpolate = false;
+    }
+    if (interpolate) {
+      const position = qualityToAxis(quality);
+      const logBytes = Math.log(candidate.bytes);
+      const other = fits ? (above ?? below) : (below ?? above);
+      const slope = other
+        ? (logBytes - other.logBytes) / (position - other.position)
+        : TYPICAL_SIZE_SLOPE;
+      predicted = Math.floor(
+        axisToQuality(
+          position + (aim - logBytes) / Math.max(slope, MIN_SIZE_SLOPE),
+        ),
+      );
+      const point = { position, logBytes };
+      if (fits) below = point;
+      else above = point;
+    }
+    if (fits) {
       best = candidate;
       bestQuality = quality;
       if (candidate.bytes >= closeEnoughBytes) break;
