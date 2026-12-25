@@ -9,6 +9,7 @@ export default defineConfig({
   root: import.meta.dirname,
   test: {
     environment: "node",
+    maxWorkers: 2,
     include: ["__tests__/**/*.test.ts"],
   },
   resolve: {

@@ -10,6 +10,7 @@ export default defineConfig({
   },
   test: {
     environment: "node",
+    maxWorkers: 2,
     globals: true,
     include: ["__tests__/**/*.test.ts"],
   },
