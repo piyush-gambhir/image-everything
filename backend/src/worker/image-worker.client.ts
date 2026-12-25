@@ -71,7 +71,11 @@ export class ImageWorkerClient {
 
     const form = new FormData();
     for (const upload of input.uploads) {
-      const bytes = new Uint8Array(upload.file.buffer);
+      const { buffer } = upload.file;
+      const bytes =
+        buffer.buffer instanceof ArrayBuffer
+          ? new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength)
+          : new Uint8Array(buffer);
       const blob = new Blob([bytes], {
         type: "application/octet-stream",
       });
