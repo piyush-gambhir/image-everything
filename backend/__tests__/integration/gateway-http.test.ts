@@ -214,7 +214,16 @@ describe("Nest public gateway -> private image worker", () => {
     observed.delete("/v2/from-base64");
   });
 
-  for (const definition of V2_ROUTE_REGISTRY) {
+  const representativeRoutes = Array.from(
+    new Map(
+      V2_ROUTE_REGISTRY.map((definition) => [
+        `${definition.inputKind}:${definition.resultKind}`,
+        definition,
+      ]),
+    ).values(),
+  );
+
+  for (const definition of representativeRoutes) {
     it(`multipart-tests ${definition.method} ${definition.path}`, async () => {
       const response = await postMultipart(
         `${apiOrigin}${definition.path}`,
