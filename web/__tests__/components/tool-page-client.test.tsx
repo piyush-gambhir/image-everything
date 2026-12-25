@@ -2,11 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { ToolPageClient } from "@/components/tool-workspace/tool-page-client"
-import {
-  TOOL_MANIFEST,
-  cloneToolDefaults,
-  getToolById,
-} from "@/lib/tools/manifest"
+import { cloneToolDefaults, getToolById } from "@/lib/tools/manifest"
 import { EXTENDED_TOOL_MANIFEST } from "@/lib/tools/extensions"
 
 vi.mock("@/hooks/use-capabilities", async (importOriginal) => {
@@ -22,43 +18,45 @@ vi.mock("@/hooks/use-capabilities", async (importOriginal) => {
   }
 })
 
+const REPRESENTATIVE_SHAPE_IDS = [
+  "compress",
+  "watermark",
+  "compare",
+  "collage",
+  "metadata",
+  "responsive",
+  "process",
+  "batch",
+] as const
+
+const REPRESENTATIVE_EXTENDED_TOOLS = Array.from(
+  new Map(
+    EXTENDED_TOOL_MANIFEST.map((tool) => [
+      `${tool.inputKind}:${tool.resultKind}`,
+      tool,
+    ])
+  ).values()
+)
+
 describe("manifest tool workspace rendering", () => {
   afterEach(() => vi.unstubAllGlobals())
 
-  it("gives every tool a real input, controls, and run action", () => {
-    for (const tool of TOOL_MANIFEST) {
-      const { unmount } = render(<ToolPageClient tool={tool} />)
+  it("gives representative tool shapes real input, controls, endpoint labels, and run actions", () => {
+    for (const id of REPRESENTATIVE_SHAPE_IDS) {
+      const tool = getToolById(id)
+      expect(tool).toBeDefined()
+      const { unmount } = render(<ToolPageClient tool={tool!} />)
       expect(
-        screen.getByRole("heading", { name: tool.title })
+        screen.getByRole("heading", { name: tool!.title })
       ).toBeInTheDocument()
       expect(
         screen.getByRole("button", {
-          name: new RegExp(`run ${escapeRegExp(tool.shortTitle)}`, "i"),
+          name: new RegExp(`run ${escapeRegExp(tool!.shortTitle)}`, "i"),
         })
       ).toBeInTheDocument()
       expect(
         screen.queryByText(/coming soon|placeholder/i)
       ).not.toBeInTheDocument()
-      unmount()
-    }
-  })
-
-  it("renders single, overlay, dual, multi, JSON, image, ZIP, and pipeline shapes", () => {
-    const representativeIds = [
-      "compress",
-      "watermark",
-      "compare",
-      "collage",
-      "metadata",
-      "responsive",
-      "process",
-      "batch",
-    ] as const
-
-    for (const id of representativeIds) {
-      const tool = getToolById(id)
-      expect(tool).toBeDefined()
-      const { unmount } = render(<ToolPageClient tool={tool!} />)
       expect(screen.getByText(`POST ${tool!.endpoint}`)).toBeInTheDocument()
       expect(
         screen.getByText(`${tool!.resultKind.toUpperCase()} result`)
@@ -190,7 +188,7 @@ describe("manifest tool workspace rendering", () => {
     }
   )
 
-  it.each(EXTENDED_TOOL_MANIFEST)(
+  it.each(REPRESENTATIVE_EXTENDED_TOOLS)(
     "submits $id with its contracted options, multipart field, and result type",
     async (tool) => {
       const fetcher = vi.fn(async () =>

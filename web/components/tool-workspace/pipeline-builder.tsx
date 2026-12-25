@@ -275,7 +275,7 @@ export function PipelineBuilder({
     anchor.href = url
     anchor.download = "image-everything-pipeline.json"
     anchor.click()
-    URL.revokeObjectURL(url)
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
 
   const importPipeline = async (file: File) => {

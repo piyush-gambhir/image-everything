@@ -93,6 +93,36 @@ export async function imagePalette(
   return { samplePixels: pixels, colors };
 }
 
+const HISTOGRAM_CHUNK_PIXELS = 1_048_576;
+
+function countPixels(
+  data: Buffer,
+  start: number,
+  end: number,
+  step: number,
+  mode: HistogramOptions["mode"],
+  counts: Uint32Array[],
+): void {
+  const [first, green, blue, alpha] = counts;
+  if (mode === "luminance") {
+    for (let offset = start; offset < end; offset += step) {
+      const r = data[offset] ?? 0;
+      const g = data[offset + 1] ?? r;
+      const b = data[offset + 2] ?? r;
+      // Same as Math.round for all 2^24 colours, and cheaper.
+      first![(0.2126 * r + 0.7152 * g + 0.0722 * b + 0.5) | 0]! += 1;
+    }
+    return;
+  }
+  for (let offset = start; offset < end; offset += step) {
+    const r = data[offset] ?? 0;
+    first![r]! += 1;
+    green![data[offset + 1] ?? r]! += 1;
+    blue![data[offset + 2] ?? r]! += 1;
+    if (alpha) alpha[data[offset + 3] ?? 255]! += 1;
+  }
+}
+
 export async function imageHistogram(
   buffer: Buffer,
   options: HistogramOptions,
@@ -110,26 +140,23 @@ export async function imageHistogram(
       : rgba
         ? ["red", "green", "blue", "alpha"]
         : ["red", "green", "blue"];
-  const channels = Object.fromEntries(
-    names.map((name) => [name, Array<number>(options.bins).fill(0)]),
-  );
-  const bucket = (value: number) =>
-    Math.min(options.bins - 1, Math.floor((value * options.bins) / 256));
-
-  for (let offset = 0; offset < data.length; offset += info.channels) {
-    const r = data[offset] ?? 0;
-    const g = data[offset + 1] ?? r;
-    const b = data[offset + 2] ?? r;
-    if (options.mode === "luminance") {
-      const value = Math.round(0.2126 * r + 0.7152 * g + 0.0722 * b);
-      channels.luminance![bucket(value)]! += 1;
-    } else {
-      channels.red![bucket(r)]! += 1;
-      channels.green![bucket(g)]! += 1;
-      channels.blue![bucket(b)]! += 1;
-      if (rgba) channels.alpha![bucket(data[offset + 3] ?? 255)]! += 1;
-    }
+  const counts = names.map(() => new Uint32Array(256));
+  const chunk = HISTOGRAM_CHUNK_PIXELS * info.channels;
+  for (let start = 0; start < data.length; start += chunk) {
+    // Let other requests run between chunks of a large image.
+    if (start > 0) await new Promise((resolve) => setImmediate(resolve));
+    const end = Math.min(data.length, start + chunk);
+    countPixels(data, start, end, info.channels, options.mode, counts);
   }
+  const channels = Object.fromEntries(
+    names.map((name, index) => {
+      const bins = Array<number>(options.bins).fill(0);
+      counts[index]!.forEach((count, value) => {
+        bins[Math.floor((value * options.bins) / 256)]! += count;
+      });
+      return [name, bins];
+    }),
+  );
   return {
     mode: options.mode,
     bins: options.bins,
