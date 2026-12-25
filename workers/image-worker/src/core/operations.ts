@@ -31,6 +31,7 @@ import { createZip, enforceAggregateOutputBytes } from "./archive";
 import { DomainError, asDomainError } from "./errors";
 import { applyMetadataEdits } from "./metadata";
 import {
+  assertSourceEncodable,
   ensureOutputFormat,
   enforceOutputDimensions,
   openStillImage,
@@ -540,6 +541,7 @@ export async function compressImage(
   originalName: string,
   options: CompressOptions,
 ): Promise<ImageExecutionResult> {
+  if (options.format === "auto") await assertSourceEncodable(buffer);
   const opened = await openStillImage(buffer);
   const format =
     options.format === "auto"
@@ -605,6 +607,7 @@ export async function resizeImage(
   originalName: string,
   options: ResizeOptions,
 ): Promise<ImageExecutionResult> {
+  await assertSourceEncodable(buffer);
   const opened = await openStillImage(buffer);
   const resized = resizePipeline(opened.image, opened, options);
   const format = await sourceOutputFormat(opened.format);
@@ -701,7 +704,9 @@ async function directPixelOperation(
     dimensions: Dimensions,
   ) => Promise<Sharp> | Sharp,
   forcedFormat?: OutputFormat,
+  keepsSourceFormat = !forcedFormat,
 ): Promise<ImageExecutionResult> {
+  if (keepsSourceFormat) await assertSourceEncodable(buffer);
   const opened = await openStillImage(buffer);
   const pipeline = await operation(opened.image, opened);
   const format = forcedFormat ?? (await sourceOutputFormat(opened.format));
@@ -841,8 +846,14 @@ export const watermarkImage = (
   options: WatermarkOptions,
   overlay?: Buffer,
 ) =>
-  directPixelOperation(buffer, originalName, (pipeline, dimensions) =>
-    applyWatermark(pipeline, dimensions, options, overlay),
+  directPixelOperation(
+    buffer,
+    originalName,
+    (pipeline, dimensions) =>
+      applyWatermark(pipeline, dimensions, options, overlay),
+    undefined,
+    // A missing overlay is still reported ahead of the source format.
+    options.kind === "text" || overlay !== undefined,
   );
 
 export async function collageImages(
@@ -985,6 +996,13 @@ export async function processImage(
   originalName: string,
   options: Pipeline,
 ): Promise<ImageExecutionResult> {
+  const extractsAlpha = options.steps.some(
+    (step) =>
+      step.enabled && step.op === "alpha" && step.options.action === "extract",
+  );
+  if (options.output.format === "auto" && !extractsAlpha) {
+    await assertSourceEncodable(buffer);
+  }
   const opened = await openStillImage(buffer);
   let pipeline = opened.image;
   let dimensions: Dimensions = opened;

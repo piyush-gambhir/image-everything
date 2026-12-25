@@ -205,6 +205,22 @@ export async function sourceOutputFormat(
   return output;
 }
 
+/**
+ * Call before openStillImage when the output format will come from
+ * sourceOutputFormat: HEIC cannot be encoded, so reject it from its first bytes
+ * instead of after a full decode. Anything openStillImage would refuse without
+ * decoding is left for it to report.
+ */
+export async function assertSourceEncodable(buffer: Buffer): Promise<void> {
+  if (buffer.length === 0 || buffer.length > LIMITS.maxUploadBytes) return;
+  const format = sniffImageFormat(buffer);
+  if (!isHeifFamily(format)) return;
+  const capabilities = await getCapabilities();
+  if (capabilities.formats.decode.includes(format)) {
+    await sourceOutputFormat(format);
+  }
+}
+
 export function enforceOutputDimensions(width: number, height: number): void {
   if (
     width <= 0 ||
