@@ -199,11 +199,20 @@ async function spriteSheet(
         fit: "contain",
         background: options.background ?? "#00000000",
       })
-      .png()
-      .toBuffer();
-    totalBytes += resized.length;
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    totalBytes += resized.data.length;
     enforceAggregateOutputBytes(totalBytes);
-    composites.push({ input: resized, left, top });
+    composites.push({
+      input: resized.data,
+      raw: {
+        width: resized.info.width,
+        height: resized.info.height,
+        channels: resized.info.channels,
+      },
+      left,
+      top,
+    });
     sprites.push({
       index,
       source: safeFilenameBase(file.filename),
@@ -297,25 +306,40 @@ export async function executeLayout(
     case "vignette": {
       const opts = VignetteOptionsSchema.parse(rawOptions);
       const pixels = await rgba(opened);
-      for (let y = 0; y < opened.height; y += 1) {
-        for (let x = 0; x < opened.width; x += 1) {
-          const dx = opened.width === 1 ? 0 : (2 * x) / (opened.width - 1) - 1;
-          const dy =
-            opened.height === 1 ? 0 : (2 * y) / (opened.height - 1) - 1;
-          const distance = Math.sqrt((dx * dx + dy * dy) / 2);
-          const falloff =
-            opts.radius === 1
-              ? 0
-              : Math.max(0, (distance - opts.radius) / (1 - opts.radius));
-          const factor = 1 - opts.strength * Math.min(1, falloff * falloff);
-          const offset = (y * opened.width + x) * 4;
-          for (let channel = 0; channel < 3; channel += 1)
-            pixels[offset + channel] = Math.round(
-              pixels[offset + channel]! * factor,
-            );
+      const w = opened.width;
+      const h = opened.height;
+      const radius = opts.radius;
+      if (radius < 1 && opts.strength > 0) {
+        const invSpan = 1 / (1 - radius);
+        const strength = opts.strength;
+        const dxSq = new Float64Array(w);
+        if (w > 1) {
+          const invWm1 = 2 / (w - 1);
+          for (let x = 0; x < w; x += 1) {
+            const dx = x * invWm1 - 1;
+            dxSq[x] = dx * dx;
+          }
+        }
+        const invHm1 = h > 1 ? 2 / (h - 1) : 0;
+        let offset = 0;
+        for (let y = 0; y < h; y += 1) {
+          const dy = h === 1 ? 0 : y * invHm1 - 1;
+          const dySq = dy * dy;
+          for (let x = 0; x < w; x += 1) {
+            const distance = Math.sqrt((dxSq[x]! + dySq) * 0.5);
+            if (distance > radius) {
+              const falloff = (distance - radius) * invSpan;
+              const factor =
+                1 - strength * (falloff >= 1 ? 1 : falloff * falloff);
+              pixels[offset] = Math.round(pixels[offset]! * factor);
+              pixels[offset + 1] = Math.round(pixels[offset + 1]! * factor);
+              pixels[offset + 2] = Math.round(pixels[offset + 2]! * factor);
+            }
+            offset += 4;
+          }
         }
       }
-      return output(rawImage(pixels, opened.width, opened.height), file, opts);
+      return output(rawImage(pixels, w, h), file, opts);
     }
     case "shadow": {
       const opts = ShadowOptionsSchema.parse(rawOptions);
@@ -343,10 +367,19 @@ export async function executeLayout(
       }
       let shadow = rawImage(mask, width, height);
       if (opts.blur > 0) shadow = shadow.blur(opts.blur);
-      const shadowBuffer = await shadow.png().toBuffer();
+      const shadowRaw = await shadow
+        .raw()
+        .toBuffer({ resolveWithObject: true });
       return output(
         canvas(width, height).composite([
-          { input: shadowBuffer },
+          {
+            input: shadowRaw.data,
+            raw: {
+              width: shadowRaw.info.width,
+              height: shadowRaw.info.height,
+              channels: shadowRaw.info.channels,
+            },
+          },
           {
             input: pixels,
             raw: { width: opened.width, height: opened.height, channels: 4 },
@@ -403,12 +436,20 @@ export async function executeLayout(
       const width = opened.width * opts.columns + opts.gap * (opts.columns - 1);
       const height = opened.height * opts.rows + opts.gap * (opts.rows - 1);
       enforceOutputDimensions(width, height);
-      const input = await opened.image.png().toBuffer();
+      const tileRaw = await opened.image
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      const rawSpec = {
+        width: tileRaw.info.width,
+        height: tileRaw.info.height,
+        channels: tileRaw.info.channels,
+      };
       const overlays: OverlayOptions[] = [];
       for (let y = 0; y < opts.rows; y += 1)
         for (let x = 0; x < opts.columns; x += 1)
           overlays.push({
-            input,
+            input: tileRaw.data,
+            raw: rawSpec,
             left: x * (opened.width + opts.gap),
             top: y * (opened.height + opts.gap),
           });

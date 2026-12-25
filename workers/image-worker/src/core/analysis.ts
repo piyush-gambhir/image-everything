@@ -11,7 +11,11 @@ import {
 import sharp from "sharp";
 
 import { DomainError } from "./errors";
-import { enforceOutputDimensions, openStillImage } from "./input";
+import {
+  enforceOutputDimensions,
+  openStillImage,
+  type OpenedImage,
+} from "./input";
 import { encodeImage, type ImageExecutionResult } from "./output";
 
 export async function imageStats(
@@ -140,12 +144,11 @@ type RawComparison = {
 };
 
 async function normalizedRaw(
-  buffer: Buffer,
+  opened: OpenedImage,
   width: number,
   height: number,
   includeAlpha: boolean,
 ): Promise<{ data: Buffer; channels: number }> {
-  const opened = await openStillImage(buffer);
   let pipeline = opened.image.clone().toColourspace("srgb").resize({
     width,
     height,
@@ -195,8 +198,8 @@ async function compareRaw(
   }
   enforceOutputDimensions(width, height);
   const [left, right] = await Promise.all([
-    normalizedRaw(first, width, height, options.includeAlpha),
-    normalizedRaw(second, width, height, options.includeAlpha),
+    normalizedRaw(firstImage, width, height, options.includeAlpha),
+    normalizedRaw(secondImage, width, height, options.includeAlpha),
   ]);
   const channels = Math.min(left.channels, right.channels);
   const pixels = width * height;
