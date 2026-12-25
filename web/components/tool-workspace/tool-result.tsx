@@ -38,6 +38,7 @@ export function ToolResult({
             ? "Structured result"
             : "Processed result"
         }
+        headingId="tool-result-heading"
         stale={stale}
       />
       {result.auxiliary && (
@@ -54,14 +55,25 @@ export function ToolResult({
 function ResultCard({
   result,
   title,
+  headingId,
   stale,
 }: {
   result: ToolResponseWithUrl
   title: string
+  headingId?: string
   stale: boolean
 }) {
+  const fallbackId = React.useId()
+  const resolvedHeadingId = headingId ?? fallbackId
   if (result.kind === "json") {
-    return <JsonResult value={result.data} title={title} stale={stale} />
+    return (
+      <JsonResult
+        value={result.data}
+        title={title}
+        headingId={resolvedHeadingId}
+        stale={stale}
+      />
+    )
   }
 
   const isZip = result.kind === "zip"
@@ -69,7 +81,7 @@ function ResultCard({
     <Card>
       <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-3">
         <div>
-          <CardTitle id="tool-result-heading" className="text-sm">
+          <CardTitle id={resolvedHeadingId} className="text-sm">
             {title}
           </CardTitle>
           <p className="mt-1 text-[13px] text-muted-foreground">
@@ -125,10 +137,12 @@ export const MAX_JSON_PREVIEW_CHARACTERS = 64 * 1024
 function JsonResult({
   value,
   title,
+  headingId,
   stale,
 }: {
   value: unknown
   title: string
+  headingId: string
   stale: boolean
 }) {
   const preview = React.useMemo(() => buildJsonPreview(value), [value])
@@ -164,7 +178,7 @@ function JsonResult({
   return (
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0 pb-3">
-        <CardTitle id="tool-result-heading" className="text-sm">
+        <CardTitle id={headingId} className="text-sm">
           {title}
         </CardTitle>
         <div className="flex flex-wrap gap-2">
