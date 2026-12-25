@@ -1,3 +1,5 @@
+import { asset } from "@/lib/asset"
+
 const STEPS = [
   { title: "Upload", detail: "1600 × 1000", frame: "w-full", image: "" },
   { title: "Resize", detail: "width: 1200", frame: "w-3/4", image: "" },
@@ -24,7 +26,7 @@ export function PipelineStrip() {
             <div className={`${step.frame} aspect-[8/5]`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/sample.jpg"
+                src={asset("/sample.jpg")}
                 alt=""
                 loading="lazy"
                 className={`size-full object-cover ${step.image}`}

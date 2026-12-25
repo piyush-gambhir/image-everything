@@ -6,6 +6,8 @@
   "scripts": {
     "analyze": "ANALYZE=true next build",
     "build": "next build",
+    "build:cloudflare": "pnpm --filter @image-everything/contracts build && NEXT_PUBLIC_BASE_PATH=/image-everything NEXT_PUBLIC_APP_URL=https://projects.piyushgambhir.com/image-everything NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL NEXT_PUBLIC_API_KEY=$NEXT_PUBLIC_API_KEY next build && node ../scripts/prepare-cloudflare-assets.mjs image-everything",
+    "deploy": "pnpm build:cloudflare && wrangler deploy",
     "dev": "next dev",
     "dev:kill": "kill-port 3000",
     "format": "prettier --write \"**/*.{js,jsx,ts,tsx,css,scss,md,mdx,json,yml,yaml}\"",
@@ -66,7 +68,8 @@
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
   },
   "engines": {
     "node": "26.x"

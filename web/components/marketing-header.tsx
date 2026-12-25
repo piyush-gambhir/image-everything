@@ -74,12 +74,12 @@ export function MarketingHeader() {
             <Moon className="size-4 dark:hidden" />
             <Sun className="hidden size-4 dark:block" />
           </button>
-          <a
+          <Link
             href={site.action.href}
             className="btn btn-primary ml-2 hidden min-h-9 px-3.5 text-sm sm:inline-flex"
           >
             {site.action.label}
-          </a>
+          </Link>
           <button
             type="button"
             aria-label={open ? "Close menu" : "Open menu"}
@@ -112,12 +112,12 @@ export function MarketingHeader() {
                 </Link>
               )
             )}
-            <a
+            <Link
               href={site.action.href}
               className="btn btn-primary mt-3 sm:hidden"
             >
               {site.action.label}
-            </a>
+            </Link>
           </div>
         </nav>
       ) : null}

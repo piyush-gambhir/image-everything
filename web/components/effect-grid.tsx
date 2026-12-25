@@ -1,5 +1,6 @@
 import Link from "next/link"
 import type { CSSProperties } from "react"
+import { asset } from "@/lib/asset"
 
 const GRAYSCALE = ".21 .72 .07 0 0 .21 .72 .07 0 0 .21 .72 .07 0 0 0 0 0 1 0"
 
@@ -80,7 +81,7 @@ export function EffectGrid({ slugs }: { slugs: ReadonlySet<string> }) {
               <span className="block aspect-[8/5] overflow-hidden rounded-lg bg-surface-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/sample.jpg"
+                  src={asset("/sample.jpg")}
                   alt=""
                   loading="lazy"
                   style={effect.style}
