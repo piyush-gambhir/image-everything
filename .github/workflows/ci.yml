@@ -7,8 +7,8 @@ on:
     branches: [main, release]
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   lint-and-format:
@@ -23,7 +23,6 @@ jobs:
       - uses: actions/checkout@v7.0.1
 
       - name: Set up Turborepo Remote Cache
-
         if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
         uses: vercel/setup-turborepo-remote-cache-action@49d7b1b46ba4c9251e1977986bfe18336feabc8f
         with:
@@ -39,27 +38,26 @@ jobs:
 
       - name: Get pnpm store directory
         shell: bash
-        run: |
-          echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
+        run: echo "STORE_PATH=$(pnpm store path --silent)" >> "$GITHUB_ENV"
 
-      - name: Setup pnpm cache
-        uses: actions/cache@v6.1.0
+      - name: Restore pnpm store cache
+        id: pnpm_cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.STORE_PATH }}
-          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
+          key: ${{ runner.os }}-${{ runner.arch }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
           restore-keys: |
-            ${{ runner.os }}-pnpm-store-
-
-      - name: Setup Turborepo cache
-        uses: actions/cache@v6.1.0
-        with:
-          path: .turbo
-          key: ${{ runner.os }}-turbo-${{ github.sha }}
-          restore-keys: |
-            ${{ runner.os }}-turbo-
+            ${{ runner.os }}-${{ runner.arch }}-pnpm-store-
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Save pnpm store cache
+        if: github.event_name == 'push' && steps.pnpm_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.STORE_PATH }}
+          key: ${{ steps.pnpm_cache.outputs.cache-primary-key }}
 
       - name: Verify execution boundaries
         run: pnpm check:boundaries
@@ -82,7 +80,6 @@ jobs:
       - uses: actions/checkout@v7.0.1
 
       - name: Set up Turborepo Remote Cache
-
         if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
         uses: vercel/setup-turborepo-remote-cache-action@49d7b1b46ba4c9251e1977986bfe18336feabc8f
         with:
@@ -98,24 +95,15 @@ jobs:
 
       - name: Get pnpm store directory
         shell: bash
-        run: |
-          echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
+        run: echo "STORE_PATH=$(pnpm store path --silent)" >> "$GITHUB_ENV"
 
-      - name: Setup pnpm cache
-        uses: actions/cache@v6.1.0
+      - name: Restore pnpm store cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.STORE_PATH }}
-          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
+          key: ${{ runner.os }}-${{ runner.arch }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
           restore-keys: |
-            ${{ runner.os }}-pnpm-store-
-
-      - name: Setup Turborepo cache
-        uses: actions/cache@v6.1.0
-        with:
-          path: .turbo
-          key: ${{ runner.os }}-turbo-${{ github.sha }}
-          restore-keys: |
-            ${{ runner.os }}-turbo-
+            ${{ runner.os }}-${{ runner.arch }}-pnpm-store-
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -137,7 +125,6 @@ jobs:
       - uses: actions/checkout@v7.0.1
 
       - name: Set up Turborepo Remote Cache
-
         if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
         uses: vercel/setup-turborepo-remote-cache-action@49d7b1b46ba4c9251e1977986bfe18336feabc8f
         with:
@@ -153,38 +140,76 @@ jobs:
 
       - name: Get pnpm store directory
         shell: bash
-        run: |
-          echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
+        run: echo "STORE_PATH=$(pnpm store path --silent)" >> "$GITHUB_ENV"
 
-      - name: Setup pnpm cache
-        uses: actions/cache@v6.1.0
+      - name: Restore pnpm store cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.STORE_PATH }}
-          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
+          key: ${{ runner.os }}-${{ runner.arch }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
           restore-keys: |
-            ${{ runner.os }}-pnpm-store-
-
-      - name: Setup Turborepo cache
-        uses: actions/cache@v6.1.0
-        with:
-          path: .turbo
-          key: ${{ runner.os }}-turbo-${{ github.sha }}
-          restore-keys: |
-            ${{ runner.os }}-turbo-
+            ${{ runner.os }}-${{ runner.arch }}-pnpm-store-
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build application
-        run: pnpm build
-        env:
-          SKIP_ENV_VALIDATION: true
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
 
       - name: Validate Docker Compose topology
         run: docker compose config --quiet
 
-      - name: Build all production containers
-        run: docker compose build
+      - name: Build application and production containers in parallel
+        env:
+          SKIP_ENV_VALIDATION: true
+          WRITE_DOCKER_CACHE: ${{ github.event_name == 'push' }}
+        run: |
+          set -euo pipefail
+          cache_args() {
+            local scope="$1"
+            echo "--cache-from=type=gha,scope=${scope}"
+            if [ "${WRITE_DOCKER_CACHE}" = "true" ]; then
+              echo "--cache-to=type=gha,mode=max,scope=${scope}"
+            fi
+          }
+
+          pnpm build > "$RUNNER_TEMP/pnpm-build.log" 2>&1 &
+          pid_app=$!
+
+          # Build all 3 production images with Buildx GHA layer caching.
+          docker buildx build -f workers/image-worker/Dockerfile \
+            $(cache_args ci-image-worker) --load -t image-everything-worker:ci . \
+            > "$RUNNER_TEMP/docker-worker.log" 2>&1 &
+          pid_worker=$!
+
+          docker buildx build -f backend/Dockerfile \
+            $(cache_args ci-image-api) --load -t image-everything-api:ci . \
+            > "$RUNNER_TEMP/docker-api.log" 2>&1 &
+          pid_api=$!
+
+          docker buildx build -f web/Dockerfile \
+            --build-arg NEXT_PUBLIC_API_URL=http://localhost:3001 \
+            --build-arg NEXT_PUBLIC_APP_URL=http://localhost:3000 \
+            --build-arg NEXT_PUBLIC_API_KEY= \
+            $(cache_args ci-image-web) --load -t image-everything-web:ci . \
+            > "$RUNNER_TEMP/docker-web.log" 2>&1 &
+          pid_web=$!
+
+          fail=0
+          for entry in "app:$pid_app:$RUNNER_TEMP/pnpm-build.log" \
+                       "worker:$pid_worker:$RUNNER_TEMP/docker-worker.log" \
+                       "api:$pid_api:$RUNNER_TEMP/docker-api.log" \
+                       "web:$pid_web:$RUNNER_TEMP/docker-web.log"; do
+            IFS=: read -r name pid log <<< "$entry"
+            if ! wait "$pid"; then
+              echo "::error::$name build failed"
+              fail=1
+            fi
+            echo "::group::$name build output"
+            cat "$log"
+            echo "::endgroup::"
+          done
+          exit "$fail"
 
   type-check:
     runs-on: ubuntu-24.04-arm
@@ -198,7 +223,6 @@ jobs:
       - uses: actions/checkout@v7.0.1
 
       - name: Set up Turborepo Remote Cache
-
         if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
         uses: vercel/setup-turborepo-remote-cache-action@49d7b1b46ba4c9251e1977986bfe18336feabc8f
         with:
@@ -214,24 +238,15 @@ jobs:
 
       - name: Get pnpm store directory
         shell: bash
-        run: |
-          echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
+        run: echo "STORE_PATH=$(pnpm store path --silent)" >> "$GITHUB_ENV"
 
-      - name: Setup pnpm cache
-        uses: actions/cache@v6.1.0
+      - name: Restore pnpm store cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.STORE_PATH }}
-          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
+          key: ${{ runner.os }}-${{ runner.arch }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
           restore-keys: |
-            ${{ runner.os }}-pnpm-store-
-
-      - name: Setup Turborepo cache
-        uses: actions/cache@v6.1.0
-        with:
-          path: .turbo
-          key: ${{ runner.os }}-turbo-${{ github.sha }}
-          restore-keys: |
-            ${{ runner.os }}-turbo-
+            ${{ runner.os }}-${{ runner.arch }}-pnpm-store-
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -243,7 +258,7 @@ jobs:
         run: pnpm -r --if-present typecheck:compat
 
   smoke:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-24.04-arm
     name: Full-stack v2 Smoke Matrix
     timeout-minutes: 10
     permissions:
@@ -254,7 +269,6 @@ jobs:
       - uses: actions/checkout@v7.0.1
 
       - name: Set up Turborepo Remote Cache
-
         if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
         uses: vercel/setup-turborepo-remote-cache-action@49d7b1b46ba4c9251e1977986bfe18336feabc8f
         with:
@@ -270,24 +284,15 @@ jobs:
 
       - name: Get pnpm store directory
         shell: bash
-        run: |
-          echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
+        run: echo "STORE_PATH=$(pnpm store path --silent)" >> "$GITHUB_ENV"
 
-      - name: Setup pnpm cache
-        uses: actions/cache@v6.1.0
+      - name: Restore pnpm store cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.STORE_PATH }}
-          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
+          key: ${{ runner.os }}-${{ runner.arch }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
           restore-keys: |
-            ${{ runner.os }}-pnpm-store-
-
-      - name: Setup Turborepo cache
-        uses: actions/cache@v6.1.0
-        with:
-          path: .turbo
-          key: ${{ runner.os }}-turbo-${{ github.sha }}
-          restore-keys: |
-            ${{ runner.os }}-turbo-
+            ${{ runner.os }}-${{ runner.arch }}-pnpm-store-
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
