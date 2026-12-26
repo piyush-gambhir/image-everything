@@ -1,5 +1,6 @@
 import Link from "next/link"
 import type { CSSProperties } from "react"
+import { Play } from "@/components/play"
 import { asset } from "@/lib/asset"
 
 const GRAYSCALE = ".21 .72 .07 0 0 .21 .72 .07 0 0 .21 .72 .07 0 0 0 0 0 1 0"
@@ -72,28 +73,40 @@ export function EffectGrid({ slugs }: { slugs: ReadonlySet<string> }) {
         </filter>
       </svg>
       <ul className="grid grid-cols-2 gap-x-5 gap-y-7 lg:grid-cols-4">
-        {EFFECTS.filter((effect) => slugs.has(effect.slug)).map((effect) => (
-          <li key={effect.slug}>
-            <Link
-              href={`/${effect.slug}`}
-              className="focus-ring group block rounded-lg"
-            >
-              <span className="block aspect-[8/5] overflow-hidden rounded-lg bg-surface-3">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={asset("/sample.jpg")}
-                  alt=""
-                  loading="lazy"
-                  style={effect.style}
-                  className="size-full object-cover"
-                />
-              </span>
-              <span className="mt-3 block text-sm font-medium transition-colors group-hover:text-brand">
-                {effect.label}
-              </span>
-            </Link>
-          </li>
-        ))}
+        {EFFECTS.filter((effect) => slugs.has(effect.slug)).map(
+          (effect, index) => (
+            <li key={effect.slug}>
+              <Link
+                href={`/${effect.slug}`}
+                className="focus-ring group block rounded-lg"
+              >
+                <Play className="relative aspect-[8/5] overflow-hidden rounded-lg bg-surface-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={asset("/sample.jpg")}
+                    alt=""
+                    loading="lazy"
+                    style={effect.style}
+                    className="size-full object-cover"
+                  />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={asset("/sample.jpg")}
+                    alt=""
+                    loading="lazy"
+                    style={
+                      { "--d": `${300 + (index % 4) * 160}ms` } as CSSProperties
+                    }
+                    className="wipe size-full object-cover"
+                  />
+                </Play>
+                <span className="mt-3 block text-sm font-medium transition-colors group-hover:text-brand">
+                  {effect.label}
+                </span>
+              </Link>
+            </li>
+          )
+        )}
       </ul>
     </>
   )
