@@ -12,7 +12,10 @@ import {
 } from "@/components/image-workspace"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { useToolOperation } from "@/hooks/use-image-operation"
+import {
+  type ToolOperationResult,
+  useToolOperation,
+} from "@/hooks/use-image-operation"
 import {
   getToolCapability,
   unavailableOutputFormats,
@@ -115,6 +118,14 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
     await operation.run(input, parsedOptions.data as unknown as OptionValues)
   }
 
+  const retryAuxiliary = () => {
+    if (!input || !parsedOptions.success) return
+    void operation.retryAuxiliary(
+      input,
+      parsedOptions.data as unknown as OptionValues
+    )
+  }
+
   const resetOptions = () => updateOptions(cloneToolDefaults(tool))
 
   return (
@@ -210,8 +221,18 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
           </div>
         )}
 
+        {tool.auxiliaryResult && (
+          <p role="status" className="sr-only">
+            {operation.isStale ? "" : auxiliaryAnnouncement(operation.result)}
+          </p>
+        )}
+
         {operation.result && (
-          <ToolResult result={operation.result} stale={operation.isStale} />
+          <ToolResult
+            result={operation.result}
+            stale={operation.isStale}
+            onRetryAuxiliary={operation.isLoading ? undefined : retryAuxiliary}
+          />
         )}
       </WorkspaceMain>
 
@@ -353,6 +374,19 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
       </WorkspaceAside>
     </ImageWorkspace>
   )
+}
+
+/** Failures are left out: their notice is an alert and announces itself. */
+function auxiliaryAnnouncement(result: ToolOperationResult | null): string {
+  if (result?.auxiliary) return "The difference image is ready."
+  switch (result?.auxiliaryState?.status) {
+    case "pending":
+      return "The results are ready. The difference image is on its way."
+    case "cancelled":
+      return "The difference image was cancelled. The results are complete."
+    default:
+      return ""
+  }
 }
 
 function findUnavailableSelectedFormat(

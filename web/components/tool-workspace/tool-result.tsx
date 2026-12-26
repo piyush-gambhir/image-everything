@@ -12,12 +12,16 @@ import type {
   ToolResponseWithUrl,
 } from "@/hooks/use-image-operation"
 
+import { AuxiliaryNotice } from "./auxiliary-notice"
+
 export function ToolResult({
   result,
   stale,
+  onRetryAuxiliary,
 }: {
   result: ToolOperationResult
   stale: boolean
+  onRetryAuxiliary?: () => void
 }) {
   return (
     <section aria-labelledby="tool-result-heading" className="space-y-3">
@@ -46,6 +50,12 @@ export function ToolResult({
           result={result.auxiliary}
           title="Difference view"
           stale={stale}
+        />
+      )}
+      {result.auxiliaryState && !stale && (
+        <AuxiliaryNotice
+          state={result.auxiliaryState}
+          onRetry={onRetryAuxiliary}
         />
       )}
     </section>
