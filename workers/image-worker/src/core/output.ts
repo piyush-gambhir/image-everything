@@ -122,6 +122,9 @@ export function applyEncoder(
           quality,
           progressive: options.progressive ?? false,
           mozjpeg: options.mozjpeg ?? true,
+          // Searching for the smallest scan layout is about a third of the
+          // encode time. Only do it when the request asks for mozjpeg.
+          optimiseScans: options.mozjpeg ?? false,
           chromaSubsampling: options.chromaSubsampling ?? "4:2:0",
         });
     case "png":
