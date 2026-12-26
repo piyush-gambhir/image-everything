@@ -5,6 +5,7 @@ import { CodeTabs } from "@/components/code-tabs"
 import { EffectGrid } from "@/components/effect-grid"
 import { LiveEditor } from "@/components/live-editor"
 import { MarketingHeader } from "@/components/marketing-header"
+import { Rise } from "@/components/rise"
 import { PipelineStrip } from "@/components/pipeline-strip"
 import { SiteFooter } from "@/components/site-footer"
 import { CATEGORY_META, TOOL_MANIFEST } from "@/lib/tools/manifest"
@@ -61,10 +62,12 @@ export default function HomePage() {
       <MarketingHeader />
       <main className="flex-1">
         <section className="sky">
-          <div className="site-container pt-16 pb-16 sm:pt-20 sm:pb-20">
-            <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
-              <h1 className="display-1">Edit images by hand or by API</h1>
-              <p className="lead mt-5 max-w-xl">
+          <div className="site-container pt-16 pb-20 sm:pt-24 sm:pb-28">
+            <div className="mx-auto flex max-w-4xl flex-col items-center text-center">
+              <h1 className="display-1">
+                <Rise>Edit images by hand or by API</Rise>
+              </h1>
+              <p className="lead mt-7 max-w-xl">
                 {TOOL_MANIFEST.length} tools to compress, convert, crop, color
                 and inspect images. Everything in the browser works the same
                 from your code.
@@ -78,26 +81,24 @@ export default function HomePage() {
                 </Link>
               </div>
             </div>
-            <div className="mt-12 sm:mt-14">
+            <div className="hero-stage mt-14 sm:mt-20">
               <LiveEditor />
             </div>
           </div>
         </section>
 
-        <section id="tools" className="border-t">
-          <div className="site-container site-section">
+        <section id="tools">
+          <div className="site-container pt-[clamp(5rem,10vw,8.5rem)] pb-12 sm:pb-16">
             <h2 className="display-2">
               One photo, {TOOL_MANIFEST.length} tools
             </h2>
-            <div className="mt-10">
-              <EffectGrid slugs={SLUGS} />
-            </div>
-            <div className="mt-16 grid gap-x-10 gap-y-10 border-t pt-10 sm:grid-cols-2 lg:grid-cols-3">
+          </div>
+          <EffectGrid slugs={SLUGS} />
+          <div className="site-container site-section">
+            <div className="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
               {TOOL_CATEGORIES.map((category) => (
                 <div key={category}>
-                  <h3 className="text-sm font-medium">
-                    {CATEGORY_META[category].label}
-                  </h3>
+                  <h3 className="display-3">{CATEGORY_META[category].label}</h3>
                   <ul className="mt-3 columns-2 gap-6">
                     {TOOL_MANIFEST.filter(
                       (tool) => tool.category === category
@@ -105,7 +106,7 @@ export default function HomePage() {
                       <li key={tool.id} className="break-inside-avoid">
                         <Link
                           href={`/${tool.slug}`}
-                          className="focus-ring block rounded-sm py-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                          className="focus-ring block rounded-sm py-1 text-[0.9375rem] text-muted-foreground transition-colors hover:text-foreground"
                         >
                           {tool.shortTitle}
                         </Link>
@@ -118,9 +119,9 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section id="pipelines" className="border-t">
+        <section id="pipelines" className="band dark">
           <div className="site-container site-section">
-            <div className="max-w-2xl">
+            <div className="max-w-3xl">
               <h2 className="display-2">Chain edits into a single request</h2>
               <p className="lead mt-4">
                 A pipeline decodes your image once, runs up to 20 steps in
@@ -156,7 +157,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section id="self-host" className="border-t">
+        <section id="self-host">
           <div className="site-container site-section grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-20">
             <div>
               <h2 className="display-2">Run it on your own server</h2>
