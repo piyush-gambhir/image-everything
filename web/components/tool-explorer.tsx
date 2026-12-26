@@ -84,7 +84,7 @@ export function ToolExplorer() {
             <section key={item} aria-labelledby={`group-${item}`}>
               <h2
                 id={`group-${item}`}
-                className="border-b pb-3 font-semibold tracking-[-0.01em]"
+                className="font-semibold tracking-[-0.01em]"
               >
                 {CATEGORY_META[item].label}
               </h2>
@@ -97,7 +97,7 @@ export function ToolExplorer() {
                         href={`/${tool.slug}`}
                         className="group flex h-full gap-3.5 rounded-xl p-3 transition-colors hover:bg-surface-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
                       >
-                        <span className="grid size-10 shrink-0 place-items-center rounded-lg border bg-surface-2 text-muted-foreground transition-colors group-hover:border-brand/40 group-hover:text-brand">
+                        <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-surface-2 text-muted-foreground transition-colors group-hover:text-brand">
                           <Icon
                             className="size-[1.125rem]"
                             strokeWidth={1.75}
@@ -122,7 +122,7 @@ export function ToolExplorer() {
       </div>
 
       {filtered.length === 0 && (
-        <div className="mt-4 rounded-xl border border-dashed px-6 py-14 text-center">
+        <div className="mt-4 rounded-xl bg-surface-1 px-6 py-14 text-center">
           <p className="font-medium">No tool matches “{query}”</p>
           <p className="mt-1 text-sm text-muted-foreground">
             Try convert, palette or metadata.
@@ -157,7 +157,7 @@ function FilterButton({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className="h-9 shrink-0 rounded-lg border px-3.5 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background"
+      className="h-9 shrink-0 rounded-lg bg-surface-2 px-3.5 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:bg-foreground aria-pressed:text-background"
     >
       {children}
     </button>

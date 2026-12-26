@@ -3,7 +3,6 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
-import { ThemeToggle } from "@/components/theme-toggle"
 import { Button } from "@/components/ui/button"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { getToolBySlug, resolveToolSlug } from "@/lib/tools/manifest"
@@ -14,7 +13,7 @@ export function SiteHeader() {
   const tool = resolvedSlug ? getToolBySlug(resolvedSlug) : undefined
 
   return (
-    <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center gap-3 border-b bg-background/90 px-4 backdrop-blur-md sm:px-8">
+    <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center gap-3 bg-background/90 px-4 backdrop-blur-md sm:px-8">
       <SidebarTrigger className="-ml-1" />
       <nav
         aria-label="Breadcrumb"
@@ -38,7 +37,6 @@ export function SiteHeader() {
         <Button asChild variant="ghost">
           <Link href="/docs">Docs</Link>
         </Button>
-        <ThemeToggle />
       </div>
     </header>
   )

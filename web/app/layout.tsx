@@ -57,10 +57,8 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
-  ],
+  colorScheme: "dark",
+  themeColor: "#0a0a0a",
 }
 
 export default function RootLayout({
@@ -71,11 +69,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      suppressHydrationWarning
-      className={`${geist.variable} ${geistMono.variable} font-sans antialiased`}
+      className={`dark ${geist.variable} ${geistMono.variable} font-sans antialiased`}
     >
       <body className="flex min-h-svh flex-col">
-        <RootProvider search={{ SearchDialog }}>
+        <RootProvider theme={{ enabled: false }} search={{ SearchDialog }}>
           {children}
           <Toaster />
         </RootProvider>

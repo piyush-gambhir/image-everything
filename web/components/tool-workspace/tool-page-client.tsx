@@ -173,17 +173,14 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
         {uploadError && (
           <div
             role="alert"
-            className="rounded-xl border border-destructive/20 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+            className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive"
           >
             {uploadError}
           </div>
         )}
 
         {operation.error && (
-          <div
-            role="alert"
-            className="rounded-xl border border-destructive/20 bg-destructive/10 p-4"
-          >
+          <div role="alert" className="rounded-xl bg-destructive/10 p-4">
             <div className="flex items-start gap-3">
               <ShieldAlert className="mt-0.5 size-5 shrink-0 text-destructive" />
               <div className="min-w-0 flex-1">
@@ -274,7 +271,7 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
         {optionIssue && (
           <p
             role="alert"
-            className="rounded-xl border border-warning/20 bg-warning-soft px-3 py-2 text-[13px] leading-5 text-warning"
+            className="rounded-xl bg-warning-soft px-3 py-2 text-[13px] leading-5 text-warning"
           >
             <span className="font-semibold">Check options:</span>{" "}
             {optionIssue.path.length > 0
@@ -294,7 +291,7 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
         {capabilities.status === "error" && (
           <p
             role="status"
-            className="rounded-xl border border-warning/20 bg-warning-soft px-3 py-2 text-[13px] leading-5 text-warning"
+            className="rounded-xl bg-warning-soft px-3 py-2 text-[13px] leading-5 text-warning"
           >
             Capability discovery was unavailable: {capabilities.error} You can
             still submit the request; the API will report unavailable codecs
@@ -304,7 +301,7 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
         {toolCapability?.available === false && (
           <p
             role="alert"
-            className="rounded-xl border border-destructive/20 bg-destructive/10 px-3 py-2 text-[13px] leading-5 text-destructive"
+            className="rounded-xl bg-destructive/10 px-3 py-2 text-[13px] leading-5 text-destructive"
           >
             This server cannot run {tool.shortTitle}. {toolCapability.reason}
           </p>
@@ -312,7 +309,7 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
         {selectedUnavailable && (
           <p
             role="alert"
-            className="rounded-xl border border-warning/20 bg-warning-soft px-3 py-2 text-[13px] leading-5 text-warning"
+            className="rounded-xl bg-warning-soft px-3 py-2 text-[13px] leading-5 text-warning"
           >
             {selectedUnavailable.toUpperCase()} encoding is unavailable on this
             server. Choose one of the enabled formats.
@@ -338,7 +335,7 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
           </p>
         ))}
 
-        <dl className="space-y-3 border-t pt-4 text-[13px] leading-5 text-muted-foreground">
+        <dl className="space-y-3 pt-4 text-[13px] leading-5 text-muted-foreground">
           <div>
             <dt className="sr-only">API request</dt>
             <dd className="flex flex-wrap justify-between gap-x-4 gap-y-1">

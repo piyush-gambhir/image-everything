@@ -125,7 +125,7 @@ function ControlField({
     return (
       <label
         htmlFor={id}
-        className="flex cursor-pointer items-start justify-between gap-4 rounded-xl border bg-background px-3 py-3"
+        className="flex cursor-pointer items-start justify-between gap-4 rounded-xl bg-surface-2 px-3 py-3"
       >
         <span>
           <span className="block text-sm font-medium">{control.label}</span>
@@ -158,7 +158,7 @@ function ControlField({
             )
             onChange(option?.value ?? event.target.value)
           }}
-          className="h-10 w-full rounded-md border bg-background px-3 text-sm shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="h-10 w-full rounded-md bg-surface-2 px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           {control.options.map((option) => (
             <option
@@ -199,7 +199,7 @@ function ControlField({
             return (
               <label
                 key={option.value}
-                className="flex items-center gap-2 rounded-lg border bg-background px-3 py-2 text-[13px]"
+                className="flex items-center gap-2 rounded-lg bg-surface-2 px-3 py-2 text-[13px]"
               >
                 <input
                   type="checkbox"
@@ -382,7 +382,7 @@ function ControlField({
           maxLength={control.maxLength}
           placeholder={control.placeholder}
           onChange={(event) => onChange(event.target.value)}
-          className="min-h-24 w-full resize-y rounded-md border bg-background px-3 py-2 text-sm shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="min-h-24 w-full resize-y rounded-md bg-surface-2 px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         />
       </FieldShell>
     )
@@ -495,7 +495,7 @@ function JsonControl({
             setError("Enter valid JSON using double quotes for object keys.")
           }
         }}
-        className="min-h-36 w-full resize-y rounded-md border bg-background px-3 py-2 font-mono text-[13px] leading-5 shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className="min-h-36 w-full resize-y rounded-md bg-surface-2 px-3 py-2 font-mono text-[13px] leading-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       />
       {error && (
         <p

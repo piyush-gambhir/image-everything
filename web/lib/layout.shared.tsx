@@ -7,6 +7,7 @@ export function baseOptions(): BaseLayoutProps {
   return {
     nav: { title: <Wordmark /> },
     githubUrl: site.repository,
+    themeSwitch: { enabled: false },
     links: [{ text: site.action.label, url: site.action.href }],
   }
 }

@@ -43,24 +43,7 @@
   .tile-card {
     border-radius: 0.625rem;
     background: var(--surface-2);
-    box-shadow:
-      0 0 0 1px color-mix(in oklab, var(--foreground) 7%, transparent),
-      0 24px 48px -20px rgb(0 0 0 / 0.35);
-  }
-
-  /* A product window. */
-  .frame {
-    overflow: hidden;
-    border: 1px solid var(--border);
-    border-radius: 1.25rem;
-    background: var(--surface-2);
-    box-shadow:
-      0 1px 2px rgb(0 0 0 / 0.03),
-      0 24px 60px -30px rgb(0 0 0 / 0.45);
-  }
-
-  .dark .frame {
-    box-shadow: none;
+    box-shadow: 0 24px 48px -20px rgb(0 0 0 / 0.35);
   }
 
   .segment {
@@ -244,64 +227,412 @@ figure.shiki > div:first-child:has(button) + div {
   }
 }
 
-/* One solid colour carries the site: hero, tiles and footer. */
+/* One solid colour carries the site: tiles and footer. */
 :root {
-  --hero: oklch(0.82 0.082 250);
-  --hero-ink: #14161a;
-}
-
-.dark {
   --hero: oklch(0.3 0.09 260);
   --hero-ink: #ffffff;
 }
 
+/* The first screen: a slow glow behind the cards. */
 .sky {
   position: relative;
   isolation: isolate;
-  overflow-x: clip;
-  color: var(--hero-ink);
+  overflow: clip;
+  margin-top: -4rem;
+  padding-top: 4rem;
+  background: var(--background);
+  color: var(--foreground);
 }
 
-/* Reaches up under the header. */
 .sky::before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: -4rem 0 0;
-  background: var(--hero);
+  inset: 0 0 auto;
+  height: min(58rem, 100%);
+  background: url("../public/sky.jpg") center / cover;
+  mask-image: linear-gradient(#000 45%, transparent);
+  opacity: 0.75;
+  filter: invert(1) hue-rotate(180deg) saturate(1.4);
+  animation: sky-drift 24s ease-in-out infinite alternate;
 }
 
-.hero-text {
-  color: color-mix(in oklab, var(--hero-ink) 84%, var(--hero));
-}
-
-.hero-stage {
-  animation: stage-in 900ms 160ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
-}
-
-.rise {
-  display: inline-block;
-  overflow: clip;
-  overflow-clip-margin: 0.14em;
-  padding-bottom: 0.12em;
-  margin-bottom: -0.12em;
-}
-
-.rise > span {
-  display: inline-block;
-  animation: rise 800ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
-}
-
-@keyframes rise {
+@keyframes sky-drift {
   from {
-    transform: translateY(115%);
+    transform: scale(1.12) translateX(-4%);
+  }
+  to {
+    transform: scale(1.2) translateX(4%);
   }
 }
 
-@keyframes stage-in {
-  from {
-    opacity: 0;
-    transform: translateY(3rem) scale(0.985);
+@media (prefers-reduced-motion: reduce) {
+  .sky::before {
+    animation: none;
+  }
+}
+
+.sky .display-1 {
+  font-size: clamp(2.5rem, 5.4vw, 4.25rem);
+  line-height: 1.04;
+  letter-spacing: -0.042em;
+  font-weight: 500;
+}
+
+.sky .lead {
+  font-size: 1.125rem;
+  line-height: 1.6;
+  letter-spacing: -0.008em;
+  text-wrap: balance;
+}
+
+/* Cards spread over the bottom of the hero. They pass behind the words. */
+.hero-copy {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.hero-copy a {
+  pointer-events: auto;
+}
+
+.fan {
+  --card: clamp(11rem, 21.5vw, 21rem);
+  --ratio: 1.2;
+  container-type: inline-size;
+  position: relative;
+  height: calc(var(--card) * var(--ratio) * 1.24);
+}
+
+.fan-card {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--card);
+  height: calc(var(--card) * var(--ratio));
+  overflow: hidden;
+  border-radius: 0.375rem;
+  background: #fff;
+  color: #17181c;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  box-shadow: 0 1.5rem 3.5rem -0.75rem rgb(0 0 0 / 0.6);
+  transform: translate(
+      calc(-50% + var(--x) * 100cqw),
+      calc(var(--y) * var(--card) * var(--ratio))
+    )
+    rotate(var(--turn));
+}
+
+.fan-card:active {
+  cursor: grabbing;
+}
+
+.fan-card > * {
+  pointer-events: none;
+}
+
+@media (max-width: 639px) {
+  .fan {
+    --card: 43vw;
+    height: calc(var(--card) * var(--ratio) * 1.9);
+  }
+
+  .fan-card {
+    transform: translate(
+        calc(-50% + var(--tall-x) * 100cqw),
+        calc(var(--tall-y) * var(--card) * var(--ratio))
+      )
+      rotate(var(--tall-turn));
+  }
+}
+
+/* A photo print with a white edge and the edit written under it. */
+.print {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 5%;
+  container-type: inline-size;
+}
+
+.print-photo {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: #e8e9ed;
+}
+
+.print-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+
+.print-label {
+  padding: 5cqw 1cqw 0;
+  font-size: 8cqw;
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+
+.print-clear {
+  background: repeating-conic-gradient(#d3d5dc 0 25%, #fff 0 50%) 0 0 / 14cqw
+    14cqw;
+}
+
+/* One photo to edit by hand. */
+.desk {
+  overflow: hidden;
+  border-radius: 1.25rem;
+  background: color-mix(in oklab, var(--surface-3) 60%, transparent);
+}
+
+.desk-tools {
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  padding: 0.625rem;
+  scrollbar-width: none;
+}
+
+.desk .segment[aria-pressed="true"] {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.photo {
+  position: relative;
+  aspect-ratio: 1200 / 390;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.photo:active {
+  cursor: grabbing;
+}
+
+.photo > :is(img, canvas) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+  pointer-events: none;
+}
+
+.photo > canvas[hidden] {
+  display: none;
+}
+
+.photo-line {
+  position: absolute;
+  inset-block: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: #fff;
+}
+
+.photo-grip {
+  position: absolute;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -1.375rem 0 0 -1.375rem;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.35);
+  touch-action: none;
+  transition: scale 160ms;
+}
+
+.photo:active .photo-grip {
+  scale: 0.86;
+}
+
+.photo-value {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 0.625rem);
+  padding: 0.375rem 0.75rem;
+  border-radius: 999px;
+  background: #fff;
+  color: #14161a;
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  translate: 0 -50%;
+}
+
+.photo-value[data-side="left"] {
+  right: calc(100% + 0.625rem);
+  left: auto;
+}
+
+/* Everything outside the crop goes dark. */
+.photo-crop {
+  position: absolute;
+  box-shadow: 0 0 0 100rem rgb(8 8 10 / 0.72);
+}
+
+.photo-move {
+  position: absolute;
+  inset: 0;
+  cursor: move;
+  touch-action: pan-y;
+  background:
+    linear-gradient(rgb(255 255 255 / 0.45) 0 0) 33.33% 0 / 1px 100%,
+    linear-gradient(rgb(255 255 255 / 0.45) 0 0) 66.66% 0 / 1px 100%,
+    linear-gradient(rgb(255 255 255 / 0.45) 0 0) 0 33.33% / 100% 1px,
+    linear-gradient(rgb(255 255 255 / 0.45) 0 0) 0 66.66% / 100% 1px;
+  background-repeat: no-repeat;
+}
+
+.photo-corner {
+  position: absolute;
+  width: 2.75rem;
+  height: 2.75rem;
+  touch-action: none;
+}
+
+.photo-corner::before {
+  content: "";
+  position: absolute;
+  width: 1.625rem;
+  height: 1.625rem;
+  border: 4px solid #fff;
+}
+
+.photo-corner.tl {
+  top: 0;
+  left: 0;
+  cursor: nwse-resize;
+}
+
+.photo-corner.tr {
+  top: 0;
+  right: 0;
+  cursor: nesw-resize;
+}
+
+.photo-corner.bl {
+  bottom: 0;
+  left: 0;
+  cursor: nesw-resize;
+}
+
+.photo-corner.br {
+  right: 0;
+  bottom: 0;
+  cursor: nwse-resize;
+}
+
+.photo-corner.tl::before {
+  top: 0;
+  left: 0;
+  border-width: 4px 0 0 4px;
+}
+
+.photo-corner.tr::before {
+  top: 0;
+  right: 0;
+  border-width: 4px 4px 0 0;
+}
+
+.photo-corner.bl::before {
+  bottom: 0;
+  left: 0;
+  border-width: 0 0 4px 4px;
+}
+
+.photo-corner.br::before {
+  right: 0;
+  bottom: 0;
+  border-width: 0 4px 4px 0;
+}
+
+:is(.photo-grip, .photo-move, .photo-corner):focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: -1px;
+}
+
+.photo-hand {
+  position: absolute;
+  pointer-events: none;
+}
+
+.photo-hand svg {
+  width: 1.75rem;
+  height: 1.75rem;
+  fill: #17161c;
+  stroke: #fff;
+  stroke-width: 1.5;
+  filter: drop-shadow(0 3px 5px rgb(0 0 0 / 0.3));
+}
+
+.desk-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  min-height: 4rem;
+  padding: 0.75rem 1.25rem;
+  font-size: 0.875rem;
+}
+
+.desk-request {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 1rem;
+  min-width: 0;
+  font-family: var(--font-geist-mono);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.desk-request b {
+  font-weight: 500;
+  color: var(--brand);
+}
+
+.desk-status {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.desk-status svg {
+  width: 1rem;
+  height: 1rem;
+  color: var(--brand);
+}
+
+@media (max-width: 639px) {
+  .photo {
+    aspect-ratio: 900 / 720;
+  }
+
+  .desk-bar {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    min-height: 9.5rem;
+    padding: 0.875rem 1rem;
   }
 }
 
@@ -345,26 +676,7 @@ figure.shiki > div:first-child:has(button) + div {
   white-space: nowrap;
 }
 
-.sky .lead {
-  text-wrap: balance;
-  color: color-mix(in oklab, var(--hero-ink) 84%, var(--hero));
-}
-
-.sky .frame {
-  border-color: transparent;
-  color: var(--foreground);
-}
-
-.sky .btn-secondary {
-  border-color: color-mix(in oklab, var(--hero-ink) 30%, transparent);
-  background: transparent;
-}
-
-.sky .btn-secondary:hover {
-  background: color-mix(in oklab, var(--hero-ink) 8%, transparent);
-}
-
-.band.dark {
+.band {
   --background: #121316;
   --surface-1: #17181b;
   --surface-2: #1b1c20;

@@ -41,7 +41,7 @@ export function ToolTable({ category }: { category: ToolCategory }) {
 
 export function EndpointList() {
   return (
-    <div className="not-prose my-6 divide-y rounded-xl border bg-surface-1">
+    <div className="not-prose my-6 overflow-hidden rounded-xl bg-surface-1">
       {API_ENDPOINTS.map((operation) => (
         <details key={operation.key} className="group">
           <summary className="flex cursor-pointer list-none flex-col gap-1 px-4 py-3.5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
@@ -59,12 +59,12 @@ export function EndpointList() {
               {operation.description}
             </span>
           </summary>
-          <div className="space-y-4 border-t bg-surface-2 px-4 py-4 text-sm">
+          <div className="space-y-4 bg-surface-2 px-4 py-4 text-sm">
             <p className="text-muted-foreground">
               Takes {operation.inputKind} input and returns{" "}
               {operation.resultKind}. These are the default options:
             </p>
-            <pre className="overflow-x-auto rounded-lg border bg-surface-1 p-3 font-mono text-[0.8125rem] leading-relaxed">
+            <pre className="overflow-x-auto rounded-lg bg-surface-1 p-3 font-mono text-[0.8125rem] leading-relaxed">
               {JSON.stringify(operation.defaults, null, 2)}
             </pre>
             {operation.optionDetails.length > 0 && (
