@@ -1,6 +1,7 @@
 import {
   Base64ResultSchema,
   INPUT_MIME_TO_FORMAT,
+  LIMITS,
   MAX_RAW_BYTES,
   RawManifestSchema,
   ValidationResultSchema,
@@ -15,6 +16,7 @@ import { createZip } from "./archive";
 import { DomainError, asDomainError } from "./errors";
 import { enforceOutputDimensions, openStillImage } from "./input";
 import { encodeImage, jsonResult } from "./output";
+import { isHeifFamily } from "./sniff";
 
 export async function decodePixels(buffer: Buffer, options: DecodeOptions) {
   const opened = await openStillImage(buffer);
@@ -77,11 +79,34 @@ export async function encodePixels(
   );
 }
 
+/**
+ * Decodes every source pixel and discards the result. There is no resize, so
+ * loaders cannot shrink on load, and keeping one channel bounds the buffer to
+ * one byte per pixel. Orientation and colour profiles cannot affect validity.
+ * Random access bounds memory: libvips caches a sequential load together with
+ * its decoder buffers, which are large and uncounted for progressive JPEG and
+ * AVIF.
+ */
+async function decodeEveryPixel(buffer: Buffer): Promise<void> {
+  await sharp(buffer, {
+    failOn: "warning",
+    limitInputPixels: LIMITS.maxInputPixels,
+    unlimited: false,
+    ignoreIcc: true,
+    sequentialRead: false,
+  })
+    .timeout({ seconds: Math.ceil(LIMITS.deadlineMs / 1000) })
+    .extractChannel(0)
+    .raw()
+    .toBuffer();
+}
+
 export async function validateImage(buffer: Buffer) {
   const opened = await openStillImage(buffer);
 
   try {
-    await opened.image.stats();
+    // HEIC pixels were already fully decoded when the image was opened.
+    if (!isHeifFamily(opened.format)) await decodeEveryPixel(buffer);
   } catch (error) {
     const mapped = asDomainError(error);
     if (mapped.code === "EXECUTION_TIMEOUT") throw mapped;
