@@ -33,8 +33,8 @@ const nextConfig: NextConfig = {
   transpilePackages: ["@image-everything/contracts"],
   turbopack: {
     resolveAlias: {
-      "@image-everything/contracts":
-        "../packages/image-contracts/dist/index.js",
+      // The source, not the CommonJS build, so that unused zod code is dropped.
+      "@image-everything/contracts": "../packages/image-contracts/src/index.ts",
     },
   },
   serverExternalPackages: ["sharp", "heic-decode"],

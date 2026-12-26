@@ -3,7 +3,6 @@ import type { Metadata, Viewport } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
 
 import SearchDialog from "@/components/search-dialog"
-import { Toaster } from "@/components/ui/sonner"
 import { env } from "@/env"
 
 import "./globals.css"
@@ -74,7 +73,6 @@ export default function RootLayout({
       <body className="flex min-h-svh flex-col">
         <RootProvider theme={{ enabled: false }} search={{ SearchDialog }}>
           {children}
-          <Toaster />
         </RootProvider>
       </body>
     </html>
