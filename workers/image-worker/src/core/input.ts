@@ -6,6 +6,7 @@ import {
 } from "@image-everything/contracts";
 import sharp, { type Metadata, type Sharp } from "sharp";
 
+import { throwIfCancelled } from "./cancellation";
 import { DomainError } from "./errors";
 import { decodeHeic, readHeicSize } from "./heic";
 import { getCapabilities } from "./runtime";
@@ -93,6 +94,7 @@ export async function openStillImage(buffer: Buffer): Promise<OpenedImage> {
   const format = await acceptedFormat(buffer);
   let image: Sharp;
   let metadata: Metadata;
+  throwIfCancelled();
   if (isHeifFamily(format)) {
     try {
       const decoded = await decodeHeic(buffer);

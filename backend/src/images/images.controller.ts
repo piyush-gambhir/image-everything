@@ -245,12 +245,15 @@ export class ImagesController {
     args.response.setHeader("X-Request-Id", requestId);
     const legacyOptions = parseOptionsJson(args.rawOptions);
     const options = translateLegacyOptions(args.operation, legacyOptions);
-    const worker = await this.images.execute({
-      route: contract.v2Route,
-      uploads: args.uploads,
-      options,
-      requestId,
-    });
+    const worker = await this.images.execute(
+      {
+        route: contract.v2Route,
+        uploads: args.uploads,
+        options,
+        requestId,
+      },
+      args.response,
+    );
     await sendWorkerResponse({
       worker,
       response: args.response,

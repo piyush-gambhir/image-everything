@@ -17,9 +17,16 @@ export type ImageOperationResult = BinaryToolResponse & { url: string }
 
 export type ImageOperationError = ToolProblem
 
+/** Why a finished primary result has no auxiliary result (yet). */
+export type AuxiliaryState =
+  | { status: "pending" }
+  | { status: "cancelled" }
+  | { status: "error"; problem: ToolProblem }
+
 export type ToolOperationResult = {
   primary: ToolResponseWithUrl
   auxiliary?: ToolResponseWithUrl
+  auxiliaryState?: AuxiliaryState
   revision: number
 }
 
@@ -44,7 +51,8 @@ export function useToolOperation({
   const [result, setResult] = React.useState<ToolOperationResult | null>(null)
   const [error, setError] = React.useState<ToolProblem | null>(null)
   const activeRef = React.useRef<
-    { id: number; controller: AbortController } | undefined
+    | { id: number; controller: AbortController; loadingAuxiliary?: boolean }
+    | undefined
   >(undefined)
   const requestIdRef = React.useRef(0)
   const urlsRef = React.useRef(new Set<string>())
@@ -55,8 +63,15 @@ export function useToolOperation({
   }, [])
 
   const cancel = React.useCallback(() => {
-    activeRef.current?.controller.abort()
+    const active = activeRef.current
+    active?.controller.abort()
     activeRef.current = undefined
+    if (active?.loadingAuxiliary) {
+      setResult(
+        (current) =>
+          current && { ...current, auxiliaryState: { status: "cancelled" } }
+      )
+    }
     setStatus((current) => (current === "running" ? "idle" : current))
   }, [])
 
@@ -78,6 +93,48 @@ export function useToolOperation({
     }
   }, [])
 
+  // Publishes the finished primary result, then adds the auxiliary one to it.
+  const loadAuxiliary = React.useCallback(
+    async (
+      finished: ToolOperationResult,
+      { endpoint, kind }: { endpoint: string; kind: ToolResultKind },
+      input: ToolRequestInput,
+      options: Record<string, SerializableValue> | undefined,
+      { id, controller }: { id: number; controller: AbortController }
+    ): Promise<ToolOperationResult | undefined> => {
+      activeRef.current = { id, controller, loadingAuxiliary: true }
+      setResult({ ...finished, auxiliaryState: { status: "pending" } })
+
+      let next: ToolOperationResult
+      try {
+        const response = await executeToolRequest({
+          endpoint,
+          input,
+          options,
+          resultKind: kind,
+          signal: controller.signal,
+        })
+        if (controller.signal.aborted || requestIdRef.current !== id) return
+        next = {
+          ...finished,
+          auxiliary: withObjectUrl(response, urlsRef.current),
+          auxiliaryState: undefined,
+        }
+      } catch (cause) {
+        if (controller.signal.aborted || requestIdRef.current !== id) return
+        next = {
+          ...finished,
+          auxiliaryState: { status: "error", problem: toProblem(cause) },
+        }
+      }
+      setResult(next)
+      setStatus("success")
+      activeRef.current = undefined
+      return next
+    },
+    []
+  )
+
   const run = React.useCallback(
     async (
       input: ToolRequestInput,
@@ -98,25 +155,18 @@ export function useToolOperation({
           resultKind,
           signal: controller.signal,
         })
-        const auxiliaryResponse = auxiliary
-          ? await executeToolRequest({
-              endpoint: auxiliary.endpoint,
-              input,
-              options,
-              resultKind: auxiliary.kind,
-              signal: controller.signal,
-            })
-          : undefined
-
         if (controller.signal.aborted || requestIdRef.current !== id) return
 
         revokeUrls()
         const next: ToolOperationResult = {
           primary: withObjectUrl(primary, urlsRef.current),
-          auxiliary: auxiliaryResponse
-            ? withObjectUrl(auxiliaryResponse, urlsRef.current)
-            : undefined,
           revision,
+        }
+        if (auxiliary) {
+          return await loadAuxiliary(next, auxiliary, input, options, {
+            id,
+            controller,
+          })
         }
         setResult(next)
         setStatus("success")
@@ -131,11 +181,37 @@ export function useToolOperation({
         return undefined
       }
     },
-    [auxiliary, cancel, endpoint, resultKind, revision, revokeUrls]
+    [
+      auxiliary,
+      cancel,
+      endpoint,
+      loadAuxiliary,
+      resultKind,
+      revision,
+      revokeUrls,
+    ]
   )
+
+  // Requests only the auxiliary result again. The primary one stays as it is,
+  // so the caller must pass the input and options it was made from.
+  const retryAuxiliary = async (
+    input: ToolRequestInput,
+    options?: Record<string, SerializableValue>
+  ): Promise<ToolOperationResult | undefined> => {
+    if (!auxiliary || !result?.auxiliaryState) return
+    if (activeRef.current || result.revision !== revision) return
+    const active = {
+      id: ++requestIdRef.current,
+      controller: new AbortController(),
+    }
+    setStatus("running")
+    setError(null)
+    return loadAuxiliary(result, auxiliary, input, options, active)
+  }
 
   return {
     run,
+    retryAuxiliary,
     reset,
     cancel,
     status,

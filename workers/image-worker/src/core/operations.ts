@@ -614,6 +614,8 @@ export async function compressImageToSize(
       options.format,
       originalName,
       {
+        // Full mozjpeg: smaller files leave room for a higher quality.
+        mozjpeg: true,
         quality,
         background: options.background,
         metadata: options.metadata,

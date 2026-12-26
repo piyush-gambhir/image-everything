@@ -7,6 +7,7 @@ import {
 } from "@image-everything/contracts";
 import type { Sharp } from "sharp";
 
+import { throwIfCancelled } from "./cancellation";
 import { DomainError } from "./errors";
 import { ensureOutputFormat, enforceOutputDimensions } from "./input";
 
@@ -121,6 +122,9 @@ export function applyEncoder(
           quality,
           progressive: options.progressive ?? false,
           mozjpeg: options.mozjpeg ?? true,
+          // Searching for the smallest scan layout is about a third of the
+          // encode time. Only do it when the request asks for mozjpeg.
+          optimiseScans: options.mozjpeg ?? false,
           chromaSubsampling: options.chromaSubsampling ?? "4:2:0",
         });
     case "png":
@@ -177,6 +181,7 @@ export async function encodeImage(
   // Pixels to encode, for callers that resize or encode more than once.
   pixels?: number,
 ): Promise<ImageExecutionResult> {
+  throwIfCancelled();
   await ensureOutputFormat(format);
   if (format === "avif" && options.effort === undefined) {
     options = {

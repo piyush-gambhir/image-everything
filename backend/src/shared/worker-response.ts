@@ -26,6 +26,8 @@ import { ProblemException, problem } from "@/shared/problem";
 import type { WorkerResultKind } from "@/worker/image-worker.client";
 
 const MAX_JSON_BYTES = 5 * 1024 * 1024;
+/** How long a download may make no progress before its client is dropped. */
+const CLIENT_STALL_MS = 60_000;
 
 type WorkerResponseOptions = {
   worker: Response;
@@ -73,7 +75,7 @@ async function sendResponse(args: WorkerResponseOptions): Promise<void> {
     }
     const parsed = resultSchemaFor(args.routeId)?.safeParse(value);
     if (!parsed?.success) throw invalidWorkerResponse();
-    args.response.send(parsed.data);
+    if (!args.response.destroyed) args.response.send(parsed.data);
     return;
   }
 
@@ -102,10 +104,15 @@ async function sendResponse(args: WorkerResponseOptions): Promise<void> {
     args.response.setHeader("Content-Length", contentLength);
   }
 
-  if (!args.worker.body) {
+  // A client that left during the job has already emitted "close", so nothing
+  // would end the stream below. The caller cancels the unread worker body.
+  if (!args.worker.body || args.response.destroyed) {
     args.response.end();
     return;
   }
+
+  // Without a listener, Node destroys the socket on timeout, which emits "close".
+  args.response.setTimeout(CLIENT_STALL_MS);
 
   await new Promise<void>((resolve, reject) => {
     const stream = Readable.fromWeb(

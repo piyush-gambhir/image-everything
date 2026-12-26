@@ -7,6 +7,7 @@ import {
   type WorkerCapabilities,
 } from "@image-everything/contracts";
 
+import { ClientDisconnectedError } from "@/shared/client-disconnected";
 import { readResponseBytes } from "@/shared/fetch-body";
 import { ProblemException, problem, type ProblemInput } from "@/shared/problem";
 
@@ -23,6 +24,8 @@ export type WorkerExecution = {
   options?: unknown;
   rawOptions?: string;
   requestId?: string;
+  /** Aborts when the public client no longer wants the result. */
+  signal?: AbortSignal;
 };
 
 const DEFAULT_WORKER_URL = "http://127.0.0.1:3020";
@@ -98,6 +101,7 @@ export class ImageWorkerClient {
           : undefined,
       },
       workerDeadlineMs(),
+      input.signal,
     );
   }
 
@@ -105,6 +109,7 @@ export class ImageWorkerClient {
     path: string,
     init: RequestInit,
     deadlineMs: number,
+    clientSignal?: AbortSignal,
   ): Promise<Response> {
     const token = process.env.IMAGE_WORKER_TOKEN?.trim();
     if (!token) {
@@ -122,6 +127,7 @@ export class ImageWorkerClient {
     headers.set("Authorization", `Bearer ${token}`);
     headers.set(WORKER_COMPAT_AUTH_HEADER, token);
 
+    const startedAt = performance.now();
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), deadlineMs);
     timeout.unref();
@@ -130,10 +136,13 @@ export class ImageWorkerClient {
       response = await fetch(`${workerOrigin()}${path}`, {
         ...init,
         headers,
-        signal: controller.signal,
+        signal: clientSignal
+          ? AbortSignal.any([controller.signal, clientSignal])
+          : controller.signal,
       });
     } catch {
       clearTimeout(timeout);
+      if (clientSignal?.aborted) throw new ClientDisconnectedError();
       if (controller.signal.aborted) {
         throw executionTimeout();
       }
@@ -147,7 +156,12 @@ export class ImageWorkerClient {
       );
     }
 
-    response = responseWithDeadline(response, controller.signal, timeout);
+    clearTimeout(timeout);
+    response = responseWithDeadline(
+      response,
+      controller,
+      deadlineMs - (performance.now() - startedAt),
+    );
     if (!response.ok) {
       throw new ProblemException(await workerProblem(response));
     }
@@ -155,26 +169,36 @@ export class ImageWorkerClient {
   }
 }
 
+/**
+ * Applies what is left of the deadline to the time spent waiting for the
+ * worker's body. The clock stops between reads, when the consumer is the slow
+ * side, so a slow download is not mistaken for a stalled worker.
+ */
 function responseWithDeadline(
   response: Response,
-  signal: AbortSignal,
-  timeout: NodeJS.Timeout,
+  controller: AbortController,
+  remainingMs: number,
 ): Response {
-  if (!response.body) {
-    clearTimeout(timeout);
-    return response;
-  }
+  if (!response.body) return response;
   const reader = response.body.getReader();
   let closed = false;
+  let timeout: NodeJS.Timeout | undefined;
   const body = new ReadableStream<Uint8Array>(
     {
       async pull(output) {
+        const startedAt = performance.now();
+        timeout = setTimeout(
+          () => controller.abort(),
+          Math.max(1, remainingMs),
+        );
+        timeout.unref();
         try {
           const next = await reader.read();
+          clearTimeout(timeout);
+          remainingMs -= performance.now() - startedAt;
           if (closed) return;
           if (next.done) {
             closed = true;
-            clearTimeout(timeout);
             reader.releaseLock();
             output.close();
           } else {
@@ -186,7 +210,7 @@ function responseWithDeadline(
           clearTimeout(timeout);
           reader.releaseLock();
           output.error(
-            signal.aborted
+            controller.signal.aborted
               ? executionTimeout()
               : new ProblemException(invalidWorkerProblem()),
           );
