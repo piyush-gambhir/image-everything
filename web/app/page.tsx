@@ -1,11 +1,12 @@
 import { ServerCodeBlock } from "fumadocs-ui/components/codeblock.rsc"
 import Link from "next/link"
 
+import { CardFan } from "@/components/card-fan"
 import { CodeTabs } from "@/components/code-tabs"
 import { EffectGrid } from "@/components/effect-grid"
 import { LiveEditor } from "@/components/live-editor"
 import { MarketingHeader } from "@/components/marketing-header"
-import { Rise } from "@/components/rise"
+import { PRINTS } from "@/components/photo-prints"
 import { PipelineStrip } from "@/components/pipeline-strip"
 import { SiteFooter } from "@/components/site-footer"
 import { CATEGORY_META, TOOL_MANIFEST } from "@/lib/tools/manifest"
@@ -62,12 +63,10 @@ export default function HomePage() {
       <MarketingHeader />
       <main className="flex-1">
         <section className="sky">
-          <div className="site-container pt-16 pb-20 sm:pt-24 sm:pb-28">
+          <div className="site-container hero-copy pt-12 sm:pt-16">
             <div className="mx-auto flex max-w-4xl flex-col items-center text-center">
-              <h1 className="display-1">
-                <Rise>Edit images by hand or by API</Rise>
-              </h1>
-              <p className="lead mt-7 max-w-xl">
+              <h1 className="display-1">Edit images by hand or by API</h1>
+              <p className="lead mt-5 max-w-lg">
                 {TOOL_MANIFEST.length} tools to compress, convert, crop, color
                 and inspect images. Everything in the browser works the same
                 from your code.
@@ -81,7 +80,16 @@ export default function HomePage() {
                 </Link>
               </div>
             </div>
-            <div className="hero-stage mt-14 sm:mt-20">
+          </div>
+          <div className="mt-12 px-4 sm:mt-8">
+            <CardFan cards={PRINTS} />
+          </div>
+        </section>
+
+        <section>
+          <div className="site-container pt-[clamp(5rem,10vw,8.5rem)]">
+            <h2 className="display-2">Drag the edit across the photo</h2>
+            <div className="mt-10">
               <LiveEditor />
             </div>
           </div>
@@ -119,7 +127,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section id="pipelines" className="band dark">
+        <section id="pipelines" className="band">
           <div className="site-container site-section">
             <div className="max-w-3xl">
               <h2 className="display-2">Chain edits into a single request</h2>
@@ -173,14 +181,14 @@ export default function HomePage() {
               </Link>
             </div>
             <div className="min-w-0">
-              <div className="landing-code overflow-hidden rounded-xl border bg-surface-2">
+              <div className="landing-code overflow-hidden rounded-xl bg-surface-2">
                 <ServerCodeBlock lang="bash" code={COMPOSE} />
               </div>
               <dl className="mt-6">
                 {LIMITS.map(([term, detail]) => (
                   <div
                     key={term}
-                    className="grid grid-cols-[6rem_1fr] gap-4 border-b py-3.5 text-[0.9375rem] last:border-b-0"
+                    className="grid grid-cols-[6rem_1fr] gap-4 py-2.5 text-[0.9375rem]"
                   >
                     <dt className="font-medium">{term}</dt>
                     <dd className="text-muted-foreground">{detail}</dd>

@@ -42,11 +42,11 @@ export function ImageDropZone({ upload, className }: Props) {
         }
       }}
       className={cn(
-        "group relative flex min-h-[280px] flex-col items-center justify-center rounded-lg border border-dashed bg-card transition-colors",
+        "group relative flex min-h-[280px] flex-col items-center justify-center rounded-lg bg-card transition-colors",
         file
           ? "cursor-default"
-          : "cursor-pointer hover:border-foreground/30 hover:bg-muted/40 focus-visible:border-foreground/40 focus-visible:outline-none",
-        isOver && "border-foreground/40 bg-muted/60",
+          : "cursor-pointer hover:bg-muted/40 focus-visible:outline-2 focus-visible:outline-ring",
+        isOver && "bg-muted/60",
         className
       )}
     >
@@ -59,7 +59,7 @@ export function ImageDropZone({ upload, className }: Props) {
             alt={file.name}
             className="max-h-[260px] max-w-full rounded-md object-contain"
           />
-          <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 rounded-b-lg border-t bg-background/80 px-3 py-2 backdrop-blur">
+          <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 rounded-b-lg bg-background/80 px-3 py-2 backdrop-blur">
             <div className="min-w-0 truncate text-xs">
               <span className="font-medium">{file.name}</span>
               <span className="ml-2 text-muted-foreground">

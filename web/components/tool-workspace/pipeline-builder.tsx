@@ -354,7 +354,7 @@ export function PipelineBuilder({
             onChange={(event) =>
               setSelectedOperation(event.target.value as PipelineOperation)
             }
-            className="h-9 min-w-0 flex-1 rounded-md border bg-background px-3 text-sm"
+            className="h-9 min-w-0 flex-1 rounded-md bg-surface-2 px-3 text-sm"
           >
             {PIPELINE_STEP_DEFINITIONS.map((definition) => (
               <option key={definition.op} value={definition.op}>
@@ -384,7 +384,7 @@ export function PipelineBuilder({
             return (
               <li key={step.id ?? `${step.op}-${index}`}>
                 <details
-                  className="group rounded-xl border bg-background"
+                  className="group rounded-xl bg-surface-1"
                   open={index === 0}
                 >
                   <summary className="flex cursor-pointer list-none items-center gap-3 px-3 py-3">
@@ -445,7 +445,7 @@ export function PipelineBuilder({
                       </IconButton>
                     </span>
                   </summary>
-                  <div className="border-t px-4 py-4">
+                  <div className="px-4 py-4">
                     <OptionControls
                       controls={controls}
                       value={step.options}
@@ -466,7 +466,7 @@ export function PipelineBuilder({
 
       <section
         aria-labelledby="pipeline-output-heading"
-        className="space-y-4 border-t pt-5"
+        className="space-y-4 pt-5"
       >
         <div>
           <h2 id="pipeline-output-heading" className="text-sm font-semibold">
@@ -488,7 +488,7 @@ export function PipelineBuilder({
       {isBatch && (
         <section
           aria-labelledby="batch-policy-heading"
-          className="space-y-4 border-t pt-5"
+          className="space-y-4 pt-5"
         >
           <h2 id="batch-policy-heading" className="text-sm font-semibold">
             Batch policy

@@ -53,7 +53,7 @@ export function BeforeAfterSlider({
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
       className={cn(
-        "group relative w-full touch-none overflow-hidden rounded-lg border bg-muted/30 select-none",
+        "group relative w-full touch-none overflow-hidden rounded-lg bg-muted/30 select-none",
         isDragging ? "cursor-ew-resize" : "cursor-grab active:cursor-ew-resize",
         className
       )}

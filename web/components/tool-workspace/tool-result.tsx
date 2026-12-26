@@ -24,7 +24,7 @@ export function ToolResult({
       {stale && (
         <div
           role="status"
-          className="flex items-start gap-2 rounded-xl border border-warning/30 bg-warning-soft px-3 py-2.5 text-[13px] leading-5 text-warning"
+          className="flex items-start gap-2 rounded-xl bg-warning-soft px-3 py-2.5 text-[13px] leading-5 text-warning"
         >
           <AlertTriangle className="mt-0.5 size-4 shrink-0" />
           This result belongs to an earlier file or option state. Run the tool

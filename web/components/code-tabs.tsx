@@ -21,12 +21,12 @@ export function CodeTabs({
   }
 
   return (
-    <div className="min-w-0 self-start overflow-hidden rounded-xl border bg-surface-2">
+    <div className="min-w-0 self-start overflow-hidden rounded-xl bg-surface-2">
       <div
         role="tablist"
         aria-label="Language"
         onKeyDown={onKeyDown}
-        className="flex gap-1 border-b px-3"
+        className="flex gap-1 px-2 pt-2"
       >
         {tabs.map((tab, index) => (
           <button
@@ -38,7 +38,7 @@ export function CodeTabs({
             aria-controls={`${id}-panel-${index}`}
             tabIndex={active === index ? 0 : -1}
             onClick={() => setActive(index)}
-            className="focus-ring -mb-px border-b-2 border-transparent px-3 py-3 text-sm text-muted-foreground transition-colors hover:text-foreground aria-selected:border-foreground aria-selected:font-medium aria-selected:text-foreground"
+            className="focus-ring rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground aria-selected:bg-surface-3 aria-selected:font-medium aria-selected:text-foreground"
           >
             {tab.label}
           </button>

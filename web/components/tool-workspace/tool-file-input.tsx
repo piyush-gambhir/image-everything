@@ -192,11 +192,9 @@ export function ToolFileInput({
           role="button"
           tabIndex={0}
           className={cn(
-            "grid cursor-pointer place-items-center rounded-xl border border-dashed bg-card px-5 py-10 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+            "grid cursor-pointer place-items-center rounded-xl bg-card px-5 py-10 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
             files.length ? "min-h-36" : "min-h-72 lg:min-h-[26rem]",
-            isOver
-              ? "border-brand bg-brand-soft"
-              : "hover:border-brand/50 hover:bg-surface-1"
+            isOver ? "bg-brand-soft" : "hover:bg-surface-3"
           )}
         >
           <div>
@@ -237,7 +235,7 @@ export function ToolFileInput({
           {files.map((file, index) => (
             <li
               key={`${file.name}-${file.size}-${file.lastModified}-${index}`}
-              className="flex items-center gap-3 rounded-xl border bg-background px-3 py-2"
+              className="flex items-center gap-3 rounded-xl bg-surface-2 px-3 py-2"
             >
               <FileImage className="size-4 shrink-0 text-muted-foreground" />
               <span className="min-w-0 flex-1">
@@ -320,7 +318,7 @@ function SingleFileCard({
   }, [file, fileKind])
 
   return (
-    <div className="overflow-hidden rounded-xl border bg-card">
+    <div className="overflow-hidden rounded-xl bg-card">
       <div className="grid min-h-56 place-items-center bg-muted/30 p-4">
         {url && !previewFailed ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -353,7 +351,7 @@ function SingleFileCard({
           </div>
         )}
       </div>
-      <div className="flex flex-wrap items-center gap-3 border-t px-3 py-2">
+      <div className="flex flex-wrap items-center gap-3 px-3 py-2">
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[13px] font-medium">
             {file.name}
