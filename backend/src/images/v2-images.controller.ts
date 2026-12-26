@@ -697,12 +697,15 @@ export class V2ImagesController {
     assertUploadContract(definition.toolId, options, args.uploads);
     const requestId = requestIdFor(args.request);
     args.response.setHeader("X-Request-Id", requestId);
-    const worker = await this.images.execute({
-      route: args.route,
-      uploads: args.uploads,
-      options,
-      requestId,
-    });
+    const worker = await this.images.execute(
+      {
+        route: args.route,
+        uploads: args.uploads,
+        options,
+        requestId,
+      },
+      args.response,
+    );
     await sendWorkerResponse({
       worker,
       response: args.response,

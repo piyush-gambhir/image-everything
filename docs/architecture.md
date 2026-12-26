@@ -91,8 +91,10 @@ combined entries and final body of an archive.
 
 The worker admits at most `IMAGE_WORKER_MAX_CONCURRENT_REQUESTS` active uploads
 and executions (default 2). It rejects excess work before buffering uploaded
-files with retryable `503 WORKER_UNAVAILABLE`. An execution that outlives its
-response deadline retains its slot until it settles. Upload receipt is bounded
+files with retryable `503 WORKER_UNAVAILABLE`. When a client disconnects, the API
+aborts its worker request. An execution that is abandoned or outlives its
+response deadline stops before its next decode, encode, or archive step, and
+retains its slot until it settles. Upload receipt is bounded
 by Node's 30-second request timeout. This is process isolation between the API
 and worker; it does not imply a fresh process or hard process kill per request.
 

@@ -73,7 +73,7 @@ async function sendResponse(args: WorkerResponseOptions): Promise<void> {
     }
     const parsed = resultSchemaFor(args.routeId)?.safeParse(value);
     if (!parsed?.success) throw invalidWorkerResponse();
-    args.response.send(parsed.data);
+    if (!args.response.destroyed) args.response.send(parsed.data);
     return;
   }
 

@@ -7,6 +7,7 @@ import {
   type WorkerCapabilities,
 } from "@image-everything/contracts";
 
+import { ClientDisconnectedError } from "@/shared/client-disconnected";
 import { readResponseBytes } from "@/shared/fetch-body";
 import { ProblemException, problem, type ProblemInput } from "@/shared/problem";
 
@@ -23,6 +24,8 @@ export type WorkerExecution = {
   options?: unknown;
   rawOptions?: string;
   requestId?: string;
+  /** Aborts when the public client no longer wants the result. */
+  signal?: AbortSignal;
 };
 
 const DEFAULT_WORKER_URL = "http://127.0.0.1:3020";
@@ -98,6 +101,7 @@ export class ImageWorkerClient {
           : undefined,
       },
       workerDeadlineMs(),
+      input.signal,
     );
   }
 
@@ -105,6 +109,7 @@ export class ImageWorkerClient {
     path: string,
     init: RequestInit,
     deadlineMs: number,
+    clientSignal?: AbortSignal,
   ): Promise<Response> {
     const token = process.env.IMAGE_WORKER_TOKEN?.trim();
     if (!token) {
@@ -130,10 +135,13 @@ export class ImageWorkerClient {
       response = await fetch(`${workerOrigin()}${path}`, {
         ...init,
         headers,
-        signal: controller.signal,
+        signal: clientSignal
+          ? AbortSignal.any([controller.signal, clientSignal])
+          : controller.signal,
       });
     } catch {
       clearTimeout(timeout);
+      if (clientSignal?.aborted) throw new ClientDisconnectedError();
       if (controller.signal.aborted) {
         throw executionTimeout();
       }

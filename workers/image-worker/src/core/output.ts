@@ -7,6 +7,7 @@ import {
 } from "@image-everything/contracts";
 import type { Sharp } from "sharp";
 
+import { throwIfCancelled } from "./cancellation";
 import { DomainError } from "./errors";
 import { ensureOutputFormat, enforceOutputDimensions } from "./input";
 
@@ -177,6 +178,7 @@ export async function encodeImage(
   // Pixels to encode, for callers that resize or encode more than once.
   pixels?: number,
 ): Promise<ImageExecutionResult> {
+  throwIfCancelled();
   await ensureOutputFormat(format);
   if (format === "avif" && options.effort === undefined) {
     options = {

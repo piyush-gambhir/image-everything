@@ -3,6 +3,7 @@ import { PassThrough } from "node:stream";
 import { LIMITS } from "@image-everything/contracts";
 import { ZipArchive } from "archiver";
 
+import { throwIfCancelled } from "./cancellation";
 import { DomainError } from "./errors";
 import type { ZipExecutionResult } from "./output";
 import { safeFilenameBase } from "./output";
@@ -19,6 +20,7 @@ export async function createZip(
   filename: string,
   entries: readonly ArchiveEntry[],
 ): Promise<ZipExecutionResult> {
+  throwIfCancelled();
   const entryBytes = entries.reduce(
     (total, entry) =>
       total +

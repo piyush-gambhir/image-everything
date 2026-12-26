@@ -77,8 +77,10 @@ An admitted request keeps its slot during upload parsing and image processing.
 Node limits receipt of request headers and upload bytes to the shared 30-second
 deadline, checked every second. A stalled upload receives HTTP `408` and its
 connection closes; admission is released once the upload reader stops.
-If its response deadline expires, the slot remains occupied until the underlying
-execution settles. A response timeout does not cancel Sharp or HEIC native work.
+If its response deadline expires or its client disconnects, the job stops before
+its next decode, encode, or archive step. A Sharp or HEIC native call that is
+already running cannot be cancelled, and the slot remains occupied until it
+settles.
 The worker is isolated from the API by a separate process/container; individual
 requests share that worker process. Set container memory/CPU limits and scale
 worker replicas according to the workload. This service does not provide a

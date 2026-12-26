@@ -8,6 +8,7 @@ import {
 } from "@nestjs/common";
 import type { Request, Response } from "express";
 
+import { ClientDisconnectedError } from "@/shared/client-disconnected";
 import {
   ProblemException,
   defaultProblemCode,
@@ -23,6 +24,14 @@ export class ProblemFilter implements ExceptionFilter {
     const http = host.switchToHttp();
     const request = http.getRequest<Request>();
     const response = http.getResponse<Response>();
+    const clientLeft = request.socket.destroyed;
+    // An unfinished upload or an aborted job is the client's doing, not a fault.
+    if (
+      clientLeft &&
+      (!request.complete || error instanceof ClientDisconnectedError)
+    ) {
+      return;
+    }
     const document = this.toProblem(error, request.originalUrl || request.url);
 
     if (document.status >= 500 && !(error instanceof ProblemException)) {
@@ -32,6 +41,7 @@ export class ProblemFilter implements ExceptionFilter {
       );
     }
 
+    if (clientLeft) return;
     response
       .status(document.status)
       .type("application/problem+json")

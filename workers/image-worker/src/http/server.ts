@@ -17,6 +17,7 @@ import {
   type Problem,
 } from "@image-everything/contracts";
 
+import { runCancellable } from "../core/cancellation";
 import { DomainError, asDomainError } from "../core/errors";
 import { executeRoute } from "../core/execute";
 import { parseMultipartRequest } from "./multipart";
@@ -138,7 +139,10 @@ async function sendExecutionResult(
   response.end(result.body);
 }
 
-async function withDeadline<T>(operation: Promise<T>): Promise<T> {
+async function withDeadline<T>(
+  operation: Promise<T>,
+  onExpired: () => void,
+): Promise<T> {
   let timeout: NodeJS.Timeout | undefined;
   const deadline = new Promise<never>((_resolve, reject) => {
     timeout = setTimeout(() => {
@@ -150,6 +154,7 @@ async function withDeadline<T>(operation: Promise<T>): Promise<T> {
           { retryable: true },
         ),
       );
+      onExpired();
     }, LIMITS.deadlineMs);
     timeout.unref();
   });
@@ -224,6 +229,10 @@ async function handleRequest(
     );
   }
 
+  const abandoned = new AbortController();
+  response.once("close", () => {
+    if (!response.writableFinished) abandoned.abort();
+  });
   admission.active += 1;
   let execution: Promise<ExecutionResult>;
   try {
@@ -231,7 +240,9 @@ async function handleRequest(
       request,
       options.maxRequestBytes ?? LIMITS.maxAggregateBytes,
     );
-    execution = executeRoute(route.id, multipart.files, multipart.options);
+    execution = runCancellable(abandoned.signal, () =>
+      executeRoute(route.id, multipart.files, multipart.options),
+    );
   } catch (error) {
     admission.active -= 1;
     throw error;
@@ -240,6 +251,7 @@ async function handleRequest(
     execution.finally(() => {
       admission.active -= 1;
     }),
+    () => abandoned.abort(),
   );
   await sendExecutionResult(response, result);
 }
@@ -281,7 +293,7 @@ export function createImageWorkerServer(
       const id = traceId(request);
       void handleRequest(request, response, options, admission).catch(
         (error: unknown) => {
-          if (response.headersSent) {
+          if (response.headersSent || response.destroyed) {
             response.destroy();
             return;
           }
