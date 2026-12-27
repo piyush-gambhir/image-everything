@@ -22,7 +22,7 @@ const siteUrl = new URL(env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000")
 export const metadata: Metadata = {
   metadataBase: siteUrl,
   title: {
-    default: "Image Everything — every image tool in one place",
+    default: "Image Everything — Open-source tools for every image",
     template: "%s · Image Everything",
   },
   description:

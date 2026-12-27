@@ -108,6 +108,9 @@
   width: 20px;
   height: 20px;
 }
+.mobileLinks {
+  display: none;
+}
 .pitch {
   text-align: center;
   margin: clamp(44px, 4.3vw, 78px) auto 0;
@@ -125,9 +128,9 @@
   text-wrap: balance;
 }
 .pitch h1 {
-  font-size: clamp(3.4rem, 6.7vw, 8rem);
+  font-size: clamp(3.4rem, 6.15vw, 7.5rem);
   margin-inline: auto;
-  max-width: 24ch;
+  max-width: 32ch;
 }
 .pitch p,
 .intro p,
@@ -522,8 +525,25 @@
     justify-content: start;
     padding-inline: 12px;
   }
+  .mobileLinks {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin-top: 6px;
+    font-size: 15px;
+    font-weight: 550;
+  }
+  .mobileLinks a {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+  }
+  .pitch {
+    margin-top: 20px;
+  }
   .pitch h1 {
-    font-size: clamp(44px, 9vw, 72px);
+    font-size: clamp(38px, 10vw, 72px);
     max-width: 16ch;
   }
   .pitch p {
@@ -577,9 +597,6 @@
   }
 }
 @media (max-width: 540px) {
-  .pitch {
-    margin-top: 50px;
-  }
   .art {
     margin-top: 76px;
     height: 55vw;

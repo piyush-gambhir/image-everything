@@ -1,5 +1,6 @@
 import {
   Images,
+  Server,
   Scaling,
   Crop,
   Minimize2,
@@ -19,6 +20,7 @@ import { EffectGrid } from "@/components/effect-grid"
 import { LiveEditor } from "@/components/live-editor"
 import { PipelineStrip } from "@/components/pipeline-strip"
 import { SiteFooter } from "@/components/site-footer"
+import { site } from "@/lib/site"
 import { CATEGORY_META, TOOL_MANIFEST } from "@/lib/tools/manifest"
 import { TOOL_ICON_REGISTRY } from "@/lib/tools/registry"
 import { TOOL_CATEGORIES } from "@/lib/tools/types"
@@ -84,7 +86,7 @@ export default function HomePage() {
               <Link href="#pipelines">Pipelines</Link>
 
               <Link href="/docs">Docs</Link>
-              <Link href="#faq">FAQ</Link>
+              <Link href="/docs/self-hosting">Self-host</Link>
               <HomeSearch
                 items={[
                   {
@@ -104,17 +106,25 @@ export default function HomePage() {
                     })),
                 ]}
               />
-              <a href="#demo" className={styles.demoLink}>
-                Try the demo <ArrowUpRight />
+              <a href={site.repository} className={styles.demoLink}>
+                GitHub <ArrowUpRight />
               </a>
             </HomeNav>
+            <div className={styles.mobileLinks}>
+              <Link href="/docs/self-hosting">
+                <Server /> Self-host
+              </Link>
+              <a href={site.repository}>
+                GitHub <ArrowUpRight />
+              </a>
+            </div>
             <div className={styles.pitch}>
               <div>
-                <h1>Every photo, ready to share</h1>
+                <h1>Open-source tools for every image</h1>
                 <p>
-                  Edit and export a photo right in your browser. For bigger
-                  jobs, run {TOOL_MANIFEST.length} tools and reusable pipelines
-                  on your own server.
+                  Resize, convert and edit photos in your browser. Self-host{" "}
+                  {TOOL_MANIFEST.length} tools and a REST API to automate entire
+                  batches.
                 </p>
               </div>
               <Link className={styles.pill} href="/studio">
@@ -317,8 +327,9 @@ export default function HomePage() {
                 <Plus />
               </summary>
               <p>
-                Open JPEG, PNG, WebP, AVIF, GIF, TIFF and HEIC still images.
-                Each file can be up to 25 MiB.
+                Photo Studio opens JPEG, PNG and WebP files. The self-hosted
+                tools also read AVIF, GIF, TIFF and HEIC stills. Each file can
+                be up to 25 MiB.
               </p>
             </details>
             <details>
