@@ -286,7 +286,11 @@ export function PipelineBuilder({
       setImportError(null)
     } catch (error) {
       setImportError(
-        error instanceof Error ? error.message : "Invalid pipeline file"
+        error instanceof SyntaxError
+          ? "Choose a JSON pipeline exported from Image Everything."
+          : error instanceof Error
+            ? error.message
+            : "Invalid pipeline file"
       )
     }
   }
@@ -387,11 +391,11 @@ export function PipelineBuilder({
                   className="group rounded-xl bg-surface-1"
                   open={index === 0}
                 >
-                  <summary className="flex cursor-pointer list-none items-center gap-3 px-3 py-3">
+                  <summary className="flex cursor-pointer list-none flex-wrap items-center gap-2 px-3 py-3">
                     <span className="grid size-7 shrink-0 place-items-center rounded-full bg-muted text-[13px] font-semibold tabular-nums">
                       {index + 1}
                     </span>
-                    <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                    <span className="min-w-20 flex-1 text-sm font-medium wrap-anywhere">
                       {definition?.label ?? step.op}
                     </span>
                     {!step.enabled && (
@@ -399,10 +403,7 @@ export function PipelineBuilder({
                         disabled
                       </span>
                     )}
-                    <span
-                      className="flex items-center gap-1"
-                      onClick={(event) => event.preventDefault()}
-                    >
+                    <span className="flex items-center gap-1">
                       <input
                         type="checkbox"
                         checked={step.enabled}
@@ -448,6 +449,17 @@ export function PipelineBuilder({
                   <div className="px-4 py-4">
                     <OptionControls
                       controls={controls}
+                      advancedPaths={
+                        step.op === "resize"
+                          ? [
+                              "position",
+                              "kernel",
+                              "background",
+                              "withoutEnlargement",
+                              "withoutReduction",
+                            ]
+                          : []
+                      }
                       value={step.options}
                       fallbackValue={
                         (definition?.defaults ?? {}) as OptionValues
@@ -470,15 +482,18 @@ export function PipelineBuilder({
       >
         <div>
           <h2 id="pipeline-output-heading" className="text-sm font-semibold">
-            Terminal output
+            Export settings
           </h2>
           <p className="mt-1 text-[13px] leading-5 text-muted-foreground">
-            Encoding and metadata settings run once after every enabled pixel
-            step.
+            Applied once after the last step.
           </p>
         </div>
         <OptionControls
           controls={OUTPUT_CONTROLS}
+          advancedPaths={OUTPUT_CONTROLS.map((item) => item.path).filter(
+            (path) =>
+              !["format", "quality", "lossless", "metadata"].includes(path)
+          )}
           value={pipeline.output}
           unavailableFormats={unavailableFormats}
           onChange={(output) => updatePipeline({ ...pipeline, output })}

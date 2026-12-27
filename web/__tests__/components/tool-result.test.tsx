@@ -46,6 +46,24 @@ describe("structured result preview and downloads", () => {
     vi.useRealTimers()
   })
 
+  it("summarizes short fields and keeps nested output in the JSON preview", () => {
+    render(
+      <ToolResult
+        result={resultFor({
+          pixelCount: 1234,
+          hasAlpha: false,
+          metadata: { camera: "sample" },
+        })}
+        stale={false}
+      />
+    )
+    expect(screen.getByText("pixel count")).toBeInTheDocument()
+    expect(screen.getByText("No")).toBeInTheDocument()
+    expect(screen.getByText("JSON preview").parentElement).not.toHaveAttribute(
+      "open"
+    )
+  })
+
   it("compares the original with the output and removes the local preview when stale", () => {
     const file = new File(["abcd"], "first.png", { type: "image/png" })
     const result: ToolOperationResult = {

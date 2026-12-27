@@ -1,7 +1,13 @@
 "use client"
 
 import { TOOL_OPTION_SCHEMAS } from "@image-everything/contracts"
-import { Loader2, Play, RotateCcw, ShieldAlert } from "lucide-react"
+import {
+  ArrowUpRight,
+  Loader2,
+  Play,
+  RotateCcw,
+  ShieldAlert,
+} from "lucide-react"
 import * as React from "react"
 
 import {
@@ -42,6 +48,7 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
   )
   const [revision, setRevision] = React.useState(0)
   const [uploadError, setUploadError] = React.useState<string | null>(null)
+  const [resetKey, setResetKey] = React.useState(0)
   const capabilities = useCapabilities()
 
   const operation = useToolOperation({
@@ -120,7 +127,15 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
     options,
     unavailableFormats
   )
+  const rawSize =
+    tool.id === "encode" && primaryFiles[0] && parsedOptions.success
+      ? Number(options.width) *
+        Number(options.height) *
+        (options.channels === "rgb" ? 3 : 4)
+      : null
+  const sizeMismatch = rawSize !== null && rawSize !== primaryFiles[0]?.size
   const canRun =
+    !sizeMismatch &&
     Boolean(input) &&
     (tool.inputKind !== "multi" || enoughMultiFiles) &&
     parsedOptions.success &&
@@ -131,7 +146,7 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
   const controlMode = TOOL_CONTROL_REGISTRY[tool.id as ToolId]
 
   const run = async () => {
-    if (!input) return
+    if (!input || !canRun) return
     if (!parsedOptions.success) return
     await operation.run(input, parsedOptions.data as unknown as OptionValues)
   }
@@ -144,11 +159,27 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
     )
   }
 
-  const resetOptions = () => updateOptions(cloneToolDefaults(tool))
+  const resetOptions = () => {
+    setResetKey((n) => n + 1)
+    updateOptions(cloneToolDefaults(tool))
+  }
 
   return (
     <ImageWorkspace className="max-w-7xl">
-      <WorkspaceHeader title={tool.title} description={tool.description} />
+      <WorkspaceHeader
+        title={tool.title}
+        description={tool.description}
+        action={
+          !HAS_SERVER ? (
+            <Link className="setup-link" href="/docs/quickstart">
+              Server required{" "}
+              <span>
+                Set up <ArrowUpRight />
+              </span>
+            </Link>
+          ) : undefined
+        }
+      />
       <WorkspaceMain>
         {tool.inputKind === "single" || tool.inputKind === "overlay" ? (
           <ToolFileInput
@@ -161,7 +192,7 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
         ) : null}
 
         {tool.inputKind === "dual" ? (
-          <div className="grid gap-5 xl:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
             <ToolFileInput
               files={primaryFiles}
               onChange={updatePrimary}
@@ -202,12 +233,21 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
         {uploadError && (
           <div
             role="alert"
-            className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive"
+            className="rounded-xl bg-destructive/10 px-3 py-2 text-sm wrap-anywhere text-destructive"
           >
             {uploadError}
           </div>
         )}
 
+        {operation.isLoading && (
+          <p
+            role="status"
+            className="flex items-center gap-2 rounded-xl bg-white p-4 text-sm"
+          >
+            <Loader2 className="size-4 animate-spin" />
+            Processing {tool.shortTitle.toLowerCase()}…
+          </p>
+        )}
         {operation.error && (
           <div
             ref={failure}
@@ -217,24 +257,29 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
           >
             <div className="flex items-start gap-3">
               <ShieldAlert className="mt-0.5 size-5 shrink-0 text-destructive" />
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 wrap-anywhere">
                 <p className="text-sm font-semibold">{operation.error.title}</p>
                 <p className="mt-1 text-sm leading-6 text-muted-foreground">
                   {operation.error.detail}
                 </p>
-                <p className="mt-2 font-mono text-xs text-muted-foreground">
-                  {operation.error.code}
-                  {operation.error.status
-                    ? ` · HTTP ${operation.error.status}`
-                    : ""}
-                </p>
+                <details className="mt-2 text-xs">
+                  <summary className="cursor-pointer">
+                    Technical details
+                  </summary>
+                  <p className="mt-2 font-mono text-xs text-muted-foreground">
+                    {operation.error.code}
+                    {operation.error.status
+                      ? ` · HTTP ${operation.error.status}`
+                      : ""}
+                  </p>
+                </details>
               </div>
               {operation.error.retryable && (
                 <Button
                   type="button"
                   size="sm"
                   variant="outline"
-                  disabled={!input}
+                  disabled={!canRun}
                   onClick={() => void run()}
                 >
                   Retry
@@ -279,7 +324,7 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
               <RotateCcw /> Reset
             </Button>
           </CardHeader>
-          <CardContent>
+          <CardContent key={resetKey}>
             {controlMode === "pipeline" ? (
               <PipelineBuilder
                 tool={tool}
@@ -316,20 +361,17 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
           </CardContent>
         </Card>
 
-        {!HAS_SERVER ? (
-          <div className="grid gap-3 px-2 text-sm">
-            <p>Run this tool on your own image server.</p>
-            <Button asChild size="lg">
-              <Link href="/docs/quickstart">Set up with Docker</Link>
-            </Button>
-            <Link
-              href="/studio"
-              className="text-center underline underline-offset-4"
-            >
-              Edit locally in Photo studio
-            </Link>
-          </div>
-        ) : (
+        {sizeMismatch && (
+          <p
+            role="alert"
+            className="rounded-xl bg-warning-soft p-3 text-sm text-warning"
+          >
+            This file has {primaryFiles[0].size.toLocaleString("en-US")} bytes.
+            These dimensions and channels require{" "}
+            {rawSize.toLocaleString("en-US")} bytes.
+          </p>
+        )}
+        {HAS_SERVER && (
           <div className="run-action sticky bottom-0 z-10 -mt-px bg-background py-4">
             <Button
               type="button"
@@ -375,9 +417,8 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
             role="status"
             className="rounded-xl bg-warning-soft px-3 py-2 text-[13px] leading-5 text-warning"
           >
-            Capability discovery was unavailable: {capabilities.error} You can
-            still submit the request; the API will report unavailable codecs
-            safely.
+            Couldn’t check server support. Check your connection or try running
+            the tool.
           </p>
         )}
         {toolCapability?.available === false && (
@@ -407,21 +448,24 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
         ))}
 
         {HAS_SERVER && (
-          <dl className="space-y-3 pt-4 text-[13px] leading-5 text-muted-foreground">
-            <div>
-              <dt className="sr-only">API request</dt>
-              <dd className="flex flex-wrap justify-between gap-x-4 gap-y-1">
-                <span className="font-mono text-xs leading-5 break-all text-foreground">
-                  POST {tool.endpoint}
-                </span>
-                <span>{tool.resultKind.toUpperCase()} result</span>
-              </dd>
-            </div>
-            <div>
-              <dt className="sr-only">Privacy</dt>
-              <dd>{PUBLIC_API_KEY_NOTICE}</dd>
-            </div>
-          </dl>
+          <details className="settings-fold px-2">
+            <summary>API &amp; privacy</summary>
+            <dl className="space-y-3 pt-4 text-[13px] leading-5 text-muted-foreground">
+              <div>
+                <dt className="sr-only">API request</dt>
+                <dd className="flex flex-wrap justify-between gap-x-4 gap-y-1">
+                  <span className="font-mono text-xs leading-5 break-all text-foreground">
+                    POST {tool.endpoint}
+                  </span>
+                  <span>{tool.resultKind.toUpperCase()} result</span>
+                </dd>
+              </div>
+              <div>
+                <dt className="sr-only">Privacy</dt>
+                <dd>{PUBLIC_API_KEY_NOTICE}</dd>
+              </div>
+            </dl>
+          </details>
         )}
       </WorkspaceAside>
     </ImageWorkspace>

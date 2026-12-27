@@ -42,7 +42,8 @@ export function ToolResult({
       ref={panel}
       tabIndex={-1}
       aria-labelledby="tool-result-heading"
-      className="output-panel scroll-mt-24 space-y-3"
+      className="output-panel min-w-0 scroll-mt-24 space-y-3"
+      data-stale={stale}
     >
       {stale && (
         <div
@@ -151,7 +152,9 @@ function ResultCard({
           <div className="grid min-h-36 place-items-center rounded-xl bg-muted/50 p-6 text-center">
             <div>
               <FileArchive className="mx-auto size-9 text-muted-foreground" />
-              <p className="mt-3 text-sm font-medium">ZIP archive ready</p>
+              <p className="mt-3 text-sm font-medium">
+                {stale ? "Previous ZIP archive" : "ZIP archive ready"}
+              </p>
               <p className="mt-1 text-[13px] leading-5 text-muted-foreground">
                 The archive includes the generated assets and its result
                 manifest.
@@ -261,6 +264,18 @@ function JsonResult({
   headingId: string
   stale: boolean
 }) {
+  const facts = React.useMemo(() => {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return []
+    return Object.entries(value)
+      .filter(
+        ([key, item]) =>
+          key.length <= 48 &&
+          (typeof item === "number" ||
+            typeof item === "boolean" ||
+            (typeof item === "string" && item.length <= 60))
+      )
+      .slice(0, 10)
+  }, [value])
   const preview = React.useMemo(() => buildJsonPreview(value), [value])
   const base64 = React.useMemo(
     () => Base64ResultSchema.safeParse(value),
@@ -332,18 +347,45 @@ function JsonResult({
         </div>
       </CardHeader>
       <CardContent className="space-y-3">
-        {preview.truncated && (
-          <p className="text-[13px] leading-5 text-muted-foreground">
-            Preview limited to{" "}
-            {MAX_JSON_PREVIEW_CHARACTERS.toLocaleString("en-US")} characters.
-            Download the complete result above.
-          </p>
+        {facts.length > 0 && (
+          <dl className="grid gap-2 sm:grid-cols-2">
+            {facts.map(([key, item]) => (
+              <div
+                key={key}
+                className="flex flex-wrap items-baseline justify-between gap-x-3 rounded-lg bg-muted/60 px-3 py-2 text-sm wrap-anywhere"
+              >
+                <dt className="text-muted-foreground first-letter:uppercase">
+                  {key
+                    .replace(/([a-z])([A-Z])/g, "$1 $2")
+                    .replaceAll("_", " ")
+                    .toLowerCase()}
+                </dt>
+                <dd className="font-semibold tabular-nums">
+                  {typeof item === "boolean"
+                    ? item
+                      ? "Yes"
+                      : "No"
+                    : String(item)}
+                </dd>
+              </div>
+            ))}
+          </dl>
         )}
-        <div className="max-h-[34rem] overflow-auto rounded-xl bg-neutral-950 p-4 text-neutral-100">
-          <pre className="text-[13px] leading-6 break-all whitespace-pre-wrap">
-            <code>{preview.text}</code>
-          </pre>
-        </div>
+        <details className="settings-fold space-y-2" open={!facts.length}>
+          <summary>JSON preview</summary>
+          {preview.truncated && (
+            <p className="text-[13px] leading-5 text-muted-foreground">
+              Preview limited to{" "}
+              {MAX_JSON_PREVIEW_CHARACTERS.toLocaleString("en-US")} characters.
+              Download the complete result above.
+            </p>
+          )}
+          <div className="max-h-[34rem] overflow-auto rounded-xl bg-neutral-950 p-4 text-neutral-100">
+            <pre className="text-[13px] leading-6 break-all whitespace-pre-wrap">
+              <code>{preview.text}</code>
+            </pre>
+          </div>
+        </details>
       </CardContent>
     </Card>
   )

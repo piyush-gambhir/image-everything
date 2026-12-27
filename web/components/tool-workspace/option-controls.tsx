@@ -107,7 +107,7 @@ export function OptionControls({
     )
   }
   return (
-    <div className={cn("space-y-5", className)}>
+    <div className={cn("space-y-3", className)}>
       {visible
         .filter((control) => !advancedPaths.includes(control.path))
         .map(renderControl)}
@@ -138,7 +138,7 @@ function ControlField({
     return (
       <label
         htmlFor={id}
-        className="flex cursor-pointer items-start justify-between gap-4 rounded-xl bg-surface-2 px-3 py-3"
+        className="flex min-h-11 cursor-pointer items-center justify-between gap-4 py-1"
       >
         <span>
           <span className="block text-sm font-medium">{control.label}</span>
@@ -153,7 +153,7 @@ function ControlField({
           type="checkbox"
           checked={value === true}
           onChange={(event) => onChange(event.target.checked)}
-          className="mt-0.5 size-4 accent-primary"
+          className="size-5 shrink-0 accent-primary"
         />
       </label>
     )

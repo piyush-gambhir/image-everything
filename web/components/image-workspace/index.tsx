@@ -29,9 +29,11 @@ export function WorkspaceHeader({
   title,
   description,
   icon,
+  action,
 }: {
   title: React.ReactNode
   description?: React.ReactNode
+  action?: React.ReactNode
   icon?: React.ReactNode
 }) {
   return (
@@ -49,6 +51,7 @@ export function WorkspaceHeader({
           </p>
         )}
       </div>
+      {action}
     </header>
   )
 }

@@ -1012,3 +1012,109 @@ html:root:has([data-slot="sidebar-wrapper"]) {
     display: none;
   }
 }
+
+.tool-workspace .product-banner {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+}
+.setup-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  color: var(--muted-foreground);
+  font-size: 14px;
+}
+.setup-link span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.setup-link svg {
+  width: 16px;
+  height: 16px;
+}
+.setup-link:hover span {
+  text-decoration: underline;
+}
+.tool-workspace :is(section, aside, fieldset, [data-slot="card-content"]) {
+  min-width: 0;
+}
+.tool-workspace [data-slot="card"] {
+  border-radius: 16px;
+}
+.tool-workspace
+  :is(
+    input:not([type="checkbox"], [type="range"], [type="file"], [type="color"]),
+    select
+  ) {
+  min-height: 42px;
+}
+.tool-workspace [data-slot="button"][data-variant="default"] {
+  border-radius: 10px;
+}
+.tool-workspace aside [data-slot="card-header"] {
+  padding-bottom: 0;
+}
+.tool-workspace .output-panel[data-stale="true"] .preview-stage {
+  opacity: 0.55;
+}
+.output-panel:focus {
+  outline: none;
+}
+.output-panel:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+  border-radius: 16px;
+}
+[data-slot="sidebar-wrapper"] .directory section h2 {
+  font:
+    600 21px/1.3 HomeSans,
+    sans-serif;
+  letter-spacing: -0.035em;
+}
+[data-slot="sidebar-wrapper"] .directory section li a {
+  padding: 16px;
+  border-radius: 14px;
+}
+.directory [role="group"] button {
+  min-height: 42px;
+}
+@media (max-width: 640px) {
+  .tool-workspace .product-banner {
+    gap: 2px;
+  }
+  .tool-workspace > div {
+    gap: 18px;
+  }
+  .tool-workspace
+    :is(select, input[type="number"], input[type="text"], summary) {
+    min-height: 44px;
+  }
+  .tool-workspace [data-slot="card-content"] {
+    padding-inline: 14px;
+  }
+  .tool-workspace
+    ol[aria-label="Ordered image pipeline"]
+    summary
+    > span:last-child {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .tool-workspace ol button {
+    min-width: 36px;
+    min-height: 40px;
+  }
+  .tool-workspace .upload-area[role="button"] {
+    padding: 20px 12px;
+  }
+  .tool-workspace .upload-area .font-medium:not(span) {
+    font-size: 17px;
+  }
+  .tool-workspace .run-action {
+    padding-top: 8px;
+  }
+}

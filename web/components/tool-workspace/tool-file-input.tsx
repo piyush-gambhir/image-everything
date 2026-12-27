@@ -133,7 +133,7 @@ export function ToolFileInput({
   }
 
   return (
-    <section aria-label={label} className="space-y-3">
+    <section aria-label={label} className="min-w-0 space-y-3">
       <input
         ref={inputRef}
         className="sr-only"
@@ -155,7 +155,7 @@ export function ToolFileInput({
               : `${details.singular} · up to ${formatBytes(maxBytes)}`}
           </p>
         </div>
-        {files.length > 0 && (
+        {multiple && files.length > 0 && (
           <Button
             type="button"
             variant="ghost"
@@ -226,7 +226,10 @@ export function ToolFileInput({
           file={files[0]}
           fileKind={fileKind}
           onReplace={() => inputRef.current?.click()}
-          onRemove={() => onChange([])}
+          onRemove={() => {
+            onChange([])
+            onError(null)
+          }}
         />
       )}
 
@@ -235,7 +238,7 @@ export function ToolFileInput({
           {files.map((file, index) => (
             <li
               key={`${file.name}-${file.size}-${file.lastModified}-${index}`}
-              className="flex items-center gap-3 rounded-xl bg-surface-2 px-3 py-2"
+              className="flex items-center gap-1 rounded-xl bg-surface-2 px-2 py-2"
             >
               <FileImage className="size-4 shrink-0 text-muted-foreground" />
               <span className="min-w-0 flex-1">
@@ -249,7 +252,7 @@ export function ToolFileInput({
               <Button
                 type="button"
                 variant="ghost"
-                size="icon-xs"
+                size="icon-sm"
                 aria-label={`Move ${file.name} up`}
                 disabled={index === 0}
                 onClick={() => move(index, -1)}
@@ -259,7 +262,7 @@ export function ToolFileInput({
               <Button
                 type="button"
                 variant="ghost"
-                size="icon-xs"
+                size="icon-sm"
                 aria-label={`Move ${file.name} down`}
                 disabled={index === files.length - 1}
                 onClick={() => move(index, 1)}
@@ -269,7 +272,7 @@ export function ToolFileInput({
               <Button
                 type="button"
                 variant="ghost"
-                size="icon-xs"
+                size="icon-sm"
                 aria-label={`Remove ${file.name}`}
                 onClick={() =>
                   onChange(files.filter((_, candidate) => candidate !== index))
@@ -303,29 +306,27 @@ function SingleFileCard({
   onReplace: () => void
   onRemove: () => void
 }) {
-  const [url, setUrl] = React.useState<string | null>(null)
-  const [previewFailed, setPreviewFailed] = React.useState(false)
-
+  const image = React.useRef<HTMLImageElement>(null)
+  const [failedFile, setFailedFile] = React.useState<File | null>(null)
+  const preview =
+    fileKind === "image" && canPreviewInBrowser(file) && failedFile !== file
   React.useEffect(() => {
-    setPreviewFailed(false)
-    if (fileKind !== "image" || !canPreviewInBrowser(file)) {
-      setUrl(null)
-      return
-    }
-    const next = URL.createObjectURL(file)
-    setUrl(next)
-    return () => URL.revokeObjectURL(next)
-  }, [file, fileKind])
+    const node = image.current
+    if (!preview || !node) return
+    const url = URL.createObjectURL(file)
+    node.src = url
+    return () => URL.revokeObjectURL(url)
+  }, [file, preview])
 
   return (
     <div className="overflow-hidden rounded-xl bg-card">
       <div className="grid min-h-56 place-items-center bg-muted/30 p-4">
-        {url && !previewFailed ? (
+        {preview ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={url}
+            ref={image}
             alt={`Preview of ${file.name}`}
-            onError={() => setPreviewFailed(true)}
+            onError={() => setFailedFile(file)}
             className="max-h-72 max-w-full rounded-lg object-contain"
           />
         ) : fileKind === "image" ? (
@@ -333,8 +334,8 @@ function SingleFileCard({
             <FileImage className="mx-auto size-9 text-muted-foreground" />
             <p className="mt-3 text-sm font-medium">Preview unavailable</p>
             <p className="mt-1 text-[13px] leading-5 text-muted-foreground">
-              Your browser cannot preview this codec, but the configured server
-              can process it when runtime capabilities allow.
+              This browser couldn’t display the file. Check its format or choose
+              another image.
             </p>
           </div>
         ) : (
@@ -351,7 +352,7 @@ function SingleFileCard({
           </div>
         )}
       </div>
-      <div className="flex flex-wrap items-center gap-3 px-3 py-2">
+      <div className="flex items-center gap-2 px-3 py-2">
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[13px] font-medium">
             {file.name}

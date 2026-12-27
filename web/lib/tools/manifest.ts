@@ -646,14 +646,14 @@ export const TOOL_MANIFEST = [
     title: "Crop image",
     shortTitle: "Crop",
     description:
-      "Crop an exact rectangle after applying the image's orientation.",
+      "Crop to a centered square, choose another ratio or enter an exact rectangle.",
     category: "geometry",
     endpoint: "/api/v2/images/crop",
     inputKind: "single",
     resultKind: "image",
     controlMode: "fields",
     defaults: {
-      mode: "rectangle",
+      mode: "aspect",
       left: 0,
       top: 0,
       width: 800,

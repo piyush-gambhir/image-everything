@@ -73,6 +73,7 @@ export function AppSidebar() {
         <div className="relative group-data-[collapsible=icon]:hidden">
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
           <Input
+            type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Find a tool…"
@@ -187,7 +188,7 @@ export function AppSidebar() {
           )
         })}
         {filtered.length === 0 && (
-          <p className="px-4 py-6 text-center text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
+          <p className="px-4 py-6 text-center text-xs wrap-anywhere text-muted-foreground group-data-[collapsible=icon]:hidden">
             No tools match “{query}”.
           </p>
         )}
