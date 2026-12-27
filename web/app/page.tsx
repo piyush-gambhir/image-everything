@@ -20,6 +20,7 @@ import { LiveEditor } from "@/components/live-editor"
 import { PipelineStrip } from "@/components/pipeline-strip"
 import { SiteFooter } from "@/components/site-footer"
 import { CATEGORY_META, TOOL_MANIFEST } from "@/lib/tools/manifest"
+import { TOOL_ICON_REGISTRY } from "@/lib/tools/registry"
 import { TOOL_CATEGORIES } from "@/lib/tools/types"
 
 const CURL = `curl --fail-with-body "$API_URL/api/v2/images/process" \\
@@ -86,11 +87,16 @@ export default function HomePage() {
             </HomeNav>
             <div className={styles.orbit}>
               <HomeSearch
-                items={TOOL_MANIFEST.map((tool) => ({
-                  title: tool.title,
-                  href: "/" + tool.slug,
-                  keywords: tool.description,
-                }))}
+                items={[...TOOL_MANIFEST]
+                  .sort(
+                    (a, b) =>
+                      Number(b.id === "resize") - Number(a.id === "resize")
+                  )
+                  .map((tool) => ({
+                    title: tool.title,
+                    href: "/" + tool.slug,
+                    keywords: tool.description,
+                  }))}
               />
             </div>
             <div className={styles.pitch}>
@@ -196,23 +202,25 @@ export default function HomePage() {
           </div>
           <EffectGrid slugs={SLUGS} />
           <div className="site-container site-section">
-            <div className="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="tool-directory">
               {TOOL_CATEGORIES.map((category) => (
                 <div key={category}>
-                  <h3 className="display-3">{CATEGORY_META[category].label}</h3>
-                  <ul className="mt-3 columns-2 gap-6">
+                  <h3>{CATEGORY_META[category].label}</h3>
+                  <ul>
                     {TOOL_MANIFEST.filter(
                       (tool) => tool.category === category
-                    ).map((tool) => (
-                      <li key={tool.id} className="break-inside-avoid">
-                        <Link
-                          href={`/${tool.slug}`}
-                          className="focus-ring block rounded-sm py-1 text-[0.9375rem] text-muted-foreground transition-colors hover:text-foreground"
-                        >
-                          {tool.shortTitle}
-                        </Link>
-                      </li>
-                    ))}
+                    ).map((tool) => {
+                      const Icon = TOOL_ICON_REGISTRY[tool.id]
+                      return (
+                        <li key={tool.id}>
+                          <Link href={"/" + tool.slug} prefetch={false}>
+                            <Icon aria-hidden="true" />
+                            <span>{tool.shortTitle}</span>
+                            <ArrowUpRight aria-hidden="true" />
+                          </Link>
+                        </li>
+                      )
+                    })}
                   </ul>
                 </div>
               ))}
@@ -292,28 +300,32 @@ export default function HomePage() {
           </div>
         </section>
         <section id="faq" className={styles.faq}>
-          <small>FAQ</small>
-          <h2>Common questions</h2>
-          <details>
-            <summary>
-              Which files can I edit?
-              <Plus />
-            </summary>
-            <p>
-              Open JPEG, PNG, WebP, AVIF, GIF, TIFF and HEIC still images. Each
-              file can be up to 25 MiB.
-            </p>
-          </details>
-          <details>
-            <summary>
-              Can I repeat the same edits?
-              <Plus />
-            </summary>
-            <p>
-              Use Pipeline to arrange operations in order. Use Batch to process
-              up to 20 images at a time.
-            </p>
-          </details>
+          <div>
+            <small>FAQ</small>
+            <h2>Common questions</h2>
+          </div>
+          <div>
+            <details>
+              <summary>
+                Which files can I edit?
+                <Plus />
+              </summary>
+              <p>
+                Open JPEG, PNG, WebP, AVIF, GIF, TIFF and HEIC still images.
+                Each file can be up to 25 MiB.
+              </p>
+            </details>
+            <details>
+              <summary>
+                Can I repeat the same edits?
+                <Plus />
+              </summary>
+              <p>
+                Use Pipeline to arrange operations in order. Use Batch to
+                process up to 20 images at a time.
+              </p>
+            </details>
+          </div>
         </section>
       </main>
       <SiteFooter />
