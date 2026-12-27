@@ -40,3 +40,8 @@ vi.mock("next/image", () => ({
     return <img {...props} alt={props.alt ?? ""} />
   },
 }))
+
+// jsdom doesn't implement pointer capture or layout scrolling for listboxes.
+HTMLElement.prototype.hasPointerCapture ??= () => false
+HTMLElement.prototype.releasePointerCapture ??= () => {}
+HTMLElement.prototype.scrollIntoView ??= () => {}

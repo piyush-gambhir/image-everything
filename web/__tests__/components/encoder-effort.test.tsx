@@ -1,3 +1,4 @@
+import { choose } from "../choose"
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import * as React from "react"
@@ -18,9 +19,9 @@ describe("encoder effort", () => {
       render(<Harness toolId={toolId} onValue={(value) => (latest = value)} />)
       const format = screen.getByLabelText("Output format")
 
-      await user.selectOptions(format, "webp")
+      await choose(user, format, "webp")
       expect(screen.getByLabelText("Encoder effort")).toHaveValue("4")
-      await user.selectOptions(format, "avif")
+      await choose(user, format, "avif")
       expect(screen.getByText("Automatic")).toBeInTheDocument()
       expect(latest).not.toHaveProperty("effort")
 

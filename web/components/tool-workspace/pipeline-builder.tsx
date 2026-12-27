@@ -1,4 +1,5 @@
 "use client"
+import { Choice } from "@/components/ui/field-controls"
 
 import { PipelineSchema } from "@image-everything/contracts"
 import {
@@ -352,20 +353,16 @@ export function PipelineBuilder({
           <Label htmlFor="pipeline-operation" className="sr-only">
             Step type
           </Label>
-          <select
+          <Choice
             id="pipeline-operation"
+            className="min-w-0 flex-1"
             value={selectedOperation}
-            onChange={(event) =>
-              setSelectedOperation(event.target.value as PipelineOperation)
-            }
-            className="h-9 min-w-0 flex-1 rounded-md bg-surface-2 px-3 text-sm"
-          >
-            {PIPELINE_STEP_DEFINITIONS.map((definition) => (
-              <option key={definition.op} value={definition.op}>
-                {definition.label}
-              </option>
-            ))}
-          </select>
+            onChange={(v) => setSelectedOperation(v as PipelineOperation)}
+            options={PIPELINE_STEP_DEFINITIONS.map((item) => ({
+              value: item.op,
+              label: item.label,
+            }))}
+          />
           <Button
             type="button"
             size="sm"

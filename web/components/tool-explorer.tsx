@@ -1,4 +1,5 @@
 "use client"
+import { Choice } from "@/components/ui/field-controls"
 
 import { Search } from "lucide-react"
 import Link from "next/link"
@@ -77,19 +78,19 @@ export function ToolExplorer() {
         </div>
       </header>
 
-      <select
-        aria-label="Tool category"
-        className="mt-3 h-11 w-full rounded-lg px-3 sm:hidden"
+      <Choice
+        label="Tool category"
+        className="mt-3 sm:hidden"
         value={category}
-        onChange={(e) => setCategory(e.target.value as typeof category)}
-      >
-        <option value="all">All categories</option>
-        {TOOL_CATEGORIES.map((item) => (
-          <option value={item} key={item}>
-            {CATEGORY_META[item].label}
-          </option>
-        ))}
-      </select>
+        onChange={(v) => setCategory(v as typeof category)}
+        options={[
+          { label: "All categories", value: "all" },
+          ...TOOL_CATEGORIES.map((item) => ({
+            value: item,
+            label: CATEGORY_META[item].label,
+          })),
+        ]}
+      />
       <div
         role="group"
         className="mt-5 hidden flex-wrap gap-2 sm:flex"

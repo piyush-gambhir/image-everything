@@ -1,3 +1,4 @@
+import { choose } from "../choose"
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import * as React from "react"
@@ -23,7 +24,7 @@ describe("contextual encoder controls", () => {
       screen.queryByRole("checkbox", { name: /^Lossless\b/ })
     ).not.toBeInTheDocument()
 
-    await user.selectOptions(screen.getByLabelText("Output format"), "png")
+    await choose(user, screen.getByLabelText("Output format"), "png")
     expect(screen.getByLabelText("Quality")).toBeInTheDocument()
     expect(
       screen.getByRole("checkbox", { name: /^Lossless\b/ })
@@ -32,7 +33,7 @@ describe("contextual encoder controls", () => {
     expect(screen.getByLabelText("PNG compression level")).toBeInTheDocument()
     expect(screen.queryByLabelText("Progressive JPEG")).not.toBeInTheDocument()
 
-    await user.selectOptions(screen.getByLabelText("Output format"), "gif")
+    await choose(user, screen.getByLabelText("Output format"), "gif")
     expect(screen.getByLabelText("Quality")).toBeInTheDocument()
     expect(screen.getByLabelText("Encoder effort")).toBeInTheDocument()
     expect(
@@ -53,7 +54,7 @@ describe("contextual encoder controls", () => {
     expect(screen.getByLabelText("PNG compression level")).toBeInTheDocument()
     expect(screen.queryByLabelText("Progressive JPEG")).not.toBeInTheDocument()
 
-    await user.selectOptions(screen.getByLabelText("Output format"), "jpeg")
+    await choose(user, screen.getByLabelText("Output format"), "jpeg")
     expect(screen.getByLabelText("Progressive JPEG")).toBeInTheDocument()
     expect(
       screen.queryByRole("checkbox", { name: /^Lossless\b/ })
@@ -81,14 +82,14 @@ describe("contextual encoder controls", () => {
     async (toolId) => {
       const user = userEvent.setup()
       render(<ToolEncoderHarness toolId={toolId} />)
-      await user.selectOptions(screen.getByLabelText("Output format"), "avif")
+      await choose(user, screen.getByLabelText("Output format"), "avif")
       const effort = screen.getByRole("spinbutton", {
         name: "Encoder effort exact value",
       })
       await user.clear(effort)
       await user.type(effort, "9")
       expect(effort).toHaveValue(9)
-      await user.selectOptions(screen.getByLabelText("Output format"), "webp")
+      await choose(user, screen.getByLabelText("Output format"), "webp")
       expect(screen.getByLabelText("Encoder effort")).toHaveAttribute(
         "max",
         "6"
@@ -102,13 +103,13 @@ describe("contextual encoder controls", () => {
   it("normalizes PNG effort when switching from lossless to palette encoding", async () => {
     const user = userEvent.setup()
     render(<ToolEncoderHarness toolId="encode" />)
-    await user.selectOptions(screen.getByLabelText("Output format"), "webp")
+    await choose(user, screen.getByLabelText("Output format"), "webp")
     const effort = screen.getByRole("spinbutton", {
       name: "Encoder effort exact value",
     })
     await user.clear(effort)
     await user.type(effort, "0")
-    await user.selectOptions(screen.getByLabelText("Output format"), "png")
+    await choose(user, screen.getByLabelText("Output format"), "png")
     expect(screen.queryByLabelText("Encoder effort")).not.toBeInTheDocument()
     await user.click(screen.getByRole("checkbox", { name: "Lossless" }))
     expect(
@@ -135,7 +136,7 @@ describe("contextual encoder controls", () => {
     expect(screen.getByLabelText("Encoder effort")).toBeInTheDocument()
     expect(screen.queryByLabelText("MozJPEG")).not.toBeInTheDocument()
 
-    await user.selectOptions(screen.getByLabelText("Output format"), "jpeg")
+    await choose(user, screen.getByLabelText("Output format"), "jpeg")
     expect(screen.getByLabelText("Progressive JPEG")).toBeInTheDocument()
     expect(screen.getByLabelText("MozJPEG")).toBeInTheDocument()
     expect(screen.getByLabelText("Chroma subsampling")).toBeInTheDocument()

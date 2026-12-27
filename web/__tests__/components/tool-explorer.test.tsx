@@ -1,3 +1,4 @@
+import { choose } from "../choose"
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
@@ -33,14 +34,14 @@ describe("ToolExplorer", () => {
     const user = userEvent.setup()
     render(<ToolExplorer />)
     const category = screen.getByRole("combobox", { name: "Tool category" })
-    await user.selectOptions(category, "automation")
+    await choose(user, category, "automation")
     const search = screen.getByRole("searchbox", {
       name: /search image tools/i,
     })
     await user.type(search, "zzzz")
     await user.click(screen.getByRole("button", { name: "Clear filters" }))
     expect(search).toHaveValue("")
-    expect(category).toHaveValue("all")
+    expect(category).toHaveTextContent("All categories")
   })
 
   it("filters tools by category and keeps tool links accessible", async () => {

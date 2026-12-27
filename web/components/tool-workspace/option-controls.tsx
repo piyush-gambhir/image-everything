@@ -1,4 +1,5 @@
 "use client"
+import { Choice, Swatch, DateField } from "@/components/ui/field-controls"
 
 import * as React from "react"
 
@@ -162,34 +163,26 @@ function ControlField({
   if (control.type === "select") {
     return (
       <FieldShell id={id} control={control}>
-        <select
+        <Choice
           id={id}
-          value={value === undefined || value === null ? "" : String(value)}
-          onChange={(event) => {
-            const option = control.options.find(
-              (candidate) => String(candidate.value) === event.target.value
-            )
-            onChange(option?.value ?? event.target.value)
-          }}
-          className="h-10 w-full rounded-md bg-surface-2 px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-        >
-          {control.options.map((option) => (
-            <option
-              key={String(option.value)}
-              value={String(option.value)}
-              disabled={
-                control.path === "format" &&
-                unavailableFormats.has(String(option.value))
-              }
-            >
-              {option.label}
-              {control.path === "format" &&
+          value={value == null ? "" : String(value)}
+          options={control.options.map((option) => {
+            const disabled =
+              control.path === "format" &&
               unavailableFormats.has(String(option.value))
-                ? " (unavailable on this server)"
-                : ""}
-            </option>
-          ))}
-        </select>
+            return {
+              value: String(option.value),
+              label: option.label + (disabled ? " (unavailable)" : ""),
+              disabled,
+            }
+          })}
+          onChange={(next) =>
+            onChange(
+              control.options.find((option) => String(option.value) === next)
+                ?.value ?? next
+            )
+          }
+        />
       </FieldShell>
     )
   }
@@ -356,19 +349,17 @@ function ControlField({
     return (
       <FieldShell id={id} control={control}>
         <div className="flex gap-2">
-          <Input
-            type="color"
-            aria-label={`${control.label} color picker`}
-            value={/^#[0-9a-f]{6}/i.test(color) ? color.slice(0, 7) : "#000000"}
-            onChange={(event) =>
+          <Swatch
+            label={control.label}
+            color={/^#[0-9a-f]{6}/i.test(color) ? color.slice(0, 7) : "#000000"}
+            onChange={(hex) =>
               onChange(
-                event.target.value +
+                hex +
                   (allowAlpha && valid && color.length === 9
                     ? color.slice(7)
                     : "")
               )
             }
-            className="h-10 w-12 shrink-0 p-1"
           />
           <Input
             id={id}
@@ -403,26 +394,22 @@ function ControlField({
 
   return (
     <FieldShell id={id} control={control}>
-      <Input
-        id={id}
-        type={control.type === "date" ? "datetime-local" : control.type}
-        value={
-          control.type === "date"
-            ? toLocalDateTimeValue(typeof value === "string" ? value : "")
-            : typeof value === "string"
-              ? value
-              : ""
-        }
-        maxLength={control.maxLength}
-        placeholder={control.placeholder}
-        onChange={(event) =>
-          onChange(
-            control.type === "date"
-              ? toIsoDateTime(event.target.value)
-              : event.target.value
-          )
-        }
-      />
+      {control.type === "date" ? (
+        <DateField
+          id={id}
+          value={toLocalDateTimeValue(typeof value === "string" ? value : "")}
+          onChange={(next) => onChange(toIsoDateTime(next))}
+        />
+      ) : (
+        <Input
+          id={id}
+          type={control.type}
+          value={typeof value === "string" ? value : ""}
+          maxLength={control.maxLength}
+          placeholder={control.placeholder}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      )}
     </FieldShell>
   )
 }

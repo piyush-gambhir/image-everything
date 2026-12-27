@@ -1,4 +1,5 @@
 "use client"
+import { Choice } from "@/components/ui/field-controls"
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import {
@@ -270,16 +271,16 @@ export function Studio({ extract = false }: { extract?: boolean }) {
               <h2>Export</h2>
               <label>
                 Longest side
-                <select
-                  value={limit}
-                  onChange={(e) => setLimit(Number(e.target.value))}
-                >
-                  {[640, 1080, 1920, 2560].map((value) => (
-                    <option key={value} value={value}>
-                      Up to {value} px
-                    </option>
-                  ))}
-                </select>
+                <Choice
+                  label="Longest side"
+                  className="mt-2"
+                  value={String(limit)}
+                  onChange={(v) => setLimit(Number(v))}
+                  options={[640, 1080, 1920, 2560].map((n) => ({
+                    label: "Up to " + n + " px",
+                    value: String(n),
+                  }))}
+                />
               </label>
             </>
           )}

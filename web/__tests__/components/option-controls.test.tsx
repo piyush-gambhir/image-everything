@@ -1,3 +1,4 @@
+import { choose } from "../choose"
 import { TOOL_OPTION_SCHEMAS, type ToolId } from "@image-everything/contracts"
 import { fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
@@ -11,7 +12,7 @@ import {
 import { cloneToolDefaults, getToolById } from "@/lib/tools/manifest"
 
 describe("OptionControls", () => {
-  it("chooses an available CMYK encoder when switching away from PNG", () => {
+  it("chooses an available CMYK encoder when switching away from PNG", async () => {
     const onChange = vi.fn()
     const tool = getToolById("color-space")!
     render(
@@ -22,9 +23,11 @@ describe("OptionControls", () => {
         onChange={onChange}
       />
     )
-    fireEvent.change(screen.getByRole("combobox", { name: "Color space" }), {
-      target: { value: "cmyk" },
-    })
+    await choose(
+      userEvent.setup(),
+      screen.getByRole("combobox", { name: "Color space" }),
+      "cmyk"
+    )
     expect(onChange).toHaveBeenLastCalledWith(
       expect.objectContaining({ space: "cmyk", format: "tiff" })
     )
@@ -47,9 +50,8 @@ describe("OptionControls", () => {
       target: { value: "#00000000" },
     })
     expect(onChange).toHaveBeenLastCalledWith({ background: "#00000000" })
-    fireEvent.change(screen.getByLabelText("Background color picker"), {
-      target: { value: "#112233" },
-    })
+    fireEvent.click(screen.getByLabelText("Background color picker"))
+    fireEvent.click(screen.getByLabelText("#112233"))
     expect(onChange).toHaveBeenLastCalledWith({ background: "#11223380" })
   })
 
@@ -218,7 +220,8 @@ describe("OptionControls", () => {
     for (const testCase of cases) {
       const tool = getToolById(testCase.id)!
       const { unmount } = render(<ControlledOptions toolId={testCase.id} />)
-      await user.selectOptions(
+      await choose(
+        user,
         screen.getByRole("combobox", { name: testCase.label }),
         testCase.branch
       )

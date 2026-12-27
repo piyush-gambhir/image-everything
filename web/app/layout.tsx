@@ -1,3 +1,4 @@
+import { CopyFallback } from "@/components/docs/copy-fallback"
 import { RootProvider } from "fumadocs-ui/provider/next"
 import type { Metadata, Viewport } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
@@ -74,6 +75,7 @@ export default function RootLayout({
       <body className="flex min-h-svh flex-col">
         <RootProvider theme={{ enabled: false }} search={{ SearchDialog }}>
           {children}
+          <CopyFallback />
         </RootProvider>
       </body>
     </html>
