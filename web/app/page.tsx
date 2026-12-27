@@ -1,3 +1,4 @@
+import { BrandIcon } from "@/components/brand-icon"
 import {
   Images,
   Server,
@@ -107,7 +108,7 @@ export default function HomePage() {
                 ]}
               />
               <a href={site.repository} className={styles.demoLink}>
-                GitHub <ArrowUpRight />
+                <BrandIcon name="github" /> GitHub
               </a>
             </HomeNav>
             <div className={styles.mobileLinks}>
@@ -115,7 +116,7 @@ export default function HomePage() {
                 <Server /> Self-host
               </Link>
               <a href={site.repository}>
-                GitHub <ArrowUpRight />
+                <BrandIcon name="github" /> GitHub
               </a>
             </div>
             <div className={styles.pitch}>
