@@ -1,3 +1,4 @@
+import { PanelsTopLeft } from "lucide-react"
 import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared"
 
 import { Wordmark } from "@/components/wordmark"
@@ -8,6 +9,12 @@ export function baseOptions(): BaseLayoutProps {
     nav: { title: <Wordmark /> },
     githubUrl: site.repository,
     themeSwitch: { enabled: false },
-    links: [{ text: site.action.label, url: site.action.href }],
+    links: [
+      {
+        text: site.action.label,
+        url: site.action.href,
+        icon: <PanelsTopLeft className="size-4" />,
+      },
+    ],
   }
 }

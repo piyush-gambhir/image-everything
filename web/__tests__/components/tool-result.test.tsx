@@ -46,6 +46,49 @@ describe("structured result preview and downloads", () => {
     vi.useRealTimers()
   })
 
+  it("summarizes short fields and keeps nested output in the JSON preview", () => {
+    render(
+      <ToolResult
+        result={resultFor({
+          pixelCount: 1234,
+          hasAlpha: false,
+          metadata: { camera: "sample" },
+        })}
+        stale={false}
+      />
+    )
+    expect(screen.getByText("pixel count")).toBeInTheDocument()
+    expect(screen.getByText("No")).toBeInTheDocument()
+    expect(screen.getByText("JSON preview").parentElement).not.toHaveAttribute(
+      "open"
+    )
+  })
+
+  it("compares the original with the output and removes the local preview when stale", () => {
+    const file = new File(["abcd"], "first.png", { type: "image/png" })
+    const result: ToolOperationResult = {
+      revision: 0,
+      primary: {
+        kind: "image",
+        url: "blob:processed",
+        filename: "out.png",
+        size: 2,
+        blob: new Blob(["ab"]),
+      },
+    }
+    const { rerender } = render(
+      <ToolResult original={file} stale={false} result={result} />
+    )
+    expect(screen.getByText("50% smaller")).toBeVisible()
+    fireEvent.click(screen.getByRole("button", { name: "Original" }))
+    expect(screen.getByAltText("Original image")).toBeVisible()
+    expect(screen.queryByAltText("Processed image result")).toBeNull()
+    rerender(<ToolResult original={file} stale result={result} />)
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:result-1")
+    expect(screen.queryByRole("button", { name: "Original" })).toBeNull()
+    expect(screen.getByRole("button", { name: "Download" })).toBeDisabled()
+  })
+
   it("bounds the Base64 preview and downloads the complete text and JSON", async () => {
     const data = "A".repeat(MAX_JSON_PREVIEW_CHARACTERS * 2)
     const value = base64Result(data)

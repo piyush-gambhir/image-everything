@@ -1,30 +1,40 @@
 ---
 title: Introduction
-description: What image-everything does, and where to go first.
+description: Edit a single photo on your device or run 57 image tools on your own server.
 ---
 
-image-everything is a set of 57 tools for working with still images: compress, convert, crop, adjust, watermark, inspect and more. Every tool is available in two ways, and both run the same code.
-
-- **In the browser.** Open a tool, drop in an image, change the settings and download the result.
-- **Over HTTP.** Send the same image and the same settings to `/api/v2/images/…` from a script or an app.
-
-You host it yourself. Images stay in memory while a request is being processed and are not stored afterwards.
+## Edit on this device
 
 <Cards>
-  <Card title="Quickstart" href="/docs/quickstart">
-    Start the API with Docker and convert your first image.
+  <Card title="Photo studio" href="/studio">
+    Resize a photo, adjust its colors and save a JPEG, PNG or WebP.
   </Card>
-  <Card title="Browse the tools" href="/docs/tools">
-    All 57 tools with a short description of each.
-  </Card>
-  <Card title="Pipelines and batches" href="/docs/pipelines">
-    Run several edits in one request, on one image or twenty.
-  </Card>
-  <Card title="API reference" href="/docs/api-reference">
-    Endpoints, options, defaults and errors.
+  <Card title="Extract channel" href="/extract-channel">
+    Preview red, green, blue or transparency as a grayscale image.
   </Card>
 </Cards>
 
-## What it does not do
+[Convert an image](/convert) at its original dimensions, or start with a sample photo. Choose **Open photo** to use your own file. Your image stays in the browser.
 
-It works on single, still images. It does not edit animations, layered files or camera RAW, and it does not do OCR, video, AI background removal, upscaling or image generation. [Chroma key](/chroma-key) removes a known background colour; it does not detect subjects.
+## Run your own server
+
+Start with the [Docker quickstart](/docs/quickstart). You can use the [tool console](/tools) or send requests from your application. The server processes images in memory and releases them after each request.
+
+<Cards>
+  <Card title="All tools" href="/docs/tools">
+    Find an operation and see what it returns.
+  </Card>
+  <Card title="Pipelines and batches" href="/docs/pipelines">
+    Apply a sequence of edits to up to 20 images.
+  </Card>
+  <Card title="API reference" href="/docs/api-reference#endpoints">
+    Search endpoints and inspect their default options.
+  </Card>
+  <Card title="Self-hosting" href="/docs/self-hosting">
+    Configure access, updates and health checks.
+  </Card>
+</Cards>
+
+## Supported files
+
+Image Everything processes still images. Check [formats and limits](/docs/formats-and-limits) for codec support and file sizes. For a solid background, [Chroma key](/chroma-key) can remove a specific color.

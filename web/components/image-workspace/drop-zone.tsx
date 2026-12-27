@@ -42,7 +42,7 @@ export function ImageDropZone({ upload, className }: Props) {
         }
       }}
       className={cn(
-        "group relative flex min-h-[280px] flex-col items-center justify-center rounded-lg bg-card transition-colors",
+        "upload-area group relative flex min-h-[280px] flex-col items-center justify-center rounded-lg bg-card transition-colors",
         file
           ? "cursor-default"
           : "cursor-pointer hover:bg-muted/40 focus-visible:outline-2 focus-visible:outline-ring",

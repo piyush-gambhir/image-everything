@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     "/",
     "/tools",
+    "/studio",
     ...TOOL_MANIFEST.map(({ slug }) => `/${slug}`),
     ...source.getPages().map(({ url }) => url),
   ]

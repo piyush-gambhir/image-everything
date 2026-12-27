@@ -1,9 +1,11 @@
 "use client"
+import { Choice } from "@/components/ui/field-controls"
 
 import { Search } from "lucide-react"
 import Link from "next/link"
 import * as React from "react"
 
+import { HAS_SERVER } from "@/lib/api"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { CATEGORY_META, TOOL_MANIFEST } from "@/lib/tools/manifest"
@@ -35,23 +37,67 @@ export function ToolExplorer() {
   }, [category, query])
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8 sm:py-12">
-      <h1 className="display-2">What does your image need?</h1>
+    <div className="directory mx-auto w-full max-w-6xl px-4 py-4 sm:px-8 sm:py-6">
+      <header className="product-banner">
+        <span className="product-label">Image Everything tools</span>
+        <h1 className="display-2">Image tools</h1>
 
-      <div className="relative mt-6 max-w-xl">
-        <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search compress, palette, collage…"
-          aria-label="Search image tools"
-          className="h-12 pl-11 text-base md:text-base"
-        />
-      </div>
+        {!HAS_SERVER && (
+          <p className="mt-3 text-sm">
+            Use{" "}
+            <Link className="underline underline-offset-4" href="/studio">
+              Photo studio
+            </Link>
+            ,{" "}
+            <Link className="underline underline-offset-4" href="/convert">
+              Convert
+            </Link>{" "}
+            or{" "}
+            <Link
+              className="underline underline-offset-4"
+              href="/extract-channel"
+            >
+              Extract channel
+            </Link>{" "}
+            locally. Other tools require{" "}
+            <Link
+              className="underline underline-offset-4"
+              href="/docs/quickstart"
+            >
+              your own server
+            </Link>
+            .
+          </p>
+        )}
+        <div className="relative mt-6 max-w-xl">
+          <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search compress, palette, collage…"
+            aria-label="Search image tools"
+            className="h-12 pl-11 text-base md:text-base"
+          />
+        </div>
+      </header>
 
+      <Choice
+        label="Tool category"
+        className="mt-3 sm:hidden"
+        value={category}
+        onChange={(v) => setCategory(v as typeof category)}
+        options={[
+          { label: "All categories", value: "all" },
+          ...TOOL_CATEGORIES.map((item) => ({
+            value: item,
+            label: CATEGORY_META[item].label,
+          })),
+        ]}
+      />
       <div
         role="group"
-        className="-mx-4 mt-5 scroll-none flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:px-0"
+        className="mt-5 hidden flex-wrap gap-2 sm:flex"
         aria-label="Filter image tools by category"
       >
         <FilterButton
@@ -71,7 +117,10 @@ export function ToolExplorer() {
         ))}
       </div>
 
-      <p aria-live="polite" className="mt-6 text-sm text-muted-foreground">
+      <p
+        aria-live="polite"
+        className="mt-5 text-sm wrap-anywhere text-muted-foreground"
+      >
         {filtered.length} {filtered.length === 1 ? "tool" : "tools"}
         {query ? ` matching “${query}”` : ""}
       </p>
@@ -123,9 +172,11 @@ export function ToolExplorer() {
 
       {filtered.length === 0 && (
         <div className="mt-4 rounded-xl bg-surface-1 px-6 py-14 text-center">
-          <p className="font-medium">No tool matches “{query}”</p>
+          <p className="font-medium">
+            {query ? "No tools match your search" : "No tools in this category"}
+          </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Try convert, palette or metadata.
+            Try a shorter search or clear the filters.
           </p>
           <Button
             variant="outline"
@@ -135,7 +186,7 @@ export function ToolExplorer() {
               setCategory("all")
             }}
           >
-            Clear search
+            Clear filters
           </Button>
         </div>
       )}

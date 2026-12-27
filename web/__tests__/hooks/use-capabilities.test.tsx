@@ -1,3 +1,4 @@
+import userEvent from "@testing-library/user-event"
 import { LIMITS, type WorkerCapabilities } from "@image-everything/contracts"
 import { render, renderHook, screen, waitFor } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
@@ -47,12 +48,18 @@ describe("runtime capability discovery", () => {
     )
     render(<ToolPageClient tool={getToolById("convert")!} />)
 
+    const user = userEvent.setup()
+    await user.click(screen.getByLabelText("Output format"))
     expect(
       await screen.findByRole("option", {
-        name: "JPEG (unavailable on this server)",
+        name: "JPEG (unavailable)",
       })
-    ).toBeDisabled()
-    expect(screen.getByRole("option", { name: "PNG" })).not.toBeDisabled()
+    ).toHaveAttribute("aria-disabled", "true")
+    expect(screen.getByRole("option", { name: "PNG" })).not.toHaveAttribute(
+      "aria-disabled",
+      "true"
+    )
+    await user.keyboard("{Escape}")
     expect(
       await screen.findByText(/cannot run convert.*disabled in test/i)
     ).toBeInTheDocument()

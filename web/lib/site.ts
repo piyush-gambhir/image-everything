@@ -4,7 +4,7 @@ export const site = {
   name: "image-everything",
   repository,
   footnote: "Open source under the MIT license.",
-  action: { label: "Open tools", href: "/tools" },
+  action: { label: "Photo studio", href: "/studio" },
   nav: [
     { label: "Tools", href: "/#tools" },
     { label: "Pipelines", href: "/#pipelines" },
@@ -12,6 +12,7 @@ export const site = {
     { label: "Docs", href: "/docs" },
   ],
   footer: [
+    { label: "Photo studio", href: "/studio" },
     { label: "Tools", href: "/tools" },
     { label: "Quickstart", href: "/docs/quickstart" },
     { label: "API reference", href: "/docs/api-reference" },

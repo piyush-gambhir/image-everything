@@ -65,6 +65,30 @@ describe("manifest tool workspace rendering", () => {
     }
   })
 
+  it("prevents submitting a raw buffer with mismatched dimensions", () => {
+    render(<ToolPageClient tool={getToolById("encode")!} />)
+    fireEvent.change(screen.getByLabelText("Choose raw pixel file"), {
+      target: {
+        files: [
+          new File(["abcd"], "tiny.rgba", { type: "application/octet-stream" }),
+        ],
+      },
+    })
+    expect(screen.getByRole("alert")).toHaveTextContent("This file has 4 bytes")
+    expect(screen.getByRole("button", { name: "Run Encode" })).toBeDisabled()
+  })
+
+  it("keeps percentage and pixel sizes mutually exclusive", () => {
+    render(<ToolPageClient tool={getToolById("resize")!} />)
+    const width = screen.getByRole("spinbutton", { name: /^width/i })
+    const percent = screen.getByRole("spinbutton", { name: /^percentage/i })
+    fireEvent.change(percent, { target: { value: "65" } })
+    expect(width).toHaveValue(null)
+    expect(percent).toHaveValue(65)
+    fireEvent.change(width, { target: { value: "320" } })
+    expect(percent).toHaveValue(null)
+    expect(width).toHaveValue(320)
+  })
   it("exposes accessible upload and pipeline actions", () => {
     render(<ToolPageClient tool={getToolById("process")!} />)
     expect(

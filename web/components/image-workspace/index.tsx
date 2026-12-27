@@ -14,7 +14,7 @@ export function ImageWorkspace({
   return (
     <div
       className={cn(
-        "mx-auto w-full max-w-6xl px-4 py-8 sm:px-8 sm:py-10",
+        "tool-workspace mx-auto w-full max-w-6xl px-4 py-4 sm:px-8 sm:py-6",
         className
       )}
     >
@@ -29,13 +29,15 @@ export function WorkspaceHeader({
   title,
   description,
   icon,
+  action,
 }: {
   title: React.ReactNode
   description?: React.ReactNode
+  action?: React.ReactNode
   icon?: React.ReactNode
 }) {
   return (
-    <header className="flex items-start gap-3 lg:col-span-2">
+    <header className="product-banner flex items-start gap-3 lg:col-span-2">
       {icon && (
         <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">
           {icon}
@@ -49,6 +51,7 @@ export function WorkspaceHeader({
           </p>
         )}
       </div>
+      {action}
     </header>
   )
 }

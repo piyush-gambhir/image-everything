@@ -1,3 +1,4 @@
+import { CopyFallback } from "@/components/docs/copy-fallback"
 import { RootProvider } from "fumadocs-ui/provider/next"
 import type { Metadata, Viewport } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
@@ -6,6 +7,7 @@ import SearchDialog from "@/components/search-dialog"
 import { env } from "@/env"
 
 import "./globals.css"
+import "./design.css"
 
 const geist = Geist({
   subsets: ["latin"],
@@ -21,7 +23,7 @@ const siteUrl = new URL(env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000")
 export const metadata: Metadata = {
   metadataBase: siteUrl,
   title: {
-    default: "Image Everything — every image tool in one place",
+    default: "Image Everything — Open-source tools for every image",
     template: "%s · Image Everything",
   },
   description:
@@ -56,8 +58,8 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  colorScheme: "dark",
-  themeColor: "#0a0a0a",
+  colorScheme: "light",
+  themeColor: "#fbfaf8",
 }
 
 export default function RootLayout({
@@ -68,11 +70,12 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark ${geist.variable} ${geistMono.variable} font-sans antialiased`}
+      className={`light ${geist.variable} ${geistMono.variable} font-sans antialiased`}
     >
       <body className="flex min-h-svh flex-col">
         <RootProvider theme={{ enabled: false }} search={{ SearchDialog }}>
           {children}
+          <CopyFallback />
         </RootProvider>
       </body>
     </html>

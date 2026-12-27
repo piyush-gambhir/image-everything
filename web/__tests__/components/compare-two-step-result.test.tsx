@@ -56,7 +56,7 @@ afterEach(() => vi.unstubAllGlobals())
 describe("compare results in two steps", () => {
   it("shows and announces the numbers first, then the difference image", async () => {
     await runUntilNumbers()
-    expect(screen.getByText(/1\.25/)).toBeInTheDocument()
+    expect(screen.getByText("1.25", { selector: "dd" })).toBeVisible()
     expect(
       screen.getByText(/creating the difference image/i)
     ).toBeInTheDocument()
@@ -74,7 +74,7 @@ describe("compare results in two steps", () => {
   it("keeps the numbers when only the difference image fails, and retries it alone", async () => {
     await runUntilNumbers()
     await settle(() => requests[1].reject(new Error("Failed to fetch")))
-    expect(screen.getByText(/1\.25/)).toBeInTheDocument()
+    expect(screen.getByText("1.25", { selector: "dd" })).toBeVisible()
     expect(screen.getByRole("alert")).toHaveTextContent(
       /the difference image failed/i
     )
@@ -86,7 +86,7 @@ describe("compare results in two steps", () => {
     await settle(() => requests[2].resolve(new Response(new Blob(["diff"]))))
     expect(requests[2].url).toContain("/analyze/compare/diff")
     expect(screen.getByAltText("Processed image result")).toBeInTheDocument()
-    expect(screen.getByText(/1\.25/)).toBeInTheDocument()
+    expect(screen.getByText("1.25", { selector: "dd" })).toBeVisible()
   })
 
   it("offers no retry when the server says it cannot help", async () => {
@@ -108,7 +108,7 @@ describe("compare results in two steps", () => {
   it("keeps the numbers when cancelled in between", async () => {
     await runUntilNumbers()
     fireEvent.click(screen.getByRole("button", { name: "Cancel request" }))
-    expect(screen.getByText(/1\.25/)).toBeInTheDocument()
+    expect(screen.getByText("1.25", { selector: "dd" })).toBeVisible()
     expect(screen.getByRole("button", { name: "Download JSON" })).toBeEnabled()
     expect(
       screen.getByRole("button", { name: "Create difference image" })

@@ -18,9 +18,15 @@ export default async function Page(props: {
   const { body: MDX, toc } = await page.data.load()
 
   return (
-    <DocsPage toc={toc} full={page.data.full}>
-      <DocsTitle>{page.data.title}</DocsTitle>
-      <DocsDescription>{page.data.description}</DocsDescription>
+    <DocsPage
+      toc={toc}
+      full={page.data.full}
+      className={"guide-" + (params.slug?.[0] ?? "intro")}
+    >
+      <header className="docs-heading">
+        <DocsTitle>{page.data.title}</DocsTitle>
+        <DocsDescription>{page.data.description}</DocsDescription>
+      </header>
       <DocsBody>
         <MDX components={getMDXComponents()} />
       </DocsBody>

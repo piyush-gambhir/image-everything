@@ -509,8 +509,7 @@ export const TOOL_MANIFEST = [
     slug: "convert",
     title: "Convert image format",
     shortTitle: "Convert",
-    description:
-      "Encode to an explicit still-image format with no silent fallback to JPEG.",
+    description: "Choose an output format and save a new copy of your image.",
     category: "optimize",
     endpoint: "/api/v2/images/convert",
     inputKind: "single",
@@ -646,14 +645,14 @@ export const TOOL_MANIFEST = [
     title: "Crop image",
     shortTitle: "Crop",
     description:
-      "Crop an exact rectangle after applying the image's orientation.",
+      "Crop to a centered square, choose another ratio or enter an exact rectangle.",
     category: "geometry",
     endpoint: "/api/v2/images/crop",
     inputKind: "single",
     resultKind: "image",
     controlMode: "fields",
     defaults: {
-      mode: "rectangle",
+      mode: "aspect",
       left: 0,
       top: 0,
       width: 800,
