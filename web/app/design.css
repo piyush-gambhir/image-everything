@@ -1,4 +1,10 @@
 @font-face {
+  font-family: PrintDisplay;
+  src: url("./newsreader.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
   font-family: HomeSans;
   src: url("./sans.woff2") format("woff2");
   font-weight: 100 1000;
@@ -11,15 +17,13 @@
 }
 :root {
   --paper: #fbfaf8;
-  --ink: #141312;
-  --canvas: color-mix(in srgb, var(--tint) 15%, #f9f9f8);
-  --rail: #f1f0ee;
-  --field: color-mix(in srgb, var(--tint) 25%, #ecebea);
-  --tint: #eadffc;
-  --wash:
-    radial-gradient(ellipse 65% 160% at 96% 40%, #bbeedd, transparent 83%),
-    radial-gradient(ellipse 52% 130% at 3% 110%, #f6bde1, transparent 78%),
-    linear-gradient(112deg, #e8dfff, #fff5ec 58%, #bbeedd);
+  --ink: #1c191f;
+  --canvas: #fff8f1;
+  --rail: #f6ede7;
+  --field: #f5f0ed;
+  --pink: #ffb2e5;
+  --tint: var(--pink);
+  --wash: var(--pink);
   --snap: cubic-bezier(0.19, 1, 0.22, 1);
 }
 body,
@@ -557,7 +561,7 @@ main :is(.btn-primary, [data-variant="default"]) {
   [data-sidebar="menu-button"]:is([aria-current="page"], [data-active="true"]),
 [data-slot="sidebar-footer"]
   [data-sidebar="menu-button"]:is([aria-current="page"], [data-active="true"]) {
-  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  background: var(--pink);
   color: var(--ink);
   font-weight: 570;
 }
@@ -890,4 +894,40 @@ details:not([open]) > .rail-toggle svg,
   .settings-fold > summary::after {
     transition: transform 0.2s;
   }
+}
+
+.product-banner h1,
+#nd-page h1,
+.directory section h2 {
+  font-family: PrintDisplay, serif;
+  font-weight: 400;
+  letter-spacing: -0.05em;
+  line-height: 1.04;
+}
+.product-label {
+  font:
+    650 0.75rem/1.4 HomeSans,
+    sans-serif;
+  letter-spacing: 0.09em;
+  color: var(--ink);
+}
+[data-slot="sidebar-header"] [data-sidebar="menu-button"] svg,
+.product-mark svg {
+  background: #ff5023;
+  color: var(--ink);
+  padding: 3px;
+  border-radius: 5px;
+}
+.workbar a[href*="docs"] {
+  border-radius: 8px;
+}
+.workbar div > a:first-child {
+  font-size: 14px;
+  padding: 10px;
+}
+.directory section li:nth-child(3n) a > span:first-child {
+  background: #edff82;
+}
+.directory section li a:hover {
+  background: #ffdeef;
 }

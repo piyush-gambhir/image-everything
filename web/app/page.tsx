@@ -80,22 +80,29 @@ export default function HomePage() {
                 <Images />
                 Image Everything
               </Link>
-              <Link href="#tools">Tools</Link>
+              <Link href="/tools">Tools</Link>
               <Link href="#pipelines">Pipelines</Link>
 
               <Link href="/docs">Docs</Link>
               <Link href="#faq">FAQ</Link>
               <HomeSearch
-                items={[...TOOL_MANIFEST]
-                  .sort(
-                    (a, b) =>
-                      Number(b.id === "resize") - Number(a.id === "resize")
-                  )
-                  .map((tool) => ({
-                    title: tool.title,
-                    href: "/" + tool.slug,
-                    keywords: tool.description,
-                  }))}
+                items={[
+                  {
+                    title: "Photo studio",
+                    href: "/studio",
+                    keywords: "local edit photo offline browser",
+                  },
+                  ...[...TOOL_MANIFEST]
+                    .sort(
+                      (a, b) =>
+                        Number(b.id === "resize") - Number(a.id === "resize")
+                    )
+                    .map((tool) => ({
+                      title: tool.title,
+                      href: "/" + tool.slug,
+                      keywords: tool.description,
+                    })),
+                ]}
               />
               <a href="#demo" className={styles.demoLink}>
                 Try the demo <ArrowUpRight />
@@ -105,13 +112,13 @@ export default function HomePage() {
               <div>
                 <h1>Every photo, ready to share</h1>
                 <p>
-                  Resize, crop and convert your photos with{" "}
-                  {TOOL_MANIFEST.length} tools. Make a single change or save a
-                  sequence of edits for your next batch.
+                  Edit and export a photo right in your browser. For bigger
+                  jobs, run {TOOL_MANIFEST.length} tools and reusable pipelines
+                  on your own server.
                 </p>
               </div>
-              <Link className={styles.pill} href="/tools">
-                Open image tools <ArrowRight />
+              <Link className={styles.pill} href="/studio">
+                Open photo studio <ArrowRight />
               </Link>
             </div>
             <div className={styles.art}>

@@ -1,6 +1,12 @@
 "use client"
 
-import { BookOpen, ChevronDown, LayoutGrid, Search } from "lucide-react"
+import {
+  PanelsTopLeft,
+  BookOpen,
+  ChevronDown,
+  LayoutGrid,
+  Search,
+} from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import * as React from "react"
@@ -78,7 +84,19 @@ export function AppSidebar() {
             <SidebarMenuItem>
               <SidebarMenuButton
                 asChild
-                isActive={pathname === "/tools"}
+                isActive={pathname?.replace(/\/$/, "") === "/studio"}
+                tooltip="Photo studio"
+              >
+                <Link href="/studio" onClick={() => setOpenMobile(false)}>
+                  <PanelsTopLeft />
+                  <span>Photo studio</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname?.replace(/\/$/, "") === "/tools"}
                 tooltip="All tools"
               >
                 <Link href="/tools" onClick={() => setOpenMobile(false)}>

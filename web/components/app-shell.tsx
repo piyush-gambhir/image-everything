@@ -7,22 +7,31 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { HAS_SERVER } from "@/lib/api"
 
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({
+  children,
+  local = false,
+}: {
+  children: ReactNode
+  local?: boolean
+}) {
   return (
     <TooltipProvider>
       <SidebarProvider>
         <AppSidebar />
         <SidebarInset>
           <SiteHeader />
-          {HAS_SERVER ? null : (
+          {HAS_SERVER || local ? null : (
             <p className="bg-surface-2 px-4 py-3 text-sm sm:px-8">
-              You can look around, but no image server is connected here and
-              nothing is uploaded.{" "}
+              These tools need an image server.{" "}
+              <Link className="underline" href="/studio">
+                Edit locally in Studio
+              </Link>{" "}
+              or{" "}
               <Link
                 href="/docs/self-hosting"
                 className="font-medium underline underline-offset-4"
               >
-                Run your own to use the tools
+                connect your own server
               </Link>
             </p>
           )}
