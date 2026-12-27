@@ -1,3 +1,5 @@
+import { Studio } from "@/app/studio/studio"
+import { HAS_SERVER } from "@/lib/api"
 import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
 
@@ -39,5 +41,6 @@ export default async function ToolPage({ params }: ToolPageProps) {
   const tool = getToolBySlug(slug)
   if (!tool) notFound()
 
+  if (!HAS_SERVER && tool.id === "extract-channel") return <Studio extract />
   return <ToolPageClient tool={tool} />
 }

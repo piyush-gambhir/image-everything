@@ -271,3 +271,74 @@
     margin-top: 4px;
   }
 }
+.heading h1 {
+  font:
+    600 clamp(26px, 3vw, 42px)/1.14 HomeSans,
+    sans-serif;
+  letter-spacing: -0.05em;
+}
+.studio h2 {
+  font:
+    600 20px/1.2 HomeSans,
+    sans-serif;
+  letter-spacing: -0.035em;
+}
+.formats button[aria-pressed="true"],
+.stage button[aria-pressed="true"] {
+  background: white;
+  color: var(--ink);
+}
+.channels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 10px 0 18px;
+}
+.channels button {
+  border-radius: 9px;
+  background: var(--field);
+}
+.channels button[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+}
+.channels span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fa5149;
+}
+.channels button:nth-child(2) span {
+  background: #24bd77;
+}
+.channels button:nth-child(3) span {
+  background: #478aff;
+}
+.channels button:nth-child(4) span {
+  background: conic-gradient(#aaa 25%, white 0 50%, #aaa 0 75%, white 0);
+}
+.panel legend {
+  font-size: 15px;
+  font-weight: 650;
+}
+.studio[data-extract="true"] .stage {
+  max-height: 62svh;
+  width: 100%;
+}
+
+@media (max-width: 590px) {
+  .heading h1 {
+    font-size: clamp(23px, 6vw, 30px);
+    line-height: 40px;
+  }
+  .heading p {
+    margin-top: 4px;
+  }
+  .studio[data-extract="true"] .workspace {
+    gap: 4px;
+  }
+  .studio[data-extract="true"] .panel {
+    padding: 16px;
+    gap: 15px;
+  }
+}

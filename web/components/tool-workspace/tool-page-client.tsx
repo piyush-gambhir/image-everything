@@ -22,7 +22,8 @@ import {
   useCapabilities,
 } from "@/hooks/use-capabilities"
 import { MAX_OVERLAY_BYTES } from "@/lib/files"
-import { PUBLIC_API_KEY_NOTICE } from "@/lib/api"
+import Link from "next/link"
+import { HAS_SERVER, PUBLIC_API_KEY_NOTICE } from "@/lib/api"
 import { cloneToolDefaults, type ToolId } from "@/lib/tools/manifest"
 import type { ToolRequestInput } from "@/lib/tools/request"
 import type { ToolDefinition } from "@/lib/tools/types"
@@ -315,25 +316,40 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
           </CardContent>
         </Card>
 
-        <div className="run-action sticky bottom-0 z-10 -mt-px bg-background py-4">
-          <Button
-            type="button"
-            size="lg"
-            disabled={!operation.isLoading && !canRun}
-            onClick={operation.isLoading ? cancelOperation : () => void run()}
-            className="h-12 w-full text-base"
-          >
-            {operation.isLoading ? (
-              <>
-                <Loader2 className="animate-spin" /> Cancel request
-              </>
-            ) : (
-              <>
-                <Play /> Run {tool.shortTitle}
-              </>
-            )}
-          </Button>
-        </div>
+        {!HAS_SERVER ? (
+          <div className="grid gap-3 px-2 text-sm">
+            <p>Run this tool on your own image server.</p>
+            <Button asChild size="lg">
+              <Link href="/docs/quickstart">Set up with Docker</Link>
+            </Button>
+            <Link
+              href="/studio"
+              className="text-center underline underline-offset-4"
+            >
+              Edit locally in Photo studio
+            </Link>
+          </div>
+        ) : (
+          <div className="run-action sticky bottom-0 z-10 -mt-px bg-background py-4">
+            <Button
+              type="button"
+              size="lg"
+              disabled={!operation.isLoading && !canRun}
+              onClick={operation.isLoading ? cancelOperation : () => void run()}
+              className="h-12 w-full text-base"
+            >
+              {operation.isLoading ? (
+                <>
+                  <Loader2 className="animate-spin" /> Cancel request
+                </>
+              ) : (
+                <>
+                  <Play /> Run {tool.shortTitle}
+                </>
+              )}
+            </Button>
+          </div>
+        )}
         {optionIssue && (
           <p
             role="alert"
@@ -346,7 +362,7 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
             {optionIssue.message}
           </p>
         )}
-        {capabilities.status === "loading" && (
+        {HAS_SERVER && capabilities.status === "loading" && (
           <p
             role="status"
             className="rounded-xl bg-muted px-3 py-2 text-[13px] text-muted-foreground"
@@ -354,7 +370,7 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
             Checking this server’s codecs and operation support…
           </p>
         )}
-        {capabilities.status === "error" && (
+        {HAS_SERVER && capabilities.status === "error" && (
           <p
             role="status"
             className="rounded-xl bg-warning-soft px-3 py-2 text-[13px] leading-5 text-warning"
@@ -390,21 +406,23 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
           </p>
         ))}
 
-        <dl className="space-y-3 pt-4 text-[13px] leading-5 text-muted-foreground">
-          <div>
-            <dt className="sr-only">API request</dt>
-            <dd className="flex flex-wrap justify-between gap-x-4 gap-y-1">
-              <span className="font-mono text-xs leading-5 break-all text-foreground">
-                POST {tool.endpoint}
-              </span>
-              <span>{tool.resultKind.toUpperCase()} result</span>
-            </dd>
-          </div>
-          <div>
-            <dt className="sr-only">Privacy</dt>
-            <dd>{PUBLIC_API_KEY_NOTICE}</dd>
-          </div>
-        </dl>
+        {HAS_SERVER && (
+          <dl className="space-y-3 pt-4 text-[13px] leading-5 text-muted-foreground">
+            <div>
+              <dt className="sr-only">API request</dt>
+              <dd className="flex flex-wrap justify-between gap-x-4 gap-y-1">
+                <span className="font-mono text-xs leading-5 break-all text-foreground">
+                  POST {tool.endpoint}
+                </span>
+                <span>{tool.resultKind.toUpperCase()} result</span>
+              </dd>
+            </div>
+            <div>
+              <dt className="sr-only">Privacy</dt>
+              <dd>{PUBLIC_API_KEY_NOTICE}</dd>
+            </div>
+          </dl>
+        )}
       </WorkspaceAside>
     </ImageWorkspace>
   )

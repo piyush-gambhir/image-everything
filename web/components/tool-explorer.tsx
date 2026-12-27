@@ -4,6 +4,7 @@ import { Search } from "lucide-react"
 import Link from "next/link"
 import * as React from "react"
 
+import { HAS_SERVER } from "@/lib/api"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { CATEGORY_META, TOOL_MANIFEST } from "@/lib/tools/manifest"
@@ -40,6 +41,29 @@ export function ToolExplorer() {
         <span className="product-label">Image Everything tools</span>
         <h1 className="display-2">What does your image need?</h1>
 
+        {!HAS_SERVER && (
+          <p className="mt-3 text-sm">
+            Use{" "}
+            <Link className="underline underline-offset-4" href="/studio">
+              Photo studio
+            </Link>{" "}
+            or{" "}
+            <Link
+              className="underline underline-offset-4"
+              href="/extract-channel"
+            >
+              Extract channel
+            </Link>{" "}
+            locally. Other tools require{" "}
+            <Link
+              className="underline underline-offset-4"
+              href="/docs/quickstart"
+            >
+              your own server
+            </Link>
+            .
+          </p>
+        )}
         <div className="relative mt-6 max-w-xl">
           <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input

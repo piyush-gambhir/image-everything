@@ -1,5 +1,14 @@
 export const looks = ["Original", "Vivid", "Film", "Mono"] as const
-export type Look = (typeof looks)[number]
+export const channels = ["Red", "Green", "Blue", "Alpha"] as const
+export type Look = (typeof looks)[number] | (typeof channels)[number]
+
+export function extractChannel(pixels: Uint8ClampedArray, index: number) {
+  for (let i = 0; i < pixels.length; i += 4) {
+    const value = pixels[i + index]
+    pixels[i] = pixels[i + 1] = pixels[i + 2] = value
+    pixels[i + 3] = 255
+  }
+}
 export type Format = "jpeg" | "png" | "webp"
 
 export function dimensions(image: HTMLImageElement, limit: number) {
@@ -25,7 +34,8 @@ export function renderPhoto(
   const { width, height } = canvas
   const ctx = canvas.getContext("2d")
   if (!ctx) throw new Error("Canvas unavailable")
-  if (format === "jpeg") {
+  const channel = channels.findIndex((name) => name === look)
+  if (format === "jpeg" && channel < 0) {
     ctx.fillStyle = "#fff"
     ctx.fillRect(0, 0, width, height)
   }
@@ -34,23 +44,25 @@ export function renderPhoto(
   if (look !== "Original") {
     const frame = ctx.getImageData(0, 0, width, height)
     const pixels = frame.data
-    for (let i = 0; i < pixels.length; i += 4) {
-      const r = pixels[i],
-        g = pixels[i + 1],
-        b = pixels[i + 2]
-      const gray = 0.2126 * r + 0.7152 * g + 0.0722 * b
-      if (look === "Mono") {
-        pixels[i] = pixels[i + 1] = pixels[i + 2] = (gray - 128) * 1.14 + 128
-      } else if (look === "Film") {
-        pixels[i] = r * 0.94 + 22
-        pixels[i + 1] = g * 0.9 + 12
-        pixels[i + 2] = b * 0.76 + 22
-      } else {
-        pixels[i] = r * 1.4 - gray * 0.32 - 10
-        pixels[i + 1] = g * 1.4 - gray * 0.32 - 10
-        pixels[i + 2] = b * 1.4 - gray * 0.32 - 10
+    if (channel >= 0) extractChannel(pixels, channel)
+    else
+      for (let i = 0; i < pixels.length; i += 4) {
+        const r = pixels[i],
+          g = pixels[i + 1],
+          b = pixels[i + 2]
+        const gray = 0.2126 * r + 0.7152 * g + 0.0722 * b
+        if (look === "Mono") {
+          pixels[i] = pixels[i + 1] = pixels[i + 2] = (gray - 128) * 1.14 + 128
+        } else if (look === "Film") {
+          pixels[i] = r * 0.94 + 22
+          pixels[i + 1] = g * 0.9 + 12
+          pixels[i + 2] = b * 0.76 + 22
+        } else {
+          pixels[i] = r * 1.4 - gray * 0.32 - 10
+          pixels[i + 1] = g * 1.4 - gray * 0.32 - 10
+          pixels[i + 2] = b * 1.4 - gray * 0.32 - 10
+        }
       }
-    }
     ctx.putImageData(frame, 0, 0)
   }
   return new Promise<Blob>((resolve, reject) => {

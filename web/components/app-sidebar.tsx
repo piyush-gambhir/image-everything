@@ -35,13 +35,16 @@ export function AppSidebar() {
   const pathname = usePathname()
   const [query, setQuery] = React.useState("")
   const { state, isMobile, setOpenMobile } = useSidebar()
-  const [hidden, setHidden] = React.useState<Set<string>>(new Set())
+  const currentCategory = TOOL_MANIFEST.find(
+    (tool) => pathname?.split("/")[1] === tool.slug
+  )?.category
+  const [overrides, setOverrides] = React.useState<Record<string, boolean>>({})
   const content = React.useRef<HTMLDivElement>(null)
   React.useEffect(() => {
     content.current
       ?.querySelector('[data-active="true"]')
       ?.scrollIntoView({ block: "nearest" })
-  }, [pathname, state, query])
+  }, [pathname, state, query, overrides])
   const normalized = query.trim().toLowerCase()
   const filtered = normalized
     ? TOOL_MANIFEST.filter((tool) =>
@@ -87,7 +90,14 @@ export function AppSidebar() {
                 isActive={pathname?.replace(/\/$/, "") === "/studio"}
                 tooltip="Photo studio"
               >
-                <Link href="/studio" onClick={() => setOpenMobile(false)}>
+                <Link
+                  href="/studio"
+                  onClick={() => {
+                    setOpenMobile(false)
+                    setQuery("")
+                    setOverrides({})
+                  }}
+                >
                   <PanelsTopLeft />
                   <span>Photo studio</span>
                 </Link>
@@ -99,7 +109,14 @@ export function AppSidebar() {
                 isActive={pathname?.replace(/\/$/, "") === "/tools"}
                 tooltip="All tools"
               >
-                <Link href="/tools" onClick={() => setOpenMobile(false)}>
+                <Link
+                  href="/tools"
+                  onClick={() => {
+                    setOpenMobile(false)
+                    setQuery("")
+                    setOverrides({})
+                  }}
+                >
                   <LayoutGrid className="size-4" />
                   <span>All tools</span>
                 </Link>
@@ -113,7 +130,8 @@ export function AppSidebar() {
           const expanded =
             Boolean(normalized) ||
             (!isMobile && state === "collapsed") ||
-            !hidden.has(category)
+            (overrides[category] ??
+              category === (currentCategory ?? TOOL_CATEGORIES[0]))
           return (
             <SidebarGroup key={category}>
               <SidebarGroupLabel asChild>
@@ -123,12 +141,10 @@ export function AppSidebar() {
                   aria-expanded={expanded}
                   disabled={!!normalized}
                   onClick={() =>
-                    setHidden((previous) => {
-                      const next = new Set(previous)
-                      if (next.has(category)) next.delete(category)
-                      else next.add(category)
-                      return next
-                    })
+                    setOverrides((previous) => ({
+                      ...previous,
+                      [category]: !expanded,
+                    }))
                   }
                 >
                   {CATEGORY_META[category].label}
@@ -152,7 +168,11 @@ export function AppSidebar() {
                           <Link
                             href={href}
                             aria-current={isActive ? "page" : undefined}
-                            onClick={() => setOpenMobile(false)}
+                            onClick={() => {
+                              setOpenMobile(false)
+                              setQuery("")
+                              setOverrides({})
+                            }}
                           >
                             <Icon className="size-4" />
                             <span>{tool.shortTitle}</span>

@@ -931,3 +931,84 @@ details:not([open]) > .rail-toggle svg,
 .directory section li a:hover {
   background: #ffdeef;
 }
+
+/* Keep the editing surface neutral so it doesn't tint color judgements. */
+html:root:has([data-slot="sidebar-wrapper"]) {
+  --ink: #1b1c20;
+  --canvas: #f8f9fa;
+  --rail: #f0f1f3;
+  --paper: white;
+  --field: #f0f1f3;
+  --tint: #e4e6ea;
+  --wash: transparent;
+  --muted-foreground: #585e67;
+}
+[data-slot="sidebar-wrapper"] .product-banner {
+  padding: 0;
+}
+[data-slot="sidebar-wrapper"] .product-banner h1 {
+  font:
+    600 clamp(28px, 3vw, 42px)/1.14 HomeSans,
+    sans-serif;
+  letter-spacing: -0.05em;
+}
+.tool-workspace .product-banner p {
+  font-size: 15px;
+  color: var(--muted-foreground);
+}
+[data-slot="sidebar-content"] [data-sidebar="menu-button"][data-active="true"] {
+  background: white;
+  color: var(--ink);
+  font-weight: 650;
+}
+[data-slot="sidebar-content"]
+  [data-sidebar="menu-button"][data-active="true"]
+  svg {
+  color: #d23b12;
+}
+[data-slot="sidebar-content"] [data-slot="sidebar-group"] {
+  padding-block: 2px;
+}
+[data-slot="sidebar-header"] input {
+  background: white;
+  border-radius: 10px;
+}
+[data-slot="sidebar-group-label"].rail-toggle {
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 600;
+  color: #535965;
+}
+[data-slot="sidebar-wrapper"] .directory section li a > span:first-child {
+  background: var(--field);
+}
+[data-slot="sidebar-wrapper"] .directory section li a:hover {
+  background: #eceef1;
+}
+[data-slot="sidebar-wrapper"] .directory .product-label {
+  display: none;
+}
+[data-slot="sidebar-wrapper"] .directory .product-banner input {
+  border-radius: 10px;
+}
+.tool-workspace .upload-area[role="button"] {
+  background: #edeff2;
+  border-radius: 16px;
+}
+.tool-workspace .upload-area[role="button"]:hover {
+  background: #e3e6eb;
+}
+.tool-workspace .upload-area[role="button"] span:has(> svg) {
+  background: white;
+  color: var(--ink);
+}
+.tool-workspace .run-action {
+  padding-top: 0;
+}
+@media (max-width: 600px) {
+  .workbar nav a,
+  .workbar nav a + span {
+    display: none;
+  }
+}

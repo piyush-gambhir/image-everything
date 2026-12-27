@@ -8,7 +8,7 @@ export const metadata = {
 
 export default function StudioPage() {
   return (
-    <AppShell local>
+    <AppShell>
       <Studio />
     </AppShell>
   )

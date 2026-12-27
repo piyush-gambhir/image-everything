@@ -1,5 +1,5 @@
 import { expect, it } from "vitest"
-import { dimensions } from "@/app/studio/render"
+import { dimensions, extractChannel } from "@/app/studio/render"
 
 it.each([
   [1600, 1000, 640, 640, 400],
@@ -17,3 +17,11 @@ it.each([
     expect(dimensions(photo, limit)).toEqual({ width, height })
   }
 )
+
+it.each([0, 1, 2, 3])("exports channel %i as opaque grayscale", (index) => {
+  const pixels = new Uint8ClampedArray([21, 40, 100, 0, 250, 125, 12, 255])
+  const a = pixels[index],
+    b = pixels[index + 4]
+  extractChannel(pixels, index)
+  expect([...pixels]).toEqual([a, a, a, 255, b, b, b, 255])
+})

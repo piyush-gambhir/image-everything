@@ -193,7 +193,7 @@ export function ToolFileInput({
           tabIndex={0}
           className={cn(
             "upload-area grid cursor-pointer place-items-center rounded-xl bg-card px-5 py-10 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-            files.length ? "min-h-36" : "min-h-72 lg:min-h-[26rem]",
+            files.length ? "min-h-36" : "min-h-56 lg:min-h-72",
             isOver ? "bg-brand-soft" : "hover:bg-surface-3"
           )}
         >

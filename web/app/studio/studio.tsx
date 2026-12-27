@@ -11,6 +11,7 @@ import {
 import Image from "next/image"
 import { asset } from "@/lib/asset"
 import {
+  channels,
   dimensions,
   looks,
   renderPhoto,
@@ -22,15 +23,17 @@ import s from "./studio.module.css"
 type Source = { image: HTMLImageElement; name: string }
 type Output = { url: string; size: number }
 
-export function Studio() {
+export function Studio({ extract = false }: { extract?: boolean }) {
+  const initialLook = extract ? "Red" : "Original"
+  const initialLimit = extract ? Infinity : 1920
   const [file, setFile] = useState<File>()
   const [source, setSource] = useState<Source>()
 
   const [error, setError] = useState("")
-  const [look, setLook] = useState<Look>("Original")
-  const [limit, setLimit] = useState(1920)
+  const [look, setLook] = useState<Look>(initialLook)
+  const [limit, setLimit] = useState(initialLimit)
   const [quality, setQuality] = useState(85)
-  const [format, setFormat] = useState<Format>("jpeg")
+  const [format, setFormat] = useState<Format>(extract ? "png" : "jpeg")
   const [before, setBefore] = useState(false)
   const input = useRef<HTMLInputElement>(null)
 
@@ -46,13 +49,13 @@ export function Studio() {
     setSource(undefined)
     setFile(next)
     reset()
-    setFormat(next?.type === "image/png" ? "png" : "jpeg")
+    setFormat(extract || next?.type === "image/png" ? "png" : "jpeg")
   }
   function reset() {
-    setLook("Original")
-    setLimit(1920)
+    setLook(initialLook)
+    setLimit(initialLimit)
     setQuality(85)
-    setFormat(file?.type === "image/png" ? "png" : "jpeg")
+    setFormat(extract || file?.type === "image/png" ? "png" : "jpeg")
     setBefore(false)
   }
 
@@ -91,7 +94,7 @@ export function Studio() {
     const { source, limit, look, format, quality } = request
     if (!source) return
     let active = true
-    let url: string | undefined
+
     const timer = setTimeout(async () => {
       try {
         const blob = await renderPhoto(
@@ -102,7 +105,7 @@ export function Studio() {
           quality
         )
         if (!active) return
-        url = URL.createObjectURL(blob)
+        const url = URL.createObjectURL(blob)
         setResult({ request, url, size: blob.size })
         setError("")
       } catch {
@@ -115,15 +118,20 @@ export function Studio() {
     return () => {
       active = false
       clearTimeout(timer)
-      if (url) URL.revokeObjectURL(url)
     }
   }, [request])
+
+  useEffect(() => {
+    if (!result) return
+    return () => URL.revokeObjectURL(result.url)
+  }, [result])
 
   const size = source && dimensions(source.image, limit)
   const name = file?.name.replace(/\.[^.]+$/, "") || "mountains"
   return (
     <div
       className={s.studio}
+      data-extract={extract}
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {
         e.preventDefault()
@@ -132,10 +140,12 @@ export function Studio() {
     >
       <header className={s.heading}>
         <div>
-          <h1>Photo studio</h1>
+          <h1>{extract ? "Extract channel" : "Photo studio"}</h1>
           <p>
             <LockKeyhole />
-            Your photo stays on this device.
+            {extract
+              ? "Export grayscale on this device."
+              : "Your photo stays on this device."}
           </p>
         </div>
         <input
@@ -167,7 +177,11 @@ export function Studio() {
                 unoptimized
                 fill
                 alt="Photo preview"
-                src={before || !output ? source.image.src : output.url}
+                src={
+                  before || result?.request.source !== source
+                    ? source.image.src
+                    : result.url
+                }
               />
             )}
             <button
@@ -176,7 +190,11 @@ export function Studio() {
               onClick={() => setBefore(!before)}
             >
               <Columns2 />
-              {before ? "Show edit" : "Show original"}
+              {before
+                ? extract
+                  ? "Show channel"
+                  : "Show edit"
+                : "Show original"}
             </button>
           </div>
           <div className={s.meta}>
@@ -191,48 +209,80 @@ export function Studio() {
               </button>
             )}
           </div>
-          <div className={s.row}>
-            <h2>Look</h2>
-            <button onClick={reset}>
-              <RotateCcw />
-              Reset
-            </button>
-          </div>
-          <div className={s.looks}>
-            {looks.map((label) => (
-              <button
-                key={label}
-                aria-pressed={look === label}
-                onClick={() => {
-                  setLook(label)
-                  setBefore(false)
-                }}
-              >
-                <span>
-                  {source && (
-                    <Image unoptimized alt="" fill src={source.image.src} />
-                  )}
-                </span>
-                {label}
-              </button>
-            ))}
-          </div>
+          {!extract && (
+            <>
+              <div className={s.row}>
+                <h2>Look</h2>
+                <button onClick={reset}>
+                  <RotateCcw />
+                  Reset
+                </button>
+              </div>
+              <div className={s.looks}>
+                {looks.map((label) => (
+                  <button
+                    key={label}
+                    aria-pressed={look === label}
+                    onClick={() => {
+                      setLook(label)
+                      setBefore(false)
+                    }}
+                  >
+                    <span>
+                      {source && (
+                        <Image unoptimized alt="" fill src={source.image.src} />
+                      )}
+                    </span>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}{" "}
         </section>
         <section aria-label="Export settings" className={s.panel}>
-          <h2>Export</h2>
-          <label>
-            Longest side
-            <select
-              value={limit}
-              onChange={(e) => setLimit(Number(e.target.value))}
-            >
-              {[640, 1080, 1920, 2560].map((value) => (
-                <option key={value} value={value}>
-                  Up to {value} px
-                </option>
-              ))}
-            </select>
-          </label>
+          {extract ? (
+            <fieldset>
+              <legend>Channel</legend>
+              <div className={s.channels}>
+                {channels.map((label) => (
+                  <button
+                    key={label}
+                    aria-pressed={look === label}
+                    onClick={() => {
+                      setLook(label)
+                      setBefore(false)
+                    }}
+                  >
+                    <span />
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <p>
+                {look === "Alpha"
+                  ? "White is opaque. Black is transparent."
+                  : "Brighter areas contain more " + look.toLowerCase() + "."}
+              </p>
+            </fieldset>
+          ) : (
+            <>
+              <h2>Export</h2>
+              <label>
+                Longest side
+                <select
+                  value={limit}
+                  onChange={(e) => setLimit(Number(e.target.value))}
+                >
+                  {[640, 1080, 1920, 2560].map((value) => (
+                    <option key={value} value={value}>
+                      Up to {value} px
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </>
+          )}
           <fieldset>
             <legend>Format</legend>
             <div className={s.formats}>
@@ -279,14 +329,18 @@ export function Studio() {
             className={s.download}
             href={output?.url}
             aria-disabled={!output}
-            download={name + "-edited." + (format === "jpeg" ? "jpg" : format)}
+            download={
+              name +
+              (extract ? "-" + look.toLowerCase() + "." : "-edited.") +
+              (format === "jpeg" ? "jpg" : format)
+            }
           >
             <ArrowDownToLine />
             Download {format === "webp" ? "WebP" : format.toUpperCase()}
           </a>
           <p>
             JPEG, PNG or WebP up to 25 MB. Animated images export as a still.
-            JPEG uses a white background.
+            {!extract && "JPEG uses a white background."}
           </p>
         </section>
       </div>

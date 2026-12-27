@@ -14,7 +14,7 @@ export function ImageWorkspace({
   return (
     <div
       className={cn(
-        "mx-auto w-full max-w-6xl px-4 py-8 sm:px-8 sm:py-10",
+        "tool-workspace mx-auto w-full max-w-6xl px-4 py-4 sm:px-8 sm:py-6",
         className
       )}
     >
