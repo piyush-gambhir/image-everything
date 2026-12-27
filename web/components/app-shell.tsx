@@ -1,3 +1,4 @@
+import { PageDrop } from "@/components/page-drop"
 import type { ReactNode } from "react"
 
 import { AppSidebar } from "@/components/app-sidebar"
@@ -12,6 +13,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <AppSidebar />
         <SidebarInset>
           <SiteHeader />
+          <PageDrop />
           <div className="flex flex-1 flex-col">{children}</div>
         </SidebarInset>
       </SidebarProvider>

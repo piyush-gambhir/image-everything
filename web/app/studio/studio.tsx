@@ -24,9 +24,15 @@ import s from "./studio.module.css"
 type Source = { image: HTMLImageElement; name: string }
 type Output = { url: string; size: number }
 
-export function Studio({ extract = false }: { extract?: boolean }) {
+export function Studio({
+  extract = false,
+  convert = false,
+}: {
+  extract?: boolean
+  convert?: boolean
+}) {
   const initialLook = extract ? "Red" : "Original"
-  const initialLimit = extract ? Infinity : 1920
+  const initialLimit = extract || convert ? Infinity : 1920
   const [file, setFile] = useState<File>()
   const [source, setSource] = useState<Source>()
 
@@ -34,7 +40,9 @@ export function Studio({ extract = false }: { extract?: boolean }) {
   const [look, setLook] = useState<Look>(initialLook)
   const [limit, setLimit] = useState(initialLimit)
   const [quality, setQuality] = useState(85)
-  const [format, setFormat] = useState<Format>(extract ? "png" : "jpeg")
+  const [format, setFormat] = useState<Format>(
+    extract || convert ? "png" : "jpeg"
+  )
   const [before, setBefore] = useState(false)
   const input = useRef<HTMLInputElement>(null)
 
@@ -45,18 +53,21 @@ export function Studio({ extract = false }: { extract?: boolean }) {
   const [result, setResult] = useState<Output & { request: typeof request }>()
   const output = result?.request === request ? result : undefined
 
+  function defaultFormat(photo?: File): Format {
+    if (convert) return photo?.type === "image/png" ? "webp" : "png"
+    return extract || photo?.type === "image/png" ? "png" : "jpeg"
+  }
   function changePhoto(next?: File) {
     setError("")
     setSource(undefined)
     setFile(next)
-    reset()
-    setFormat(extract || next?.type === "image/png" ? "png" : "jpeg")
+    reset(next)
   }
-  function reset() {
+  function reset(photo?: File) {
     setLook(initialLook)
     setLimit(initialLimit)
     setQuality(85)
-    setFormat(extract || file?.type === "image/png" ? "png" : "jpeg")
+    setFormat(defaultFormat(photo))
     setBefore(false)
   }
 
@@ -130,28 +141,29 @@ export function Studio({ extract = false }: { extract?: boolean }) {
   const size = source && dimensions(source.image, limit)
   const name = file?.name.replace(/\.[^.]+$/, "") || "mountains"
   return (
-    <div
-      className={s.studio}
-      data-extract={extract}
-      onDragOver={(e) => e.preventDefault()}
-      onDrop={(e) => {
-        e.preventDefault()
-        open(e.dataTransfer.files[0])
-      }}
-    >
+    <div className={s.studio} data-extract={extract}>
       <header className={s.heading}>
         <div>
-          <h1>{extract ? "Extract channel" : "Photo studio"}</h1>
+          <h1>
+            {convert
+              ? "Convert image"
+              : extract
+                ? "Extract channel"
+                : "Photo studio"}
+          </h1>
           <p>
             <LockKeyhole />
             {extract
               ? "Export grayscale on this device."
-              : "Your photo stays on this device."}
+              : convert
+                ? "Drop a photo anywhere to convert it on this device."
+                : "Your photo stays on this device."}
           </p>
         </div>
         <input
           hidden
           type="file"
+          data-page-drop="a photo"
           ref={input}
           accept="image/jpeg,image/png,image/webp"
           aria-label="Choose a photo"
@@ -194,12 +206,17 @@ export function Studio({ extract = false }: { extract?: boolean }) {
               {before
                 ? extract
                   ? "Show channel"
-                  : "Show edit"
+                  : convert
+                    ? "Show conversion"
+                    : "Show edit"
                 : "Show original"}
             </button>
           </div>
           <div className={s.meta}>
-            <span>{source?.name}</span>
+            <span>
+              {source?.name}
+              {convert && file && " · " + Math.ceil(file.size / 1024) + " KB"}
+            </span>
             {file && (
               <button
                 onClick={() => {
@@ -210,11 +227,11 @@ export function Studio({ extract = false }: { extract?: boolean }) {
               </button>
             )}
           </div>
-          {!extract && (
+          {!extract && !convert && (
             <>
               <div className={s.row}>
                 <h2>Look</h2>
-                <button onClick={reset}>
+                <button onClick={() => reset(file)}>
                   <RotateCcw />
                   Reset
                 </button>
@@ -268,24 +285,26 @@ export function Studio({ extract = false }: { extract?: boolean }) {
             </fieldset>
           ) : (
             <>
-              <h2>Export</h2>
-              <label>
-                Longest side
-                <Choice
-                  label="Longest side"
-                  className="mt-2"
-                  value={String(limit)}
-                  onChange={(v) => setLimit(Number(v))}
-                  options={[640, 1080, 1920, 2560].map((n) => ({
-                    label: "Up to " + n + " px",
-                    value: String(n),
-                  }))}
-                />
-              </label>
+              <h2>{convert ? "Convert to" : "Export"}</h2>
+              {!convert && (
+                <label>
+                  Longest side
+                  <Choice
+                    label="Longest side"
+                    className="mt-2"
+                    value={String(limit)}
+                    onChange={(v) => setLimit(Number(v))}
+                    options={[640, 1080, 1920, 2560].map((n) => ({
+                      label: "Up to " + n + " px",
+                      value: String(n),
+                    }))}
+                  />
+                </label>
+              )}
             </>
           )}
           <fieldset>
-            <legend>Format</legend>
+            <legend className={convert ? "sr-only" : undefined}>Format</legend>
             <div className={s.formats}>
               {(["jpeg", "png", "webp"] as const).map((type) => (
                 <button
@@ -332,7 +351,11 @@ export function Studio({ extract = false }: { extract?: boolean }) {
             aria-disabled={!output}
             download={
               name +
-              (extract ? "-" + look.toLowerCase() + "." : "-edited.") +
+              (convert
+                ? "-converted."
+                : extract
+                  ? "-" + look.toLowerCase() + "."
+                  : "-edited.") +
               (format === "jpeg" ? "jpg" : format)
             }
           >
@@ -341,7 +364,7 @@ export function Studio({ extract = false }: { extract?: boolean }) {
           </a>
           <p>
             JPEG, PNG or WebP up to 25 MB. Animated images export as a still.
-            {!extract && "JPEG uses a white background."}
+            {format === "jpeg" && " JPEG uses a white background."}
           </p>
         </section>
       </div>

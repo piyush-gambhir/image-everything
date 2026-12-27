@@ -47,6 +47,10 @@ export function ToolExplorer() {
             Use{" "}
             <Link className="underline underline-offset-4" href="/studio">
               Photo studio
+            </Link>
+            ,{" "}
+            <Link className="underline underline-offset-4" href="/convert">
+              Convert
             </Link>{" "}
             or{" "}
             <Link

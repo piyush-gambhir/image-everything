@@ -133,11 +133,13 @@ export function ToolFileInput({
   }
 
   return (
-    <section aria-label={label} className="min-w-0 space-y-3">
+    <section data-file-area aria-label={label} className="min-w-0 space-y-3">
       <input
         ref={inputRef}
         className="sr-only"
         type="file"
+        data-page-drop={multiple ? "images" : label.toLowerCase()}
+        data-filled={files.length ? "true" : undefined}
         accept={details.accept}
         multiple={multiple}
         aria-label={`Choose ${label.toLowerCase()}`}

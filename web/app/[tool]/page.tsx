@@ -42,5 +42,6 @@ export default async function ToolPage({ params }: ToolPageProps) {
   if (!tool) notFound()
 
   if (!HAS_SERVER && tool.id === "extract-channel") return <Studio extract />
+  if (!HAS_SERVER && tool.id === "convert") return <Studio convert />
   return <ToolPageClient tool={tool} />
 }

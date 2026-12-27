@@ -509,8 +509,7 @@ export const TOOL_MANIFEST = [
     slug: "convert",
     title: "Convert image format",
     shortTitle: "Convert",
-    description:
-      "Encode to an explicit still-image format with no silent fallback to JPEG.",
+    description: "Choose an output format and save a new copy of your image.",
     category: "optimize",
     endpoint: "/api/v2/images/convert",
     inputKind: "single",
