@@ -76,16 +76,15 @@ export default function HomePage() {
           <header className={styles.hero} id="home">
             <HomeMotion />
             <HomeNav>
-              <Link href="#tools">Tools</Link>
-              <Link href="#pipelines">Pipelines</Link>
               <Link className={styles.brand} href="#home">
                 <Images />
                 Image Everything
               </Link>
+              <Link href="#tools">Tools</Link>
+              <Link href="#pipelines">Pipelines</Link>
+
               <Link href="/docs">Docs</Link>
               <Link href="#faq">FAQ</Link>
-            </HomeNav>
-            <div className={styles.orbit}>
               <HomeSearch
                 items={[...TOOL_MANIFEST]
                   .sort(
@@ -98,26 +97,32 @@ export default function HomePage() {
                     keywords: tool.description,
                   }))}
               />
-            </div>
+              <a href="#demo" className={styles.demoLink}>
+                Try the demo <ArrowUpRight />
+              </a>
+            </HomeNav>
             <div className={styles.pitch}>
               <div>
-                <small>Your image toolkit</small>
-                <h1>
-                  <span>Give every image</span> <span>the right finish.</span>
-                </h1>
+                <h1>Every photo, ready to share</h1>
                 <p>
-                  Resize, convert and edit images with {TOOL_MANIFEST.length}{" "}
-                  tools. <br />
-                  Apply one edit or build a reusable pipeline.
+                  Resize, crop and convert your photos with{" "}
+                  {TOOL_MANIFEST.length} tools. Make a single change or save a
+                  sequence of edits for your next batch.
                 </p>
               </div>
               <Link className={styles.pill} href="/tools">
                 Open image tools <ArrowRight />
               </Link>
             </div>
+            <div className={styles.art}>
+              <a className={styles.pin} href="#demo">
+                <strong>Before and after</strong>Drag to compare edits
+              </a>
+            </div>
           </header>
           <div className={styles.grid}>
             <section className={styles.shortcuts} aria-label="Shortcuts">
+              <span>Go straight to an image tool</span>
               <Link href="/resize">
                 <Scaling />
                 Resize
@@ -140,18 +145,14 @@ export default function HomePage() {
               </Link>
             </section>
             <section className={styles.intro}>
-              <small>How it works</small>
-              <h2>
-                One image, many formats.{" "}
-                <span>
-                  Crop a thumbnail, adjust the color and compress the result.
-                </span>{" "}
-                Run those steps in one request.
-              </h2>
+              <h2>One photo, ready for every screen</h2>
+              <p>
+                Get the dimensions, composition and file size right before you
+                publish.
+              </p>
             </section>
             <div className={styles.cards}>
               <Link data-feature href="/resize">
-                <Scaling />
                 <h3>
                   Resize photos
                   <ArrowUpRight />
@@ -159,7 +160,6 @@ export default function HomePage() {
                 <p>Set exact dimensions for a banner or profile photo.</p>
               </Link>
               <Link data-feature href="/crop">
-                <Crop />
                 <h3>
                   Crop an image
                   <ArrowUpRight />
@@ -167,7 +167,6 @@ export default function HomePage() {
                 <p>Select the part of the frame you want to keep.</p>
               </Link>
               <Link data-feature href="/compress">
-                <Minimize2 />
                 <h3>
                   Compress files
                   <ArrowUpRight />
