@@ -65,6 +65,17 @@ describe("manifest tool workspace rendering", () => {
     }
   })
 
+  it("keeps percentage and pixel sizes mutually exclusive", () => {
+    render(<ToolPageClient tool={getToolById("resize")!} />)
+    const width = screen.getByRole("spinbutton", { name: /^width/i })
+    const percent = screen.getByRole("spinbutton", { name: /^percentage/i })
+    fireEvent.change(percent, { target: { value: "65" } })
+    expect(width).toHaveValue(null)
+    expect(percent).toHaveValue(65)
+    fireEvent.change(width, { target: { value: "320" } })
+    expect(percent).toHaveValue(null)
+    expect(width).toHaveValue(320)
+  })
   it("exposes accessible upload and pipeline actions", () => {
     render(<ToolPageClient tool={getToolById("process")!} />)
     expect(

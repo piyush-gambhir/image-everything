@@ -35,19 +35,22 @@ export function ToolExplorer() {
   }, [category, query])
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8 sm:py-12">
-      <h1 className="display-2">What does your image need?</h1>
+    <div className="directory mx-auto w-full max-w-6xl px-4 py-8 sm:px-8 sm:py-12">
+      <header className="product-banner">
+        <span className="product-label">Image Everything tools</span>
+        <h1 className="display-2">What does your image need?</h1>
 
-      <div className="relative mt-6 max-w-xl">
-        <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search compress, palette, collage…"
-          aria-label="Search image tools"
-          className="h-12 pl-11 text-base md:text-base"
-        />
-      </div>
+        <div className="relative mt-6 max-w-xl">
+          <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search compress, palette, collage…"
+            aria-label="Search image tools"
+            className="h-12 pl-11 text-base md:text-base"
+          />
+        </div>
+      </header>
 
       <div
         role="group"

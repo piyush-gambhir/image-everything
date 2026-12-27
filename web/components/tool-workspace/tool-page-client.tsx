@@ -60,10 +60,23 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
     cancelOperation()
   }, [revision, cancelOperation])
 
-  const updateOptions = React.useCallback((next: OptionValues) => {
-    setOptions(next)
-    setRevision((current) => current + 1)
-  }, [])
+  const updateOptions = React.useCallback(
+    (next: OptionValues) => {
+      setOptions((previous) => {
+        if (tool.id !== "resize" || next.percent === undefined) return next
+        const updated = { ...next }
+        if (previous.percent !== next.percent) {
+          delete updated.width
+          delete updated.height
+        } else if (next.width !== undefined || next.height !== undefined) {
+          delete updated.percent
+        }
+        return updated
+      })
+      setRevision((current) => current + 1)
+    },
+    [tool.id]
+  )
 
   const updatePrimary = React.useCallback((next: File[]) => {
     setPrimaryFiles(next)
@@ -261,6 +274,23 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
             ) : (
               <OptionControls
                 controls={tool.controls}
+                advancedPaths={
+                  tool.id === "resize"
+                    ? [
+                        "position",
+                        "kernel",
+                        "background",
+                        "withoutEnlargement",
+                        "withoutReduction",
+                      ]
+                    : [
+                        "progressive",
+                        "mozjpeg",
+                        "chromaSubsampling",
+                        "compressionLevel",
+                        "effort",
+                      ]
+                }
                 value={options}
                 fallbackValue={tool.defaults}
                 unavailableFormats={unavailableFormats}
@@ -270,7 +300,7 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
           </CardContent>
         </Card>
 
-        <div className="sticky bottom-0 z-10 -mt-px bg-background py-4">
+        <div className="run-action sticky bottom-0 z-10 -mt-px bg-background py-4">
           <Button
             type="button"
             size="lg"

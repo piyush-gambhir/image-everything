@@ -1,12 +1,22 @@
+import {
+  Images,
+  Scaling,
+  Crop,
+  Minimize2,
+  RefreshCw,
+  SlidersHorizontal,
+  ArrowRight,
+  ArrowUpRight,
+  Plus,
+} from "lucide-react"
+import { HomeSearch, HomeNav, HomeMotion } from "./home-search"
+import styles from "./home.module.css"
 import { ServerCodeBlock } from "fumadocs-ui/components/codeblock.rsc"
 import Link from "next/link"
 
-import { CardFan } from "@/components/card-fan"
 import { CodeTabs } from "@/components/code-tabs"
 import { EffectGrid } from "@/components/effect-grid"
 import { LiveEditor } from "@/components/live-editor"
-import { MarketingHeader } from "@/components/marketing-header"
-import { PRINTS } from "@/components/photo-prints"
 import { PipelineStrip } from "@/components/pipeline-strip"
 import { SiteFooter } from "@/components/site-footer"
 import { CATEGORY_META, TOOL_MANIFEST } from "@/lib/tools/manifest"
@@ -60,38 +70,121 @@ const SLUGS: ReadonlySet<string> = new Set(
 export default function HomePage() {
   return (
     <div className="flex min-h-svh flex-col">
-      <MarketingHeader />
       <main className="flex-1">
-        <section className="sky">
-          <div className="site-container hero-copy pt-12 sm:pt-16">
-            <div className="mx-auto flex max-w-4xl flex-col items-center text-center">
-              <h1 className="display-1">Edit images by hand or by API</h1>
-              <p className="lead mt-5 max-w-lg">
-                {TOOL_MANIFEST.length} tools to compress, convert, crop, color
-                and inspect images. Everything in the browser works the same
-                from your code.
-              </p>
-              <div className="mt-8 flex flex-wrap justify-center gap-3">
-                <Link href="/tools" className="btn btn-primary">
-                  Open the tools
-                </Link>
-                <Link href="/docs/quickstart" className="btn btn-secondary">
-                  Read the quickstart
-                </Link>
+        <div data-homepage className={styles.landing}>
+          <header className={styles.hero} id="home">
+            <HomeMotion />
+            <HomeNav>
+              <Link href="#tools">Tools</Link>
+              <Link href="#pipelines">Pipelines</Link>
+              <Link className={styles.brand} href="#home">
+                <Images />
+                Image Everything
+              </Link>
+              <Link href="/docs">Docs</Link>
+              <Link href="#faq">FAQ</Link>
+            </HomeNav>
+            <div className={styles.orbit}>
+              <HomeSearch
+                items={TOOL_MANIFEST.map((tool) => ({
+                  title: tool.title,
+                  href: "/" + tool.slug,
+                  keywords: tool.description,
+                }))}
+              />
+            </div>
+            <div className={styles.pitch}>
+              <div>
+                <small>Your image toolkit</small>
+                <h1>
+                  <span>Give every image</span> <span>the right finish.</span>
+                </h1>
+                <p>
+                  Resize, convert and edit images with {TOOL_MANIFEST.length}{" "}
+                  tools. <br />
+                  Apply one edit or build a reusable pipeline.
+                </p>
               </div>
+              <Link className={styles.pill} href="/tools">
+                Open image tools <ArrowRight />
+              </Link>
+            </div>
+          </header>
+          <div className={styles.grid}>
+            <section className={styles.shortcuts} aria-label="Shortcuts">
+              <Link href="/resize">
+                <Scaling />
+                Resize
+              </Link>
+              <Link href="/crop">
+                <Crop />
+                Crop
+              </Link>
+              <Link href="/compress">
+                <Minimize2 />
+                Compress
+              </Link>
+              <Link href="/convert">
+                <RefreshCw />
+                Convert
+              </Link>
+              <Link href="/filters">
+                <SlidersHorizontal />
+                Filters
+              </Link>
+            </section>
+            <section className={styles.intro}>
+              <small>How it works</small>
+              <h2>
+                One image, many formats.{" "}
+                <span>
+                  Crop a thumbnail, adjust the color and compress the result.
+                </span>{" "}
+                Run those steps in one request.
+              </h2>
+            </section>
+            <div className={styles.cards}>
+              <Link data-feature href="/resize">
+                <Scaling />
+                <h3>
+                  Resize photos
+                  <ArrowUpRight />
+                </h3>
+                <p>Set exact dimensions for a banner or profile photo.</p>
+              </Link>
+              <Link data-feature href="/crop">
+                <Crop />
+                <h3>
+                  Crop an image
+                  <ArrowUpRight />
+                </h3>
+                <p>Select the part of the frame you want to keep.</p>
+              </Link>
+              <Link data-feature href="/compress">
+                <Minimize2 />
+                <h3>
+                  Compress files
+                  <ArrowUpRight />
+                </h3>
+                <p>Reduce file size before publishing to the web.</p>
+              </Link>
             </div>
           </div>
-          <div className="mt-12 px-4 sm:mt-8">
-            <CardFan cards={PRINTS} />
-          </div>
-        </section>
+        </div>
 
-        <section>
-          <div className="site-container pt-[clamp(5rem,10vw,8.5rem)]">
-            <h2 className="display-2">Drag the edit across the photo</h2>
-            <div className="mt-10">
-              <LiveEditor />
+        <section className={styles.showcase} id="demo">
+          <div className={styles.caption}>
+            <div>
+              <small>Interactive demo</small>
+              <h2>Drag the edit across the photo</h2>
             </div>
+            <p>
+              Choose an effect and move the divider to compare it with the
+              original photo.
+            </p>
+          </div>
+          <div className={styles.stage}>
+            <LiveEditor />
           </div>
         </section>
 
@@ -197,6 +290,30 @@ export default function HomePage() {
               </dl>
             </div>
           </div>
+        </section>
+        <section id="faq" className={styles.faq}>
+          <small>FAQ</small>
+          <h2>Common questions</h2>
+          <details>
+            <summary>
+              Which files can I edit?
+              <Plus />
+            </summary>
+            <p>
+              Open JPEG, PNG, WebP, AVIF, GIF, TIFF and HEIC still images. Each
+              file can be up to 25 MiB.
+            </p>
+          </details>
+          <details>
+            <summary>
+              Can I repeat the same edits?
+              <Plus />
+            </summary>
+            <p>
+              Use Pipeline to arrange operations in order. Use Batch to process
+              up to 20 images at a time.
+            </p>
+          </details>
         </section>
       </main>
       <SiteFooter />

@@ -1,6 +1,6 @@
 "use client"
 
-import { BookOpen, LayoutGrid, Search } from "lucide-react"
+import { BookOpen, ChevronDown, LayoutGrid, Search } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import * as React from "react"
@@ -8,6 +8,7 @@ import * as React from "react"
 import { Mark } from "@/components/wordmark"
 import { Input } from "@/components/ui/input"
 import {
+  useSidebar,
   Sidebar,
   SidebarContent,
   SidebarFooter,
@@ -27,6 +28,14 @@ import { TOOL_CATEGORIES } from "@/lib/tools/types"
 export function AppSidebar() {
   const pathname = usePathname()
   const [query, setQuery] = React.useState("")
+  const { state, isMobile, setOpenMobile } = useSidebar()
+  const [hidden, setHidden] = React.useState<Set<string>>(new Set())
+  const content = React.useRef<HTMLDivElement>(null)
+  React.useEffect(() => {
+    content.current
+      ?.querySelector('[data-active="true"]')
+      ?.scrollIntoView({ block: "nearest" })
+  }, [pathname, state, query])
   const normalized = query.trim().toLowerCase()
   const filtered = normalized
     ? TOOL_MANIFEST.filter((tool) =>
@@ -46,7 +55,7 @@ export function AppSidebar() {
               <Link href="/" aria-label={`${site.name} home`}>
                 <Mark className="size-6! shrink-0" />
                 <span className="text-[0.9375rem] font-semibold tracking-[-0.015em]">
-                  {site.name}
+                  Image Everything
                 </span>
               </Link>
             </SidebarMenuButton>
@@ -63,7 +72,7 @@ export function AppSidebar() {
           />
         </div>
       </SidebarHeader>
-      <SidebarContent>
+      <SidebarContent ref={content}>
         <SidebarGroup className="pb-0">
           <SidebarMenu>
             <SidebarMenuItem>
@@ -72,7 +81,7 @@ export function AppSidebar() {
                 isActive={pathname === "/tools"}
                 tooltip="All tools"
               >
-                <Link href="/tools">
+                <Link href="/tools" onClick={() => setOpenMobile(false)}>
                   <LayoutGrid className="size-4" />
                   <span>All tools</span>
                 </Link>
@@ -83,12 +92,32 @@ export function AppSidebar() {
         {TOOL_CATEGORIES.map((category) => {
           const tools = filtered.filter((tool) => tool.category === category)
           if (tools.length === 0) return null
+          const expanded =
+            Boolean(normalized) ||
+            (!isMobile && state === "collapsed") ||
+            !hidden.has(category)
           return (
             <SidebarGroup key={category}>
-              <SidebarGroupLabel className="text-[13px] font-semibold text-foreground">
-                {CATEGORY_META[category].label}
+              <SidebarGroupLabel asChild>
+                <button
+                  type="button"
+                  className="rail-toggle group-data-[collapsible=icon]:hidden"
+                  aria-expanded={expanded}
+                  disabled={!!normalized}
+                  onClick={() =>
+                    setHidden((previous) => {
+                      const next = new Set(previous)
+                      if (next.has(category)) next.delete(category)
+                      else next.add(category)
+                      return next
+                    })
+                  }
+                >
+                  {CATEGORY_META[category].label}
+                  {!normalized && <ChevronDown className="size-3.5" />}
+                </button>
               </SidebarGroupLabel>
-              <SidebarGroupContent>
+              <SidebarGroupContent hidden={!expanded}>
                 <SidebarMenu>
                   {tools.map((tool) => {
                     const href = `/${tool.slug}`
@@ -102,7 +131,11 @@ export function AppSidebar() {
                           isActive={isActive}
                           tooltip={tool.shortTitle}
                         >
-                          <Link href={href}>
+                          <Link
+                            href={href}
+                            aria-current={isActive ? "page" : undefined}
+                            onClick={() => setOpenMobile(false)}
+                          >
                             <Icon className="size-4" />
                             <span>{tool.shortTitle}</span>
                           </Link>

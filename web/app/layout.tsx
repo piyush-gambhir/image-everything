@@ -6,6 +6,7 @@ import SearchDialog from "@/components/search-dialog"
 import { env } from "@/env"
 
 import "./globals.css"
+import "./design.css"
 
 const geist = Geist({
   subsets: ["latin"],
@@ -56,8 +57,8 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  colorScheme: "dark",
-  themeColor: "#0a0a0a",
+  colorScheme: "light",
+  themeColor: "#fbfaf8",
 }
 
 export default function RootLayout({
@@ -68,7 +69,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark ${geist.variable} ${geistMono.variable} font-sans antialiased`}
+      className={`light ${geist.variable} ${geistMono.variable} font-sans antialiased`}
     >
       <body className="flex min-h-svh flex-col">
         <RootProvider theme={{ enabled: false }} search={{ SearchDialog }}>

@@ -10,6 +10,7 @@ import type { SerializableValue, ToolControl } from "@/lib/tools/types"
 export type OptionValues = Record<string, SerializableValue>
 
 export function OptionControls({
+  advancedPaths = [],
   controls,
   value,
   fallbackValue = {},
@@ -17,6 +18,7 @@ export function OptionControls({
   onChange,
   className,
 }: {
+  advancedPaths?: readonly string[]
   controls: readonly ToolControl[]
   value: OptionValues
   fallbackValue?: OptionValues
@@ -32,78 +34,89 @@ export function OptionControls({
     )
   }
 
+  const visible = controls.filter((control) =>
+    matchesCondition(value, control.visibleWhen)
+  )
+  const advanced = visible.filter((control) =>
+    advancedPaths.includes(control.path)
+  )
+  const renderControl = (control: ToolControl) => {
+    return (
+      <ControlField
+        key={control.path}
+        control={control}
+        value={getValueAtPath(value, control.path)}
+        unavailableFormats={unavailableFormats}
+        onChange={(next) => {
+          let updated = setValueAtPath(value, control.path, next)
+          for (const candidate of controls) {
+            if (
+              (control.type === "select" || control.type === "boolean") &&
+              candidate.type === "select" &&
+              conditionUsesPath(candidate.visibleWhen, control.path) &&
+              matchesCondition(updated, candidate.visibleWhen) &&
+              !candidate.options.some(
+                (option) =>
+                  option.value === getValueAtPath(updated, candidate.path)
+              ) &&
+              candidate.options[0]
+            ) {
+              updated = setValueAtPath(
+                updated,
+                candidate.path,
+                (
+                  candidate.options.find(
+                    (option) =>
+                      candidate.path !== "format" ||
+                      !unavailableFormats.has(String(option.value))
+                  ) ?? candidate.options[0]
+                ).value
+              )
+            }
+            if (
+              (control.type === "select" || control.type === "boolean") &&
+              candidate.type === "range" &&
+              conditionUsesPath(candidate.visibleWhen, control.path) &&
+              matchesCondition(updated, candidate.visibleWhen)
+            ) {
+              const current = getValueAtPath(updated, candidate.path)
+              if (typeof current === "number") {
+                updated = setValueAtPath(
+                  updated,
+                  candidate.path,
+                  Math.min(
+                    candidate.max ?? Number.POSITIVE_INFINITY,
+                    Math.max(candidate.min ?? Number.NEGATIVE_INFINITY, current)
+                  )
+                )
+              }
+            }
+            if (
+              matchesCondition(updated, candidate.visibleWhen) &&
+              getValueAtPath(updated, candidate.path) === undefined
+            ) {
+              const fallback = getValueAtPath(fallbackValue, candidate.path)
+              if (fallback !== undefined) {
+                updated = setValueAtPath(updated, candidate.path, fallback)
+              }
+            }
+          }
+          onChange(updated)
+        }}
+      />
+    )
+  }
   return (
     <div className={cn("space-y-5", className)}>
-      {controls.map((control) => {
-        if (!matchesCondition(value, control.visibleWhen)) return null
-        return (
-          <ControlField
-            key={control.path}
-            control={control}
-            value={getValueAtPath(value, control.path)}
-            unavailableFormats={unavailableFormats}
-            onChange={(next) => {
-              let updated = setValueAtPath(value, control.path, next)
-              for (const candidate of controls) {
-                if (
-                  (control.type === "select" || control.type === "boolean") &&
-                  candidate.type === "select" &&
-                  conditionUsesPath(candidate.visibleWhen, control.path) &&
-                  matchesCondition(updated, candidate.visibleWhen) &&
-                  !candidate.options.some(
-                    (option) =>
-                      option.value === getValueAtPath(updated, candidate.path)
-                  ) &&
-                  candidate.options[0]
-                ) {
-                  updated = setValueAtPath(
-                    updated,
-                    candidate.path,
-                    (
-                      candidate.options.find(
-                        (option) =>
-                          candidate.path !== "format" ||
-                          !unavailableFormats.has(String(option.value))
-                      ) ?? candidate.options[0]
-                    ).value
-                  )
-                }
-                if (
-                  (control.type === "select" || control.type === "boolean") &&
-                  candidate.type === "range" &&
-                  conditionUsesPath(candidate.visibleWhen, control.path) &&
-                  matchesCondition(updated, candidate.visibleWhen)
-                ) {
-                  const current = getValueAtPath(updated, candidate.path)
-                  if (typeof current === "number") {
-                    updated = setValueAtPath(
-                      updated,
-                      candidate.path,
-                      Math.min(
-                        candidate.max ?? Number.POSITIVE_INFINITY,
-                        Math.max(
-                          candidate.min ?? Number.NEGATIVE_INFINITY,
-                          current
-                        )
-                      )
-                    )
-                  }
-                }
-                if (
-                  matchesCondition(updated, candidate.visibleWhen) &&
-                  getValueAtPath(updated, candidate.path) === undefined
-                ) {
-                  const fallback = getValueAtPath(fallbackValue, candidate.path)
-                  if (fallback !== undefined) {
-                    updated = setValueAtPath(updated, candidate.path, fallback)
-                  }
-                }
-              }
-              onChange(updated)
-            }}
-          />
-        )
-      })}
+      {visible
+        .filter((control) => !advancedPaths.includes(control.path))
+        .map(renderControl)}
+      {advanced.length > 0 && (
+        <details className="settings-fold space-y-4">
+          <summary>Advanced settings</summary>
+          {advanced.map(renderControl)}
+        </details>
+      )}
     </div>
   )
 }

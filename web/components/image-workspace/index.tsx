@@ -35,7 +35,7 @@ export function WorkspaceHeader({
   icon?: React.ReactNode
 }) {
   return (
-    <header className="flex items-start gap-3 lg:col-span-2">
+    <header className="product-banner flex items-start gap-3 lg:col-span-2">
       {icon && (
         <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">
           {icon}
