@@ -6,7 +6,7 @@ import * as React from "react"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { formatBytes } from "@/lib/files"
+import { canPreviewInBrowser, formatBytes } from "@/lib/files"
 import type {
   ToolOperationResult,
   ToolResponseWithUrl,
@@ -15,16 +15,35 @@ import type {
 import { AuxiliaryNotice } from "./auxiliary-notice"
 
 export function ToolResult({
+  original,
   result,
   stale,
   onRetryAuxiliary,
 }: {
+  original?: File
   result: ToolOperationResult
   stale: boolean
   onRetryAuxiliary?: () => void
 }) {
+  const panel = React.useRef<HTMLElement>(null)
+  React.useEffect(() => {
+    if (stale) return
+    const node = panel.current
+    node?.focus({ preventScroll: true })
+    if (
+      node &&
+      (node.getBoundingClientRect().top < 72 ||
+        node.getBoundingClientRect().top > window.innerHeight - 210)
+    )
+      node.scrollIntoView?.({ block: "start" })
+  }, [result.primary, stale])
   return (
-    <section aria-labelledby="tool-result-heading" className="space-y-3">
+    <section
+      ref={panel}
+      tabIndex={-1}
+      aria-labelledby="tool-result-heading"
+      className="output-panel scroll-mt-24 space-y-3"
+    >
       {stale && (
         <div
           role="status"
@@ -36,6 +55,7 @@ export function ToolResult({
         </div>
       )}
       <ResultCard
+        original={stale ? undefined : original}
         result={result.primary}
         title={
           result.primary.kind === "json"
@@ -63,11 +83,13 @@ export function ToolResult({
 }
 
 function ResultCard({
+  original,
   result,
   title,
   headingId,
   stale,
 }: {
+  original?: File
   result: ToolResponseWithUrl
   title: string
   headingId?: string
@@ -87,18 +109,30 @@ function ResultCard({
   }
 
   const isZip = result.kind === "zip"
+  const savings =
+    !isZip && original?.size
+      ? Math.floor((1 - result.size / original.size) * 100)
+      : 0
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-3">
-        <div>
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0 pb-3">
+        <div className="w-full min-w-0 sm:flex-1">
           <CardTitle id={resolvedHeadingId} className="text-sm">
             {title}
           </CardTitle>
           <p className="mt-1 text-[13px] text-muted-foreground">
-            {result.filename} · {formatBytes(result.size)}
+            <span className="block truncate" title={result.filename}>
+              {result.filename}
+            </span>
+            {formatBytes(result.size)}
             {result.width && result.height
               ? ` · ${result.width}×${result.height}`
               : ""}
+            {savings > 0 && (
+              <span className="ml-2 inline-block rounded-full bg-emerald-100 px-2 py-0.5 font-semibold text-emerald-900">
+                {savings}% smaller
+              </span>
+            )}
             {result.fileCount ? ` · ${result.fileCount} files` : ""}
           </p>
         </div>
@@ -106,6 +140,7 @@ function ResultCard({
           type="button"
           size="sm"
           disabled={stale}
+          className="w-full sm:w-auto"
           onClick={() => download(result.url, result.filename)}
         >
           <Download /> Download
@@ -124,21 +159,92 @@ function ResultCard({
             </div>
           </div>
         ) : (
-          <div className="grid min-h-64 place-items-center rounded-xl bg-muted/30 p-4">
-            {result.url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={result.url}
-                alt="Processed image result"
-                className="max-h-[32rem] max-w-full rounded-lg object-contain"
-              />
-            ) : (
-              <ImageIcon className="size-9 text-muted-foreground" />
-            )}
-          </div>
+          <ImagePreview
+            key={result.url}
+            url={result.url}
+            original={original}
+            ratio={
+              result.width && result.height
+                ? result.width / result.height
+                : undefined
+            }
+          />
         )}
       </CardContent>
     </Card>
+  )
+}
+
+function ImagePreview({
+  url,
+  original,
+  ratio,
+}: {
+  url: string
+  original?: File
+  ratio?: number
+}) {
+  const [before, setBefore] = React.useState(false)
+  const [failed, setFailed] = React.useState(false)
+  const [originalFailed, setOriginalFailed] = React.useState(false)
+  const showOriginal = before && original && !originalFailed
+  const source = React.useRef<HTMLImageElement>(null)
+  const comparable =
+    !!original && canPreviewInBrowser(original) && !originalFailed
+  React.useEffect(() => {
+    const image = source.current
+    if (!original || !image || !comparable) return
+    const local = URL.createObjectURL(original)
+    image.src = local
+    return () => URL.revokeObjectURL(local)
+  }, [original, comparable])
+  return (
+    <div className="space-y-3">
+      {comparable && (
+        <div
+          role="group"
+          aria-label="Compare images"
+          className="preview-switch"
+        >
+          {["Original", "Result"].map((label, index) => (
+            <button
+              type="button"
+              key={label}
+              aria-pressed={before === (index === 0)}
+              onClick={() => setBefore(index === 0)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="preview-stage" style={{ aspectRatio: ratio ?? 1 }}>
+        {comparable && (
+          // Local object URLs must stay in the browser.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            ref={source}
+            hidden={!showOriginal}
+            alt="Original image"
+            onError={() => setOriginalFailed(true)}
+          />
+        )}
+        {!showOriginal &&
+          (url && !failed ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={url}
+              alt="Processed image result"
+              onError={() => setFailed(true)}
+            />
+          ) : (
+            <p className="text-center text-sm text-muted-foreground">
+              <ImageIcon className="mx-auto mb-2" />
+              Preview unavailable for this format.
+            </p>
+          ))}
+      </div>
+    </div>
   )
 }
 

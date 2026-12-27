@@ -55,6 +55,10 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
       : undefined,
   })
   const cancelOperation = operation.cancel
+  const failure = React.useRef<HTMLDivElement>(null)
+  React.useEffect(() => {
+    if (operation.error) failure.current?.focus()
+  }, [operation.error])
 
   React.useEffect(() => {
     cancelOperation()
@@ -204,7 +208,12 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
         )}
 
         {operation.error && (
-          <div role="alert" className="rounded-xl bg-destructive/10 p-4">
+          <div
+            ref={failure}
+            tabIndex={-1}
+            role="alert"
+            className="scroll-mt-24 rounded-xl bg-destructive/10 p-4"
+          >
             <div className="flex items-start gap-3">
               <ShieldAlert className="mt-0.5 size-5 shrink-0 text-destructive" />
               <div className="min-w-0 flex-1">
@@ -243,6 +252,12 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
         {operation.result && (
           <ToolResult
             result={operation.result}
+            original={
+              tool.inputKind === "single" &&
+              (!tool.inputFileKind || tool.inputFileKind === "image")
+                ? primaryFiles[0]
+                : undefined
+            }
             stale={operation.isStale}
             onRetryAuxiliary={operation.isLoading ? undefined : retryAuxiliary}
           />
@@ -304,13 +319,13 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
           <Button
             type="button"
             size="lg"
-            disabled={!canRun}
-            onClick={() => void run()}
+            disabled={!operation.isLoading && !canRun}
+            onClick={operation.isLoading ? cancelOperation : () => void run()}
             className="h-12 w-full text-base"
           >
             {operation.isLoading ? (
               <>
-                <Loader2 className="animate-spin" /> Processing…
+                <Loader2 className="animate-spin" /> Cancel request
               </>
             ) : (
               <>
@@ -366,17 +381,6 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
             server. Choose one of the enabled formats.
           </p>
         )}
-        {operation.isLoading && (
-          <Button
-            type="button"
-            variant="outline"
-            onClick={operation.cancel}
-            className="w-full"
-          >
-            Cancel request
-          </Button>
-        )}
-
         {tool.notes?.map((note) => (
           <p
             key={note}

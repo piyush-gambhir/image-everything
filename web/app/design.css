@@ -785,3 +785,109 @@ details:not([open]) > .rail-toggle svg,
     display: none;
   }
 }
+
+.output-panel button {
+  min-height: 44px;
+}
+.preview-switch {
+  display: flex;
+  gap: 0.25rem;
+  background: var(--field);
+  border-radius: 2rem;
+  width: fit-content;
+  padding: 0.22rem;
+  margin-inline: auto;
+}
+.preview-switch button {
+  border-radius: 2rem;
+  min-width: 6rem;
+  padding: 0 1rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.preview-switch button[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+}
+.preview-stage {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 9rem;
+  max-height: clamp(13rem, 45svh, 29rem);
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  border-radius: 1rem;
+  overflow: hidden;
+  background-color: #f7f6f6;
+  background-image: conic-gradient(
+    #eeeef0 25%,
+    transparent 0 50%,
+    #eeeef0 0 75%,
+    transparent 0
+  );
+  background-size: 24px 24px;
+}
+.preview-stage img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .output-panel {
+    animation: product-enter 0.38s var(--snap);
+  }
+  .preview-switch button {
+    transition:
+      background-color 0.18s,
+      color 0.18s;
+  }
+}
+
+@media (max-width: 767px) {
+  #nd-page figure.shiki pre {
+    width: 100%;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    tab-size: 2;
+  }
+  #nd-page figure.shiki .line {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  #nd-page figure.shiki button {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}
+
+.settings-fold > summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  list-style: none;
+}
+.settings-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.settings-fold > summary::after {
+  content: "";
+  display: block;
+  flex: none;
+  width: 0.48rem;
+  height: 0.48rem;
+  margin-right: 0.4rem;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  opacity: 0.7;
+}
+.settings-fold[open] > summary::after {
+  transform: rotate(225deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .settings-fold > summary::after {
+    transition: transform 0.2s;
+  }
+}
