@@ -1,0 +1,39 @@
+/* Matches the website's 404 page, which has styles of its own that must stay off the tool pages. */
+.page {
+  color-scheme: dark;
+  display: grid;
+  flex: 1;
+  align-content: center;
+  gap: 1rem;
+  padding: 6rem 1.25rem;
+  background: oklch(0.155 0.008 250);
+  color: oklch(0.965 0.004 250);
+}
+
+.page > * {
+  width: 100%;
+  max-width: 73.5rem;
+  margin-inline: auto;
+}
+
+.page h1 {
+  font-size: clamp(2.5rem, 5.2vw, 4.25rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+
+.page p {
+  font-size: 1.125rem;
+  color: oklch(0.77 0.012 250);
+}
+
+.page a {
+  color: oklch(0.965 0.004 250);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.page a:focus-visible {
+  outline-color: currentColor;
+}

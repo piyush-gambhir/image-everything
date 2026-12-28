@@ -1,10 +1,4 @@
 @font-face {
-  font-family: PrintDisplay;
-  src: url("./newsreader.woff2") format("woff2");
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
   font-family: HomeSans;
   src: url("./sans.woff2") format("woff2");
   font-weight: 100 1000;
@@ -54,8 +48,7 @@ body {
   color: var(--ink);
   border-radius: 1.4rem;
 }
-.product-banner h1,
-#nd-page h1 {
+.product-banner h1 {
   font-size: clamp(2rem, 3.5vw, 3.35rem);
 }
 .product-banner p {
@@ -65,24 +58,6 @@ body {
   display: block;
   text-transform: uppercase;
   margin-bottom: 0.7rem;
-}
-.site-footer {
-  background: #111;
-  color: #fbfaf8;
-}
-.site-footer .product-mark {
-  background: transparent;
-  color: inherit;
-}
-.site-footer .product-mark svg {
-  color: #161513;
-}
-.site-footer .footer-name {
-  font-family: HomeSans, sans-serif;
-}
-.site-footer a:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
 }
 @keyframes product-enter {
   from {
@@ -95,9 +70,7 @@ body {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .product-banner,
-  #nd-page h1,
-  .auth-card {
+  .product-banner {
     animation: product-enter 0.55s var(--snap) backwards;
   }
   .product-mark svg {
@@ -134,8 +107,7 @@ body {
     animation: none;
   }
 }
-/* The homepage keeps the dark sample workspaces. Inner screens use light surfaces. */
-html:root:not(:has([data-homepage])) {
+html:root {
   color-scheme: light;
   --background: var(--canvas);
   --surface-1: #f5f3ef;
@@ -235,39 +207,6 @@ html:root {
   --color-fd-popover: #fff;
   --color-fd-popover-foreground: var(--ink);
   --color-fd-ring: var(--ring);
-}
-#nd-docs-layout {
-  background: var(--canvas);
-}
-#nd-sidebar {
-  background: var(--rail);
-}
-#nd-subnav {
-  background: var(--paper);
-}
-#nd-page {
-  line-height: 1.65;
-}
-#nd-page .product-banner {
-  margin-block-end: 0.7rem;
-}
-#nd-page .product-banner p {
-  margin-top: 0.85rem;
-  line-height: 1.5;
-  max-width: 63ch;
-}
-#nd-page .prose :where(h2, h3) {
-  font-weight: 700;
-}
-#nd-page .prose a {
-  text-underline-offset: 3px;
-}
-#nd-page .prose :where(th, td) {
-  border-color: transparent;
-}
-#nd-toc a[data-active="true"] {
-  font-weight: 600;
-  color: var(--ink);
 }
 .workbar {
   background: var(--canvas);
@@ -425,42 +364,6 @@ main :is(.btn-primary, [data-variant="default"]) {
   }
 }
 
-#nd-docs-layout
-  :where(
-    header,
-    aside,
-    nav,
-    table,
-    td,
-    th,
-    tr,
-    hr,
-    figure,
-    [role="separator"],
-    .border,
-    .border-b,
-    .border-t,
-    .border-e
-  ) {
-  border: 0;
-}
-#nd-page .prose :where(th, td) {
-  padding: 0.7rem 0.85rem;
-}
-#nd-page .prose :where(thead, tbody tr:nth-child(even)) {
-  background: var(--field);
-}
-#nd-page .prose :where(h2, h3) {
-  letter-spacing: -0.04em;
-}
-#nd-page .prose figure {
-  box-shadow: none;
-}
-#nd-page .prose :where(a, button):focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 3px;
-}
-
 :where(a, button, [role="button"], summary):focus-visible {
   outline: 3px solid #6755d8;
   outline-offset: 3px;
@@ -492,7 +395,6 @@ main :is(.btn-primary, [data-variant="default"]) {
   height: 1.85rem;
 }
 
-#nd-sidebar a[data-active],
 [data-slot="sidebar-content"] [data-sidebar="menu-button"],
 [data-slot="sidebar-footer"] [data-sidebar="menu-button"] {
   color: color-mix(in srgb, var(--ink) 86%, transparent);
@@ -505,19 +407,16 @@ main :is(.btn-primary, [data-variant="default"]) {
     background-color 0.18s,
     color 0.18s;
 }
-#nd-sidebar a[data-active] svg,
 [data-slot="sidebar-content"] [data-sidebar="menu-button"] svg,
 [data-slot="sidebar-footer"] [data-sidebar="menu-button"] svg {
   color: color-mix(in srgb, var(--ink) 67%, transparent);
   stroke-width: 1.55;
 }
-#nd-sidebar a[data-active]:hover,
 [data-slot="sidebar-content"] [data-sidebar="menu-button"]:hover,
 [data-slot="sidebar-footer"] [data-sidebar="menu-button"]:hover {
   background: color-mix(in srgb, var(--ink) 4%, transparent);
   color: var(--ink);
 }
-#nd-sidebar a[data-active]:is([aria-current="page"], [data-active="true"]),
 [data-slot="sidebar-content"]
   [data-sidebar="menu-button"]:is([aria-current="page"], [data-active="true"]),
 [data-slot="sidebar-footer"]
@@ -526,7 +425,6 @@ main :is(.btn-primary, [data-variant="default"]) {
   color: var(--ink);
   font-weight: 570;
 }
-#nd-sidebar p,
 [data-slot="sidebar-group-label"] {
   color: color-mix(in srgb, var(--ink) 62%, transparent);
   font-size: 0.71rem;
@@ -591,11 +489,6 @@ details:not([open]) > .rail-toggle svg,
     line-height: 1.45;
   }
 
-  #nd-sidebar a[data-active],
-  #nd-subnav button {
-    min-height: 44px;
-  }
-
   .workbar :is(button, a[href*="docs"]),
   .settings-fold > summary {
     min-width: 44px;
@@ -647,108 +540,6 @@ details:not([open]) > .rail-toggle svg,
 }
 [data-mobile="true"][data-side="left"] {
   width: min(90vw, 21rem);
-}
-
-.site-footer nav a {
-  min-height: 44px;
-}
-@media (max-width: 640px) {
-  .site-footer nav {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 1rem;
-  }
-}
-
-/* Marketing examples use dark surfaces even with the light documentation theme. */
-.landing-code .line span[style*="--shiki-dark"] {
-  color: var(--shiki-dark);
-}
-.landing-code pre {
-  color: #e1e4e8;
-}
-
-.tool-directory {
-  font-family: HomeSans, sans-serif;
-  display: grid;
-  gap: clamp(2.2rem, 4vw, 4.5rem);
-}
-.tool-directory h3 {
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  font-size: clamp(1.35rem, 2.1vw, 2rem);
-  margin-bottom: 1rem;
-}
-.tool-directory ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  gap: 0.5rem;
-}
-.tool-directory a {
-  display: flex;
-  gap: 0.9rem;
-  align-items: center;
-  min-height: 3.5rem;
-  height: 100%;
-  background: #ffffff0f;
-  color: #fbfaf8;
-  border-radius: 1rem;
-  padding: 0.8rem 1rem;
-  font-weight: 550;
-  line-height: 1.25;
-  letter-spacing: -0.015em;
-}
-.tool-directory svg {
-  width: 1.18rem;
-  height: 1.18rem;
-  flex: none;
-  stroke-width: 1.7;
-}
-.tool-directory svg:first-child {
-  color: var(--tint);
-}
-.tool-directory svg:last-child {
-  margin-left: auto;
-  width: 1rem;
-  opacity: 0.55;
-}
-.tool-directory a:is(:hover, :focus-visible) {
-  color: var(--ink);
-  background: var(--tint);
-}
-.tool-directory a:is(:hover, :focus-visible) svg {
-  color: inherit;
-  opacity: 1;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .tool-directory a {
-    transition:
-      background-color 0.18s,
-      color 0.18s;
-  }
-  .tool-directory svg {
-    transition:
-      transform 0.28s,
-      opacity 0.2s;
-  }
-  .tool-directory a:is(:hover, :focus-visible) svg:last-child {
-    transform: translate(2px, -2px);
-  }
-}
-
-@media (max-width: 540px) {
-  .tool-directory ul {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .tool-directory a {
-    padding: 0.85rem;
-    gap: 0.65rem;
-    font-size: 0.9rem;
-    overflow-wrap: anywhere;
-  }
-  .tool-directory svg:last-child {
-    display: none;
-  }
 }
 
 .output-panel button {
@@ -809,23 +600,6 @@ details:not([open]) > .rail-toggle svg,
   }
 }
 
-@media (max-width: 767px) {
-  #nd-page figure.shiki pre {
-    width: 100%;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    tab-size: 2;
-  }
-  #nd-page figure.shiki .line {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-  #nd-page figure.shiki button {
-    min-width: 40px;
-    min-height: 40px;
-  }
-}
-
 .settings-fold > summary {
   display: flex;
   justify-content: space-between;
@@ -856,15 +630,6 @@ details:not([open]) > .rail-toggle svg,
     transition: transform 0.2s;
   }
 }
-
-.product-banner h1,
-#nd-page h1,
-.directory section h2 {
-  font-family: PrintDisplay, serif;
-  font-weight: 400;
-  letter-spacing: -0.05em;
-  line-height: 1.04;
-}
 .product-label {
   font:
     650 0.75rem/1.4 HomeSans,
@@ -894,7 +659,7 @@ details:not([open]) > .rail-toggle svg,
 }
 
 /* Keep the editing surface neutral so it doesn't tint color judgements. */
-html:root:has([data-slot="sidebar-wrapper"], #nd-docs-layout) {
+html:root:has([data-slot="sidebar-wrapper"]) {
   --ink: #1b1c20;
   --canvas: #f8f9fa;
   --rail: #f0f1f3;
@@ -1077,181 +842,6 @@ html:root:has([data-slot="sidebar-wrapper"], #nd-docs-layout) {
   }
   .tool-workspace .run-action {
     padding-top: 8px;
-  }
-}
-
-/* Documentation uses the console's reading and navigation surfaces. */
-#nd-docs-layout {
-  --color-fd-muted: #eff1f4;
-  --color-fd-secondary: #eff1f4;
-  --color-fd-muted-foreground: #565e69;
-}
-#nd-sidebar a[data-active] {
-  min-height: 36px;
-  font-size: 14px;
-}
-#nd-sidebar a[data-active="true"] {
-  background: white;
-  color: var(--ink);
-  font-weight: 650;
-}
-#nd-sidebar a[data-active="true"] svg {
-  color: #d23b12;
-}
-#nd-sidebar p {
-  margin-top: 14px;
-  margin-bottom: 3px;
-  font-size: 12px;
-  letter-spacing: 0;
-  text-transform: none;
-  color: #59616d;
-}
-#nd-sidebar button:has(kbd) {
-  background: white;
-  min-height: 38px;
-}
-#nd-sidebar kbd {
-  background: var(--field);
-}
-#nd-page {
-  padding-top: clamp(20px, 3vw, 44px);
-  gap: 18px;
-}
-#nd-page .docs-heading h1 {
-  font:
-    600 clamp(30px, 3vw, 42px)/1.12 HomeSans,
-    sans-serif;
-  letter-spacing: -0.05em;
-}
-#nd-page .docs-heading p {
-  font-size: 16px;
-  line-height: 1.5;
-  margin: 10px 0 0;
-  color: var(--muted-foreground);
-}
-#nd-page .prose {
-  font-size: 15px;
-  line-height: 1.72;
-  overflow-wrap: anywhere;
-}
-#nd-page .prose h2 {
-  margin-top: 1.65em;
-  margin-bottom: 0.65em;
-  font:
-    650 23px/1.25 HomeSans,
-    sans-serif;
-  letter-spacing: -0.035em;
-}
-#nd-page .prose h2:first-child {
-  margin-top: 0.65em;
-}
-#nd-page .prose h3 {
-  font-size: 18px;
-}
-#nd-page .prose table {
-  font-size: 14px;
-  line-height: 1.5;
-  margin: 0;
-  background: white;
-  border-radius: 12px;
-  overflow: hidden;
-}
-#nd-page .prose :is(th, td) {
-  padding: 12px;
-  vertical-align: top;
-}
-#nd-page .prose th {
-  background: var(--field);
-}
-#nd-page .prose td code {
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-#nd-page .prose figure.shiki {
-  border-radius: 14px;
-  box-shadow: none;
-  background: white;
-}
-#nd-page .prose figure.shiki pre {
-  line-height: 1.65;
-}
-#nd-page .prose a:has(h3) {
-  background: white;
-  border-radius: 14px;
-  box-shadow: none;
-  transition:
-    background 0.2s,
-    translate 0.25s var(--snap);
-}
-#nd-page .prose a:has(h3):hover {
-  background: #edf0f3;
-  translate: 0 -2px;
-}
-#nd-page .endpoint-list input {
-  background: white;
-}
-.endpoint-list details {
-  background: white;
-  border-radius: 12px;
-  margin-bottom: 6px;
-  overflow: hidden;
-}
-.endpoint-list summary {
-  transition: background 0.2s;
-}
-.endpoint-list summary:hover,
-.endpoint-list details[open] summary {
-  background: #ebedf0;
-}
-.endpoint-list summary span.text-brand {
-  font:
-    650 11px HomeSans,
-    sans-serif;
-  color: #126449;
-}
-.endpoint-list details pre {
-  background: var(--field);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-@media (max-width: 660px) {
-  #nd-page .doc-tools :is(table, tbody) {
-    display: block;
-    background: transparent;
-  }
-  #nd-page .doc-tools thead {
-    position: absolute;
-    clip-path: inset(50%);
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-  }
-  #nd-page .doc-tools tr {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 6px 10px;
-    padding: 14px;
-    margin-bottom: 8px;
-    border-radius: 12px;
-    background: white;
-  }
-  #nd-page .doc-tools td {
-    padding: 0;
-    white-space: normal;
-  }
-  #nd-page .doc-tools td:nth-child(2) {
-    grid-area: 2/1/3/3;
-    color: var(--muted-foreground);
-  }
-  #nd-page .doc-tools td:last-child {
-    font-size: 12px;
-    color: var(--muted-foreground);
-  }
-  #nd-page .prose :is(th, td) {
-    padding: 9px;
-  }
-  #nd-page .prose table {
-    font-size: 13px;
   }
 }
 
@@ -1456,22 +1046,13 @@ details:not(.settings-fold) > summary::-webkit-details-marker {
   list-style: none;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .picker[data-state="open"],
-  .endpoint-list details[open] > div,
-  .docs-heading,
-  .doc-tools tr {
+  .picker[data-state="open"] {
     animation: product-enter 0.28s var(--snap) backwards;
   }
   [data-slot="sidebar-group-content"]:not([hidden]) {
     animation: product-enter 0.25s var(--snap);
   }
-  :is(
-    .choice,
-    .swatch,
-    .picker button,
-    [data-slot="button"],
-    .endpoint-list summary
-  ):active {
+  :is(.choice, .swatch, .picker button, [data-slot="button"]):active {
     scale: 0.98;
   }
 }
@@ -1493,56 +1074,6 @@ details:not(.settings-fold) > summary::-webkit-details-marker {
 }
 .picker .clock-row .picker-done {
   padding-inline: 8px;
-}
-html:has(#nd-docs-layout) [role="dialog"] input[role="combobox"] {
-  background: transparent;
-  outline: none;
-  box-shadow: none;
-}
-html:has(#nd-docs-layout) [role="dialog"] [role="option"] {
-  transition: background-color 0.16s;
-}
-#nd-page .prose figure.shiki pre {
-  padding-inline-end: 44px;
-}
-#nd-page .prose table th:first-child {
-  min-width: 5rem;
-}
-@media (max-width: 660px) {
-  #nd-page:is(.guide-configuration, .guide-api-reference)
-    .prose
-    :is(table, tbody) {
-    display: block;
-    background: transparent;
-  }
-  #nd-page:is(.guide-configuration, .guide-api-reference) .prose thead {
-    position: absolute;
-    clip-path: inset(50%);
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-  }
-  #nd-page:is(.guide-configuration, .guide-api-reference) .prose tr {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 6px;
-    padding: 14px;
-    margin-bottom: 8px;
-    border-radius: 12px;
-    background: white;
-  }
-  #nd-page:is(.guide-configuration, .guide-api-reference) .prose td {
-    padding: 0;
-    font-size: 14px;
-  }
-  #nd-page.guide-configuration .prose td:nth-child(2)::before {
-    content: "Default · ";
-    color: var(--muted-foreground);
-  }
-  #nd-page.guide-configuration .prose td:nth-child(2) {
-    order: 3;
-    font-size: 13px;
-  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .picker[data-state="closed"] {
@@ -1571,16 +1102,6 @@ html:has(#nd-docs-layout) [role="dialog"] [role="option"] {
   display: flex;
   justify-content: space-between;
   padding: 0 7px;
-}
-#nd-sidebar-mobile {
-  background: var(--rail);
-}
-#nd-sidebar-mobile a[data-active="true"] {
-  background: white;
-  font-weight: 650;
-}
-#nd-sidebar-mobile a[data-active="true"] svg {
-  color: #d23b12;
 }
 
 .page-drop {

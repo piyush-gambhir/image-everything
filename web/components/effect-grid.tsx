@@ -72,15 +72,15 @@ export function EffectGrid({ slugs }: { slugs: ReadonlySet<string> }) {
           <feMorphology operator="dilate" radius="5" />
         </filter>
       </svg>
-      <ul className="grid grid-cols-2 lg:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-2 lg:grid-cols-4">
         {EFFECTS.filter((effect) => slugs.has(effect.slug)).map(
           (effect, index) => (
             <li key={effect.slug}>
               <Link
                 href={`/${effect.slug}`}
-                className="focus-ring group relative block focus-visible:-outline-offset-4!"
+                className="group relative block overflow-hidden rounded-xl"
               >
-                <Play className="relative aspect-[4/3] overflow-hidden bg-surface-3">
+                <Play className="bg-raised relative aspect-[4/3] overflow-hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={asset("/sample.jpg")}
@@ -100,7 +100,7 @@ export function EffectGrid({ slugs }: { slugs: ReadonlySet<string> }) {
                     className="wipe size-full object-cover"
                   />
                 </Play>
-                <span className="absolute bottom-3 left-3 rounded-full bg-[#14161a] px-3.5 py-1.5 text-sm font-medium text-white transition-colors group-hover:bg-white group-hover:text-[#14161a] sm:bottom-4 sm:left-4">
+                <span className="bg-page text-ink group-hover:text-on-accent absolute bottom-2 left-2 rounded-lg px-3 py-1.5 text-[0.9375rem] font-medium group-hover:bg-accent">
                   {effect.label}
                 </span>
               </Link>

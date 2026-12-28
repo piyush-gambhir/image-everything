@@ -1,0 +1,845 @@
+@import "tailwindcss";
+@import "fumadocs-ui/css/neutral.css";
+@import "fumadocs-ui/css/preset.css";
+
+@font-face {
+  font-family: "Instrument Sans Variable";
+  src: url("./fonts/instrument-sans.woff2") format("woff2-variations");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono Variable";
+  src: url("./fonts/jetbrains-mono.woff2") format("woff2-variations");
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+/* Surfaces separate by shade, so shadows and blur are off for the docs components too. */
+@theme {
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: 0 0 #0000;
+  --shadow-md: 0 0 #0000;
+  --shadow-lg: 0 0 #0000;
+  --shadow-xl: 0 0 #0000;
+  --shadow-2xl: 0 0 #0000;
+  --blur-xs: 0;
+  --blur-sm: 0;
+  --blur-md: 0;
+  --blur-lg: 0;
+}
+
+@theme inline {
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --color-page: var(--page);
+  --color-raised: var(--raised);
+  --color-lift: var(--lift);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-accent: var(--site-accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-on-accent: var(--on-accent);
+  --color-highlight: var(--site-highlight);
+  --color-tint: var(--tint);
+}
+
+/* Dark is the default and the website's only theme. Each surface is a clear step lighter than the one under it. */
+/* The search box opens from the hero's header, so it takes these back from .on-field. */
+:root,
+.palette {
+  color-scheme: dark;
+
+  --site-accent: oklch(0.74 0.17 345);
+  /* The one bright colour that plays against the accent. It must carry dark text. */
+  --site-highlight: oklch(0.94 0.19 112);
+
+  --page: oklch(0.155 0.008 250);
+  --raised: oklch(0.225 0.011 250);
+  --lift: oklch(0.295 0.014 250);
+  --ink: oklch(0.965 0.004 250);
+  --soft: oklch(0.77 0.012 250);
+  --line: oklch(0.47 0.016 250);
+
+  /* The site's own colour: as ink, as a panel, and as a bright fill that carries dark text. */
+  --accent-ink: oklch(from var(--site-accent) max(l, 0.8) c h);
+  --tint: oklch(from var(--site-accent) 0.32 calc(c * 0.55) h);
+  --on-accent: oklch(0.2 0.012 250);
+
+  /* The hero: a field of the site's own colour, and the shade its dots are printed in. */
+  --field: oklch(from var(--site-accent) 0.515 calc(c * 1.1) h);
+  --field-dot: oklch(from var(--site-accent) 0.7 calc(c * 1.1) h);
+  --field-ink: oklch(0.99 0.003 250);
+  --field-hover: oklch(from var(--site-accent) 0.45 c h);
+}
+
+/* The docs in light. Nothing outside the docs ever gets this class. */
+.light {
+  color-scheme: light;
+  --page: oklch(0.945 0.004 250);
+  --raised: oklch(0.975 0.003 250);
+  --lift: oklch(1 0 0);
+  --ink: oklch(0.22 0.012 250);
+  --soft: oklch(0.45 0.014 250);
+  --line: oklch(0.82 0.008 250);
+  --accent-ink: oklch(from var(--site-accent) 0.46 c h);
+  --tint: oklch(from var(--site-accent) 0.905 calc(c * 0.42) h);
+}
+
+/* Fumadocs reads its own names for the same roles. */
+:root,
+.dark,
+.dark #nd-sidebar {
+  --color-fd-background: var(--page);
+  --color-fd-foreground: var(--ink);
+  --color-fd-muted: var(--raised);
+  --color-fd-muted-foreground: var(--soft);
+  --color-fd-popover: var(--lift);
+  --color-fd-popover-foreground: var(--ink);
+  --color-fd-card: var(--raised);
+  --color-fd-card-foreground: var(--ink);
+  --color-fd-border: transparent;
+  --color-fd-primary: var(--accent-ink);
+  --color-fd-primary-foreground: var(--page);
+  --color-fd-secondary: var(--lift);
+  --color-fd-secondary-foreground: var(--ink);
+  --color-fd-accent: var(--lift);
+  --color-fd-accent-foreground: var(--ink);
+  --color-fd-ring: var(--accent-ink);
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  code,
+  pre,
+  kbd {
+    font-variant-ligatures: none;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-ink);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--site-accent);
+    color: var(--on-accent);
+  }
+}
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 76rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  .display,
+  .title {
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  .display {
+    font-size: clamp(2.5rem, 5.2vw, 4.25rem);
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+  }
+
+  .title {
+    font-size: clamp(2.125rem, 4.1vw, 3.5rem);
+    line-height: 1.02;
+    letter-spacing: -0.042em;
+  }
+
+  .text-link {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--soft);
+    text-underline-offset: 0.25em;
+  }
+
+  .text-link:hover {
+    color: var(--accent-ink);
+    text-decoration-color: currentColor;
+  }
+
+  .terminal {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.65;
+  }
+}
+
+/* Docs: code sits on a raised surface, with room so the copy button never covers it. */
+figure.shiki {
+  background: var(--lift);
+}
+
+figure.shiki > div:first-child:has(button) + div {
+  margin-right: 2.5rem;
+}
+
+/* GitHub's comment grey is too faint on a dark surface. */
+.dark .shiki [style*="--shiki-dark:#6A737D"] {
+  color: var(--soft) !important;
+}
+
+/* Text never scrolls under a see-through bar. */
+#nd-subnav,
+[data-toc-popover-trigger],
+[data-toc-popover-content] {
+  background: var(--page);
+}
+
+/* Solid fills in the docs menu: the sidebar, and the drawer that replaces it on phones. */
+#nd-sidebar button[data-search-full] {
+  background: var(--lift);
+}
+
+:is(#nd-sidebar, aside[data-state]) a[data-active="true"] {
+  background: var(--tint);
+}
+
+#nd-subnav button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+#nd-page h1 {
+  font-size: clamp(2rem, 3vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+/* Touch-size controls on phones. */
+@media (max-width: 48rem) {
+  figure.shiki button {
+    display: grid;
+    place-items: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  /* A one-line block is barely taller than the button, so the button starts near its top. */
+  figure.shiki > div:first-child:has(button) {
+    top: 0.125rem;
+  }
+
+  #nd-subnav > a,
+  aside[data-state] :is(a, button):not([aria-label]) {
+    min-height: 2.75rem;
+  }
+
+  [data-toc-popover-content] a {
+    min-height: 2.75rem;
+    padding-block: 0.75rem;
+  }
+
+  /* The icon stays small. Only the area that takes the tap grows. */
+  .group\/heading > button,
+  aside[data-state] :is(button, a)[aria-label] {
+    position: relative;
+  }
+
+  .group\/heading > button::after,
+  aside[data-state] :is(button, a)[aria-label]::after {
+    content: "";
+    position: absolute;
+    inset: calc(50% - 1.375rem);
+  }
+
+  #nd-docs-layout:has([data-toc-popover-trigger]) {
+    --fd-toc-popover-height: 2.75rem;
+  }
+
+  [data-toc-popover-trigger] {
+    height: 2.75rem;
+  }
+}
+
+/* The hero. Anything in it wears the field's colours. */
+.on-field {
+  --page: var(--field);
+  --raised: var(--field-hover);
+  --ink: var(--field-ink);
+  --soft: var(--field-ink);
+  --accent-ink: var(--field-ink);
+}
+
+.site-header {
+  transition: background-color 200ms;
+}
+
+.hero {
+  background: linear-gradient(var(--field), var(--field)) top / 100% 12rem
+    no-repeat var(--page);
+  color: var(--field-ink);
+}
+
+.hero > .wrap {
+  background: var(--field);
+  max-width: none;
+}
+
+.hero h1 {
+  max-width: 13ch;
+  font-size: clamp(2.875rem, 14.4vw, 4.75rem);
+  font-weight: 650;
+  line-height: 0.94;
+  letter-spacing: -0.05em;
+}
+
+@media (min-width: 40rem) {
+  .hero h1 {
+    max-width: 17ch;
+    font-size: clamp(4.75rem, 7.6vw, 8rem);
+  }
+}
+
+.hero ::selection {
+  background: var(--field-ink);
+  color: var(--field);
+}
+
+/* One dot is --gap wide. The grid fills any width and the drawing always fits. */
+.dots {
+  --gap: min(100vw / var(--across), max(7.5px, 100vw / 138), 13px);
+  position: relative;
+  height: calc(var(--gap) * var(--rows));
+  overflow: hidden;
+}
+
+.dots svg {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: auto;
+  max-width: none;
+  height: 100%;
+  translate: -50%;
+}
+
+.dots canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+}
+
+.dots[data-live] canvas {
+  visibility: visible;
+}
+
+.dots[data-live] svg {
+  visibility: hidden;
+}
+
+.dots span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+}
+
+.fill-field {
+  fill: var(--field);
+}
+
+[data-layer="cover"] {
+  stroke: var(--field);
+}
+
+[data-layer="field"] {
+  stroke: var(--field-dot);
+}
+
+[data-layer="paper"] {
+  stroke: #ffffff;
+}
+
+[data-layer="ink"] {
+  stroke: #14171c;
+}
+
+[data-layer="pop"] {
+  stroke: var(--site-highlight);
+}
+
+/* Until the canvas takes over, the drawing waits. If it never does, the picture fades in. */
+@media (prefers-reduced-motion: no-preference) {
+  .dots [data-layer]:not([data-layer="cover"]) {
+    animation: dots-in 400ms 1500ms backwards;
+  }
+}
+
+@keyframes dots-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Docs: on phones, wide tables become a card for each row. */
+@media (max-width: 41.25rem) {
+  #nd-page:is(.guide-configuration, .guide-api-reference, .guide-tools)
+    .prose
+    :is(table, tbody) {
+    display: block;
+    background: transparent;
+  }
+  #nd-page:is(.guide-configuration, .guide-api-reference, .guide-tools)
+    .prose
+    thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  #nd-page:is(.guide-configuration, .guide-api-reference, .guide-tools)
+    .prose
+    tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.375rem;
+    padding: 0.875rem;
+    margin-bottom: 0.5rem;
+    border-radius: 0.75rem;
+    background: var(--raised);
+  }
+  #nd-page:is(.guide-configuration, .guide-api-reference, .guide-tools)
+    .prose
+    td {
+    padding: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  #nd-page.guide-configuration .prose td:nth-child(2) {
+    order: 3;
+  }
+  #nd-page.guide-configuration .prose td:nth-child(2)::before {
+    content: "Default: ";
+    color: var(--soft);
+  }
+}
+
+/* The page's main button. */
+.main-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  min-height: 3rem;
+  padding-inline: 1.5rem;
+  border-radius: 0.5rem;
+  background: var(--ink);
+  color: var(--page);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.main-button:hover {
+  background: var(--site-highlight);
+  color: var(--on-accent);
+}
+
+/* Find a tool: Ctrl or Command K. */
+.palette {
+  width: min(92vw, 34rem);
+  max-height: 78dvh;
+  margin: clamp(1.5rem, 12svh, 8rem) auto auto;
+  padding: 0.5rem;
+  overflow: auto;
+  border-radius: 1rem;
+  background: var(--raised);
+  color: var(--ink);
+}
+
+.palette::backdrop {
+  background: rgb(0 0 0 / 0.7);
+}
+
+.palette input {
+  min-width: 0;
+  flex: 1;
+  height: 2.75rem;
+  background: transparent;
+  font-size: 1rem;
+  outline: none;
+}
+
+.palette input::placeholder {
+  color: var(--soft);
+}
+
+.palette input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.palette a:is(:hover, :focus) {
+  background: var(--tint);
+}
+
+/* A demo you work by hand: tools on top, the request it makes below. */
+.desk {
+  overflow: hidden;
+  border-radius: 1.25rem;
+  background: var(--tint);
+}
+
+.desk-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.625rem;
+}
+
+.segment {
+  height: 2.75rem;
+  flex-shrink: 0;
+  border-radius: 0.5rem;
+  padding-inline: 1rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.segment:hover {
+  background: var(--raised);
+}
+
+.segment:is([aria-pressed="true"], [aria-selected="true"]) {
+  background: var(--site-accent);
+  color: var(--on-accent);
+}
+
+.desk-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  min-height: 4rem;
+  margin: 0.625rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--page);
+  font-size: 0.9375rem;
+}
+
+.desk-request {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 1rem;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.desk-request b {
+  font-weight: 500;
+  color: var(--accent-ink);
+}
+
+/* One photo to edit by hand. */
+.photo {
+  position: relative;
+  aspect-ratio: 1200 / 390;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.photo:active {
+  cursor: grabbing;
+}
+
+.photo > :is(img, canvas) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+  pointer-events: none;
+}
+
+.photo > canvas[hidden] {
+  display: none;
+}
+
+.photo-line {
+  position: absolute;
+  inset-block: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: #fff;
+}
+
+.photo-grip {
+  position: absolute;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -1.375rem 0 0 -1.375rem;
+  border-radius: 999px;
+  background: #fff;
+  touch-action: none;
+  transition: scale 160ms;
+}
+
+.photo:active .photo-grip {
+  scale: 0.86;
+}
+
+.photo-value {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 0.625rem);
+  padding: 0.375rem 0.75rem;
+  border-radius: 999px;
+  background: #fff;
+  color: #14161a;
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  translate: 0 -50%;
+}
+
+.photo-value[data-side="left"] {
+  right: calc(100% + 0.625rem);
+  left: auto;
+}
+
+/* Everything outside the crop goes dark. */
+.photo-crop {
+  position: absolute;
+  box-shadow: 0 0 0 100rem rgb(8 8 10 / 0.72);
+}
+
+.photo-move {
+  position: absolute;
+  inset: 0;
+  cursor: move;
+  touch-action: pan-y;
+  background:
+    linear-gradient(rgb(255 255 255 / 0.45) 0 0) 33.33% 0 / 1px 100%,
+    linear-gradient(rgb(255 255 255 / 0.45) 0 0) 66.66% 0 / 1px 100%,
+    linear-gradient(rgb(255 255 255 / 0.45) 0 0) 0 33.33% / 100% 1px,
+    linear-gradient(rgb(255 255 255 / 0.45) 0 0) 0 66.66% / 100% 1px;
+  background-repeat: no-repeat;
+}
+
+.photo-corner {
+  position: absolute;
+  width: 2.75rem;
+  height: 2.75rem;
+  touch-action: none;
+}
+
+.photo-corner::before {
+  content: "";
+  position: absolute;
+  width: 1.625rem;
+  height: 1.625rem;
+  border: 4px solid #fff;
+}
+
+.photo-corner.tl {
+  top: 0;
+  left: 0;
+  cursor: nwse-resize;
+}
+
+.photo-corner.tr {
+  top: 0;
+  right: 0;
+  cursor: nesw-resize;
+}
+
+.photo-corner.bl {
+  bottom: 0;
+  left: 0;
+  cursor: nesw-resize;
+}
+
+.photo-corner.br {
+  right: 0;
+  bottom: 0;
+  cursor: nwse-resize;
+}
+
+.photo-corner.tl::before {
+  top: 0;
+  left: 0;
+  border-width: 4px 0 0 4px;
+}
+
+.photo-corner.tr::before {
+  top: 0;
+  right: 0;
+  border-width: 4px 4px 0 0;
+}
+
+.photo-corner.bl::before {
+  bottom: 0;
+  left: 0;
+  border-width: 0 0 4px 4px;
+}
+
+.photo-corner.br::before {
+  right: 0;
+  bottom: 0;
+  border-width: 0 4px 4px 0;
+}
+
+:is(.photo-grip, .photo-move, .photo-corner):focus-visible {
+  outline: 3px solid var(--accent-ink);
+  outline-offset: -1px;
+}
+
+.photo-hand {
+  position: absolute;
+  pointer-events: none;
+}
+
+.photo-hand svg {
+  width: 1.75rem;
+  height: 1.75rem;
+  fill: #17161c;
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+
+.desk-status {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.desk-status svg {
+  width: 1rem;
+  height: 1rem;
+  color: var(--accent-ink);
+}
+
+@media (max-width: 639px) {
+  .photo {
+    aspect-ratio: 900 / 720;
+  }
+
+  .desk-bar {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    min-height: 9.5rem;
+  }
+}
+
+/* Small scenes: <Play> starts these on scroll, and --d sets each one's delay. */
+.play-on {
+  --ease: cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+/* The untouched photo wipes away to show the edit. */
+.wipe {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 0 100%);
+}
+
+.play-wait .wipe {
+  clip-path: inset(0);
+}
+
+.play-on .wipe {
+  animation: wipe 1100ms cubic-bezier(0.6, 0, 0.2, 1) var(--d, 0ms) both;
+}
+
+.play-on .m-shrink {
+  animation: m-shrink 800ms var(--ease) var(--d, 0ms) both;
+}
+
+.play-on .m-color {
+  animation: m-color 900ms ease-out var(--d, 0ms) both;
+}
+
+.play-on .m-round {
+  animation: m-round 700ms var(--ease) var(--d, 0ms) both;
+}
+
+@keyframes wipe {
+  from {
+    clip-path: inset(0);
+  }
+  to {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+
+@keyframes m-shrink {
+  from {
+    transform: scale(1.334);
+  }
+}
+
+@keyframes m-color {
+  from {
+    filter: saturate(0.4);
+  }
+}
+
+@keyframes m-round {
+  from {
+    border-radius: 0;
+  }
+}
+
+/* Code on the home page sits straight on its panel. */
+.plain-code figure {
+  margin: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.plain-code pre {
+  font-size: 0.8125rem;
+  line-height: 1.7;
+}
+
+/* Covers the search box and the docs menu too, which bring their own motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}

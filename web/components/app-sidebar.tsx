@@ -26,7 +26,6 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
-import { site } from "@/lib/site"
 import { CATEGORY_META, TOOL_MANIFEST } from "@/lib/tools/manifest"
 import { TOOL_ICON_REGISTRY } from "@/lib/tools/registry"
 import { TOOL_CATEGORIES } from "@/lib/tools/types"
@@ -66,7 +65,7 @@ export function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
-              <Link href="/" aria-label={`${site.name} home`}>
+              <Link href="/" aria-label="image-everything home">
                 <Mark className="size-6! shrink-0" />
                 <span className="text-[0.9375rem] font-semibold tracking-[-0.015em]">
                   Image Everything

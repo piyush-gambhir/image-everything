@@ -5,7 +5,7 @@ import {
 } from "@image-everything/contracts"
 import { describe, expect, it } from "vitest"
 
-import { generateStaticParams } from "@/app/[tool]/page"
+import { generateStaticParams } from "@/app/(product)/[tool]/page"
 import { API_ENDPOINTS } from "@/lib/tools/api-reference"
 import { resolveToolSlug, TOOL_MANIFEST } from "@/lib/tools/manifest"
 
