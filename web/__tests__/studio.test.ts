@@ -1,5 +1,5 @@
 import { expect, it } from "vitest"
-import { dimensions, extractChannel } from "@/app/studio/render"
+import { dimensions, extractChannel } from "@/app/(product)/studio/render"
 
 it.each([
   [1600, 1000, 640, 640, 400],

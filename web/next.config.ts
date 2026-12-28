@@ -39,6 +39,8 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     agentUpgrade: "security",
+    // The site and the tools have separate root layouts, so neither can hold the 404 page.
+    globalNotFound: true,
     optimizePackageImports: ["@/hooks", "@/utils", "lucide-react"],
   },
 }

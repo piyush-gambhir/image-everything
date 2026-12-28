@@ -1,18 +1,19 @@
 import { PanelsTopLeft } from "lucide-react"
 import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared"
 
-import { Wordmark } from "@/components/wordmark"
+import { Brand } from "@/components/brand"
+import { ThemeToggle } from "@/components/theme-toggle"
 import { site } from "@/lib/site"
 
 export function baseOptions(): BaseLayoutProps {
   return {
-    nav: { title: <Wordmark /> },
+    nav: { title: <Brand /> },
     githubUrl: site.repository,
-    themeSwitch: { enabled: false },
+    slots: { themeSwitch: ThemeToggle },
     links: [
       {
-        text: site.action.label,
-        url: site.action.href,
+        text: "Photo studio",
+        url: "/studio",
         icon: <PanelsTopLeft className="size-4" />,
       },
     ],

@@ -38,7 +38,7 @@ export function PipelineStrip() {
     <ol className="grid grid-cols-2 gap-x-5 gap-y-8 lg:grid-cols-4">
       {STEPS.map((step, index) => (
         <li key={step.title}>
-          <Play className="grid aspect-[8/5] place-items-center overflow-hidden rounded-2xl bg-surface-3">
+          <Play className="bg-raised grid aspect-[8/5] place-items-center overflow-hidden rounded-xl">
             <div className={`${step.frame} aspect-[8/5]`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -50,9 +50,9 @@ export function PipelineStrip() {
               />
             </div>
           </Play>
-          <p className="mt-3 flex items-baseline justify-between gap-3 text-sm">
+          <p className="mt-3 flex items-baseline justify-between gap-3 text-[0.9375rem]">
             <span className="font-medium">{step.title}</span>
-            <span className="font-mono text-xs text-muted-foreground">
+            <span className="text-soft font-mono text-[0.8125rem]">
               {step.detail}
             </span>
           </p>

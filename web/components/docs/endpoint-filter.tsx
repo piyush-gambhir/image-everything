@@ -15,11 +15,11 @@ export function EndpointFilter({
   )
   return (
     <div className="not-prose endpoint-list">
-      <div className="flex items-center gap-3 rounded-xl bg-white px-4">
+      <div className="bg-raised flex items-center gap-3 rounded-xl px-4">
         <Search size={17} aria-hidden />
         <input
           aria-label="Filter endpoints"
-          className="h-12 min-w-0 flex-1 text-sm"
+          className="placeholder:text-soft h-12 min-w-0 flex-1 bg-transparent text-base"
           type="text"
           placeholder="Filter by tool or endpoint"
           value={query}
@@ -36,7 +36,7 @@ export function EndpointFilter({
           </button>
         )}
       </div>
-      <p role="status" className="my-3 text-sm text-muted-foreground">
+      <p role="status" className="text-soft my-3 text-sm">
         {matches.length
           ? matches.length + " of " + rows.length + " endpoints"
           : "No endpoints found. Try resize or convert."}

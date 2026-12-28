@@ -1,4 +1,4 @@
-import { Studio } from "@/app/studio/studio"
+import { Studio } from "../studio/studio"
 import { HAS_SERVER } from "@/lib/api"
 import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
