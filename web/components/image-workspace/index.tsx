@@ -2,8 +2,6 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
-export { ImageDropZone } from "./drop-zone"
-
 export function ImageWorkspace({
   children,
   className,

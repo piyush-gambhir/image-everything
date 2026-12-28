@@ -37,7 +37,6 @@ const nextConfig: NextConfig = {
       "@image-everything/contracts": "../packages/image-contracts/src/index.ts",
     },
   },
-  serverExternalPackages: ["sharp", "heic-decode"],
   experimental: {
     agentUpgrade: "security",
     optimizePackageImports: ["@/hooks", "@/utils", "lucide-react"],

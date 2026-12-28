@@ -20,7 +20,6 @@ async function runLegacy(
     [{ fieldName: "file", filename: "legacy-image.png", buffer }],
     translateV1Options(operation, options),
   );
-  expect(result.kind).toBe("image");
   if (result.kind !== "image") throw new Error("Expected image output");
   return result;
 }

@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { createHash } from "node:crypto";
 
 import {
@@ -15,7 +17,11 @@ import sharp from "sharp";
 import { decodeHeic } from "./heic";
 import { HEIC_PROBE_FIXTURE } from "./heic-probe-fixture";
 
-const WORKER_VERSION = "0.2.0";
+const WORKER_VERSION = (
+  JSON.parse(readFileSync(join(__dirname, "../../package.json"), "utf8")) as {
+    version: string;
+  }
+).version;
 
 let capabilitiesPromise: Promise<WorkerCapabilities> | undefined;
 
@@ -110,17 +116,10 @@ export async function probeCapabilities(): Promise<WorkerCapabilities> {
     const outputFormat = OUTPUT_FORMATS.find(
       (candidate) => candidate === format,
     );
-    const decode =
-      format === "heic"
-        ? heicDecode
-        : format === "heif"
-          ? false
-          : outputFormat
-            ? (encodeResults.get(outputFormat) ?? false)
-            : false;
     const encode = outputFormat
       ? (encodeResults.get(outputFormat) ?? false)
       : false;
+    const decode = format === "heic" ? heicDecode : encode;
     return {
       format,
       decode,
@@ -139,13 +138,7 @@ export async function probeCapabilities(): Promise<WorkerCapabilities> {
   const decode = codecs
     .filter((codec) => codec.decode)
     .map((codec) => codec.format);
-  const encode = codecs
-    .filter(
-      (codec) =>
-        codec.encode && OUTPUT_FORMATS.includes(codec.format as OutputFormat),
-    )
-    .map((codec) => codec.format as OutputFormat);
-
+  const encode = OUTPUT_FORMATS.filter((format) => encodeResults.get(format));
   const runtimeVersions = Object.fromEntries(
     Object.entries(sharp.versions).map(([key, value]) => [key, String(value)]),
   );

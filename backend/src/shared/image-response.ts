@@ -1,28 +1,3 @@
-import type { Response } from "express";
-
-import type { EngineResult } from "@/lib/types";
-import { OUTPUT_FORMAT_TO_MIME } from "@/lib/types";
-
-export function sendImageResult(
-  res: Response,
-  result: EngineResult,
-  originalName: string,
-): void {
-  const filename = outputFilename(originalName, result.format);
-  res
-    .status(200)
-    .setHeader("Content-Type", OUTPUT_FORMAT_TO_MIME[result.format])
-    .setHeader("Content-Disposition", attachmentHeader(filename))
-    .setHeader("Content-Length", String(result.size))
-    .setHeader("X-Output-Width", String(result.width))
-    .setHeader("X-Output-Height", String(result.height))
-    .setHeader("X-Output-Size", String(result.size))
-    .setHeader("X-Output-Format", result.format)
-    .setHeader("Cache-Control", "no-store")
-    .setHeader("X-Content-Type-Options", "nosniff")
-    .send(result.buffer);
-}
-
 export function outputFilename(
   originalName: string,
   extension: string,
@@ -61,7 +36,7 @@ export function attachmentHeader(filename: string): string {
   return `attachment; filename="${asciiFallback}"; filename*=UTF-8''${encoded}`;
 }
 
-function replaceUnsafeCodePoints(value: string): string {
+export function replaceUnsafeCodePoints(value: string): string {
   return Array.from(value, (character) => {
     const codePoint = character.codePointAt(0) ?? 0;
     const isControl = codePoint <= 0x1f || codePoint === 0x7f;

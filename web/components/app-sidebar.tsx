@@ -39,6 +39,11 @@ export function AppSidebar() {
     (tool) => pathname?.split("/")[1] === tool.slug
   )?.category
   const [overrides, setOverrides] = React.useState<Record<string, boolean>>({})
+  function resetNavigation() {
+    setOpenMobile(false)
+    setQuery("")
+    setOverrides({})
+  }
   const content = React.useRef<HTMLDivElement>(null)
   React.useEffect(() => {
     content.current
@@ -91,14 +96,7 @@ export function AppSidebar() {
                 isActive={pathname?.replace(/\/$/, "") === "/studio"}
                 tooltip="Photo studio"
               >
-                <Link
-                  href="/studio"
-                  onClick={() => {
-                    setOpenMobile(false)
-                    setQuery("")
-                    setOverrides({})
-                  }}
-                >
+                <Link href="/studio" onClick={resetNavigation}>
                   <PanelsTopLeft />
                   <span>Photo studio</span>
                 </Link>
@@ -110,14 +108,7 @@ export function AppSidebar() {
                 isActive={pathname?.replace(/\/$/, "") === "/tools"}
                 tooltip="All tools"
               >
-                <Link
-                  href="/tools"
-                  onClick={() => {
-                    setOpenMobile(false)
-                    setQuery("")
-                    setOverrides({})
-                  }}
-                >
+                <Link href="/tools" onClick={resetNavigation}>
                   <LayoutGrid className="size-4" />
                   <span>All tools</span>
                 </Link>
@@ -169,11 +160,7 @@ export function AppSidebar() {
                           <Link
                             href={href}
                             aria-current={isActive ? "page" : undefined}
-                            onClick={() => {
-                              setOpenMobile(false)
-                              setQuery("")
-                              setOverrides({})
-                            }}
+                            onClick={resetNavigation}
                           >
                             <Icon className="size-4" />
                             <span>{tool.shortTitle}</span>

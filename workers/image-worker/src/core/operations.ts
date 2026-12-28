@@ -27,7 +27,11 @@ import {
 } from "@image-everything/contracts";
 import sharp, { type Sharp } from "sharp";
 
-import { createZip, enforceAggregateOutputBytes } from "./archive";
+import {
+  createZip,
+  enforceAggregateOutputBytes,
+  sanitizeArchivePath,
+} from "./archive";
 import { DomainError, asDomainError } from "./errors";
 import { applyMetadataEdits } from "./metadata";
 import {
@@ -57,10 +61,6 @@ function appendArchiveEntry(
     entry.body.length;
   enforceAggregateOutputBytes(nextBytes);
   entries.push(entry);
-}
-
-function outputOptions(pipeline: Pipeline): Pipeline["output"] {
-  return pipeline.output;
 }
 
 function calculateResize(
@@ -423,7 +423,7 @@ async function textWatermarkOverlay(
       : options.font === "mono"
         ? "monospace"
         : "sans-serif";
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><text x="0" y="${Math.round(fontSize * 1.15)}" font-family="${family}" font-size="${fontSize}" font-weight="600" fill="${options.color}" fill-opacity="${options.opacity}" stroke="${options.strokeColor}" paint-order="stroke fill">${escapeWatermarkXml(options.text)}</text></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><text x="0" y="${Math.round(fontSize * 1.15)}" font-family="${family}" font-size="${fontSize}" font-weight="600" fill="${options.color}" opacity="${options.opacity}" stroke="${options.strokeColor}" paint-order="stroke fill">${escapeWatermarkXml(options.text)}</text></svg>`;
   return { body: Buffer.from(svg), width, height };
 }
 
@@ -462,7 +462,12 @@ async function applyWatermark(
       Math.round(dimensions.width * options.scale),
     );
     const encoded = await openedOverlay.image
-      .resize({ width: targetWidth, fit: "inside", withoutEnlargement: true })
+      .resize({
+        width: targetWidth,
+        height: dimensions.height,
+        fit: "inside",
+        withoutEnlargement: true,
+      })
       .ensureAlpha()
       .raw()
       .toBuffer({ resolveWithObject: true });
@@ -602,7 +607,9 @@ export async function compressImageToSize(
     iteration += 1
   ) {
     let quality = Math.floor((low + high) / 2);
-    if (predicted !== undefined) {
+    if (!best && iteration === options.maxIterations - 1) {
+      quality = low;
+    } else if (predicted !== undefined) {
       // Until something fits, keep enough encodes in reserve to bisect down to
       // minQuality, so "unreachable" is never reported without trying it.
       const reach = 2 ** (options.maxIterations - iteration - 1) - 1;
@@ -1081,14 +1088,31 @@ export async function processImage(
   let pipeline = opened.image;
   let dimensions: Dimensions = opened;
   let forcedFormat: OutputFormat | undefined;
+  let rotationPending = false;
   for (const step of options.steps) {
     if (!step.enabled) continue;
+    // Sharp collapses repeated rotations. Flush before the next operation.
+    if (rotationPending) {
+      if (options.output.metadata === "strip") {
+        ({ pipeline, dimensions } = await materializeRaw(pipeline));
+      } else {
+        const rotated = await pipeline
+          .keepMetadata()
+          .png()
+          .toBuffer({ resolveWithObject: true });
+        pipeline = sharp(rotated.data).timeout({
+          seconds: Math.ceil(LIMITS.deadlineMs / 1000),
+        });
+        dimensions = { width: rotated.info.width, height: rotated.info.height };
+      }
+    }
+    rotationPending = step.op === "rotate";
     const result = await applyPipelineStep(pipeline, dimensions, step);
     pipeline = result.pipeline;
     dimensions = result.dimensions;
     forcedFormat = result.forcedFormat ?? forcedFormat;
   }
-  const terminal = outputOptions(options);
+  const terminal = options.output;
   if (terminal.metadataEdits !== undefined) {
     pipeline = await applyMetadataEdits(pipeline, terminal.metadataEdits);
   }
@@ -1124,7 +1148,9 @@ export async function batchImages(
         file.filename,
         options.pipeline,
       );
-      const name = `${safeFilenameBase(options.filenamePrefix)}-${index + 1}-${imageFilename(file.filename, result.format)}`;
+      const name = sanitizeArchivePath(
+        `${safeFilenameBase(options.filenamePrefix)}-${index + 1}-${imageFilename(file.filename, result.format)}`,
+      );
       appendArchiveEntry(entries, { name, body: result.body });
       manifest.items.push({
         status: "success",

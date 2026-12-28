@@ -37,12 +37,6 @@
 .heading {
   margin-bottom: 28px;
 }
-.heading h1 {
-  font:
-    400 clamp(36px, 5vw, 74px)/1 PrintDisplay,
-    serif;
-  letter-spacing: -0.06em;
-}
 .heading p,
 .panel p,
 .meta,
@@ -98,10 +92,6 @@
   border-radius: 9px;
   font-size: 13px;
 }
-.stage button[aria-pressed="true"] {
-  background: var(--pink);
-  color: var(--ink);
-}
 .meta {
   min-height: 44px;
 }
@@ -113,12 +103,6 @@
 .meta button {
   flex: none;
   text-decoration: underline;
-}
-.studio h2 {
-  font:
-    400 32px/1 PrintDisplay,
-    serif;
-  letter-spacing: -0.04em;
 }
 .looks {
   display: grid;
@@ -186,9 +170,6 @@
   border-radius: 7px;
   font-size: 13px;
 }
-.formats button[aria-pressed="true"] {
-  background: var(--pink);
-}
 .download {
   margin-top: -10px;
   height: 52px;
@@ -243,9 +224,6 @@
     padding: 0 10px;
     font-size: 13px;
   }
-  .heading p {
-    margin-top: 12px;
-  }
   .looks {
     gap: 10px;
   }
@@ -266,9 +244,6 @@
   }
   .heading button {
     position: static;
-  }
-  .heading p {
-    margin-top: 4px;
   }
 }
 .heading h1 {

@@ -30,12 +30,12 @@ import {
 import { MAX_OVERLAY_BYTES } from "@/lib/files"
 import Link from "next/link"
 import { HAS_SERVER, PUBLIC_API_KEY_NOTICE } from "@/lib/api"
-import { cloneToolDefaults, type ToolId } from "@/lib/tools/manifest"
+import { cloneToolDefaults } from "@/lib/tools/manifest"
 import type { ToolRequestInput } from "@/lib/tools/request"
 import type { ToolDefinition } from "@/lib/tools/types"
 
 import { OptionControls, type OptionValues } from "./option-controls"
-import { PipelineBuilder, TOOL_CONTROL_REGISTRY } from "./pipeline-builder"
+import { PipelineBuilder } from "./pipeline-builder"
 import { ToolFileInput } from "./tool-file-input"
 import { ToolResult } from "./tool-result"
 
@@ -72,23 +72,10 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
     cancelOperation()
   }, [revision, cancelOperation])
 
-  const updateOptions = React.useCallback(
-    (next: OptionValues) => {
-      setOptions((previous) => {
-        if (tool.id !== "resize" || next.percent === undefined) return next
-        const updated = { ...next }
-        if (previous.percent !== next.percent) {
-          delete updated.width
-          delete updated.height
-        } else if (next.width !== undefined || next.height !== undefined) {
-          delete updated.percent
-        }
-        return updated
-      })
-      setRevision((current) => current + 1)
-    },
-    [tool.id]
-  )
+  const updateOptions = React.useCallback((next: OptionValues) => {
+    setOptions(next)
+    setRevision((current) => current + 1)
+  }, [])
 
   const updatePrimary = React.useCallback((next: File[]) => {
     setPrimaryFiles(next)
@@ -143,7 +130,6 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
     toolCapability?.available !== false &&
     selectedUnavailable === null &&
     !operation.isLoading
-  const controlMode = TOOL_CONTROL_REGISTRY[tool.id as ToolId]
 
   const run = async () => {
     if (!input || !canRun) return
@@ -325,7 +311,7 @@ export function ToolPageClient({ tool }: { tool: ToolDefinition }) {
             </Button>
           </CardHeader>
           <CardContent key={resetKey}>
-            {controlMode === "pipeline" ? (
+            {tool.controlMode === "pipeline" ? (
               <PipelineBuilder
                 tool={tool}
                 value={options}
@@ -540,7 +526,7 @@ function buildRequestInput(
     return {
       kind: "overlay",
       file: primaryFiles[0],
-      overlay: secondaryFiles[0],
+      overlay: options.kind === "image" ? secondaryFiles[0] : undefined,
     }
   }
   if (tool.inputKind === "dual") {

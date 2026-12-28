@@ -41,13 +41,28 @@ const CATEGORY_FIELDS: Readonly<Record<string, readonly string[]>> = {
   location: ["latitude", "longitude", "GPSAltitude", "GPSDateStamp"],
 };
 
-function plainRecord(value: unknown): Record<string, unknown> | undefined {
-  if (value === null || typeof value !== "object" || Array.isArray(value))
-    return undefined;
-  return JSON.parse(JSON.stringify(value)) as Record<string, unknown>;
+// exifr can put XMP GPS tags in EXIF or nested records, not just the GPS block.
+function omitCoordinates(key: string, value: unknown) {
+  return /^(gps|latitude|longitude)/i.test(key.split(":").at(-1)!)
+    ? undefined
+    : value;
 }
 
-async function parseMetadataBlocks(buffer: Buffer): Promise<MetadataBlocks> {
+function plainRecord(
+  value: unknown,
+  includeGps: boolean,
+): Record<string, unknown> | undefined {
+  if (value === null || typeof value !== "object" || Array.isArray(value))
+    return undefined;
+  return JSON.parse(
+    JSON.stringify(value, includeGps ? undefined : omitCoordinates),
+  ) as Record<string, unknown>;
+}
+
+async function parseMetadataBlocks(
+  buffer: Buffer,
+  includeGps: boolean,
+): Promise<MetadataBlocks> {
   try {
     const parsed = (await exifr.parse(buffer, {
       tiff: true,
@@ -63,13 +78,13 @@ async function parseMetadataBlocks(buffer: Buffer): Promise<MetadataBlocks> {
       translateValues: true,
     })) as Record<string, unknown> | undefined;
     return {
-      ifd0: plainRecord(parsed?.ifd0),
-      ifd1: plainRecord(parsed?.ifd1),
-      exif: plainRecord(parsed?.exif),
-      iptc: plainRecord(parsed?.iptc),
-      xmp: plainRecord(parsed?.xmp),
-      gps: plainRecord(parsed?.gps),
-      icc: plainRecord(parsed?.icc),
+      ifd0: plainRecord(parsed?.ifd0, includeGps),
+      ifd1: plainRecord(parsed?.ifd1, includeGps),
+      exif: plainRecord(parsed?.exif, includeGps),
+      iptc: plainRecord(parsed?.iptc, includeGps),
+      xmp: plainRecord(parsed?.xmp, includeGps),
+      gps: plainRecord(parsed?.gps, includeGps),
+      icc: plainRecord(parsed?.icc, includeGps),
     };
   } catch {
     return {};
@@ -119,7 +134,7 @@ export async function inspectMetadata(
   options: MetadataOptions,
 ): Promise<MetadataResult> {
   const opened = await describeStillImage(buffer);
-  const blocks = await parseMetadataBlocks(buffer);
+  const blocks = await parseMetadataBlocks(buffer, options.includeGps);
   const raw = options.includeRaw
     ? {
         exif: blocks.exif,

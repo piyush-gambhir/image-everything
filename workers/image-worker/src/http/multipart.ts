@@ -143,13 +143,6 @@ function splitParts(
   const parts: Array<{ headers: Record<string, string>; body: Buffer }> = [];
   let cursor = 0;
   while (cursor < body.length) {
-    if (!body.subarray(cursor, cursor + delimiter.length).equals(delimiter)) {
-      throw new DomainError(
-        "MALFORMED_MULTIPART",
-        "Multipart delimiter is invalid.",
-        400,
-      );
-    }
     cursor += delimiter.length;
     if (body.subarray(cursor, cursor + 2).toString("ascii") === "--")
       return parts;

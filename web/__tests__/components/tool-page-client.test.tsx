@@ -1,6 +1,8 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
+import userEvent from "@testing-library/user-event"
+import { choose } from "../choose"
 import { ToolPageClient } from "@/components/tool-workspace/tool-page-client"
 import { cloneToolDefaults, getToolById } from "@/lib/tools/manifest"
 import { EXTENDED_TOOL_MANIFEST } from "@/lib/tools/extensions"
@@ -85,10 +87,51 @@ describe("manifest tool workspace rendering", () => {
     fireEvent.change(percent, { target: { value: "65" } })
     expect(width).toHaveValue(null)
     expect(percent).toHaveValue(65)
+    fireEvent.click(screen.getByRole("checkbox", { name: /do not enlarge/i }))
+    expect(width).toHaveValue(null)
+    expect(percent).toHaveValue(65)
     fireEvent.change(width, { target: { value: "320" } })
     expect(percent).toHaveValue(null)
     expect(width).toHaveValue(320)
   })
+  it("keeps duplicated resize controls independent in a pipeline", () => {
+    render(<ToolPageClient tool={getToolById("process")!} />)
+    fireEvent.click(
+      screen.getAllByRole("button", { name: /duplicate step/i })[0]
+    )
+    const widths = screen.getAllByRole("spinbutton", { name: /^width/i })
+    expect(widths).toHaveLength(2)
+    expect(widths[0].id).not.toBe(widths[1].id)
+    fireEvent.change(
+      screen.getAllByRole("spinbutton", { name: /^percentage/i })[1],
+      { target: { value: "50" } }
+    )
+    expect(widths[1]).toHaveValue(null)
+    expect(widths[0]).toHaveValue(1600)
+  })
+
+  it("omits a hidden overlay when returning to a text watermark", async () => {
+    const user = userEvent.setup()
+    const fetcher = vi.fn<
+      (url: string, init: RequestInit) => Promise<Response>
+    >(async () => new Response(new Blob(["output"], { type: "image/png" })))
+    vi.stubGlobal("fetch", fetcher)
+    render(<ToolPageClient tool={getToolById("watermark")!} />)
+    const trigger = screen.getByRole("combobox", { name: "Watermark type" })
+    await choose(user, trigger, "image")
+    for (const label of ["Choose base image", "Choose watermark image"]) {
+      fireEvent.change(screen.getByLabelText(label), {
+        target: { files: [new File(["abc"], "p.png", { type: "image/png" })] },
+      })
+    }
+    await choose(user, trigger, "text")
+    fireEvent.click(screen.getByRole("button", { name: "Run Watermark" }))
+    await waitFor(() => expect(fetcher).toHaveBeenCalledOnce())
+    const body = fetcher.mock.calls[0][1].body as FormData
+    expect(body.has("overlay")).toBe(false)
+    expect(JSON.parse(body.get("options") as string).kind).toBe("text")
+  })
+
   it("exposes accessible upload and pipeline actions", () => {
     render(<ToolPageClient tool={getToolById("process")!} />)
     expect(

@@ -2,6 +2,7 @@ import { act, render, renderHook, waitFor } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { ToolResult } from "@/components/tool-workspace/tool-result"
+import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard"
 import { useFetch } from "@/hooks/use-fetch"
 import { useLocalStorage } from "@/hooks/use-local-storage"
 import { useSessionStorage } from "@/hooks/use-session-storage"
@@ -27,6 +28,58 @@ describe("audit bugfix regressions (R2)", () => {
     expect(session.result.current[0]).toBe("updated")
     act(() => session.result.current[2]())
     expect(session.result.current[0]).toBe("initial")
+    expect(window.localStorage.getItem("r2-local")).toBeNull()
+    expect(window.sessionStorage.getItem("r2-session")).toBeNull()
+  })
+
+  it.each([
+    [window.localStorage, useLocalStorage],
+    [window.sessionStorage, useSessionStorage],
+  ] as const)(
+    "reads the new key without overwriting its value",
+    (storage, useStorage) => {
+      storage.setItem("next", JSON.stringify("stored"))
+      const { result, rerender } = renderHook(
+        (key: string) => useStorage(key, "initial"),
+        { initialProps: "first" }
+      )
+      act(() => result.current[1]("edited"))
+      rerender("next")
+      expect(result.current[0]).toBe("stored")
+      expect(storage.getItem("next")).toBe(JSON.stringify("stored"))
+      expect(storage.getItem("first")).toBe(JSON.stringify("edited"))
+    }
+  )
+
+  it("passes Headers and FormData through to fetch", async () => {
+    const fetcher = vi.fn(async () => Response.json({ ok: true }))
+    vi.stubGlobal("fetch", fetcher)
+    const headers = new Headers({ "X-Request": "upload" })
+    const body = new FormData()
+    body.append("name", "test")
+    const { result } = renderHook(() =>
+      useFetch("/upload", { init: { method: "POST", headers, body } })
+    )
+    await waitFor(() => expect(result.current.loading).toBe(false))
+    expect(fetcher).toHaveBeenCalledWith(
+      "/upload",
+      expect.objectContaining({ headers, body })
+    )
+  })
+
+  it("reports a rejected legacy clipboard copy and removes its temporary field", async () => {
+    vi.stubGlobal("navigator", {})
+    const original = document.execCommand
+    document.execCommand = () => false
+    try {
+      const { result } = renderHook(useCopyToClipboard)
+      await act(async () => result.current.copyToClipboard("test"))
+      expect(result.current.isCopied).toBe(false)
+      expect(result.current.error?.message).toBe("Clipboard copy failed")
+      expect(document.querySelector("textarea")).toBeNull()
+    } finally {
+      document.execCommand = original
+    }
   })
 
   it("keeps loading=true for a newer request when an older fetch aborts", async () => {

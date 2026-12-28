@@ -40,6 +40,7 @@ export function validateImageFile(
   file: File,
   { maxBytes = MAX_PRIMARY_BYTES }: { maxBytes?: number } = {}
 ): string | null {
+  if (file.size === 0) return `${file.name}: file is empty`
   if (!isAcceptedImageFile(file)) {
     return `${file.name}: unsupported image type`
   }

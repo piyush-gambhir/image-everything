@@ -1,4 +1,4 @@
-import { inflateRawSync } from "node:zlib";
+import { readZip } from "./zip";
 
 import { ArchiveManifestSchema, LIMITS } from "@image-everything/contracts";
 import sharp from "sharp";
@@ -19,7 +19,6 @@ const part = (
 ): UploadedPart => ({ fieldName, filename, buffer });
 
 function image(result: ExecutionResult): ImageExecutionResult {
-  expect(result.kind).toBe("image");
   if (result.kind !== "image") throw new Error("Expected image result");
   return result;
 }
@@ -391,7 +390,6 @@ describe("documented operation variants", () => {
       continueOnError: true,
       filenamePrefix: "partial",
     });
-    expect(partial.kind).toBe("zip");
     if (partial.kind !== "zip") throw new Error("Expected ZIP result");
     const archive = readZip(partial.body);
     const names = [...archive.keys()];
@@ -608,46 +606,113 @@ async function nonBlackBounds(buffer: Buffer): Promise<{
   return { left, top, right, bottom };
 }
 
-function readZip(buffer: Buffer): Map<string, Buffer> {
-  const endSignature = 0x06054b50;
-  let endOffset = buffer.length - 22;
-  while (endOffset >= 0 && buffer.readUInt32LE(endOffset) !== endSignature) {
-    endOffset -= 1;
+it("filters GPS tags from every metadata view even when sourced from XMP", async () => {
+  const jpeg = await sharp((await getFixtures()).basePng)
+    .withXmp(
+      `<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:exif="http://ns.adobe.com/exif/1.0/" exif:GPSLatitude="52,30N" exif:GPSLongitude="13,24E"/></rdf:RDF></x:xmpmeta>`,
+    )
+    .jpeg()
+    .toBuffer();
+  for (const includeGps of [true, false]) {
+    const metadata = await executeRoute("metadata", [part(jpeg, "gps.jpg")], {
+      includeRaw: true,
+      includeGps,
+    });
+    const text = JSON.stringify(metadata.body);
+    if (includeGps) expect(text).toContain("GPSLatitude");
+    else expect(text).not.toMatch(/GPSLatitude|GPSLongitude|52,30N|13,24E/);
   }
-  if (endOffset < 0) throw new Error("ZIP end-of-central-directory not found");
-  const entries = buffer.readUInt16LE(endOffset + 10);
-  let centralOffset = buffer.readUInt32LE(endOffset + 16);
-  const output = new Map<string, Buffer>();
-  for (let index = 0; index < entries; index += 1) {
-    if (buffer.readUInt32LE(centralOffset) !== 0x02014b50) {
-      throw new Error("Invalid ZIP central-directory entry");
-    }
-    const method = buffer.readUInt16LE(centralOffset + 10);
-    const compressedSize = buffer.readUInt32LE(centralOffset + 20);
-    const filenameLength = buffer.readUInt16LE(centralOffset + 28);
-    const extraLength = buffer.readUInt16LE(centralOffset + 30);
-    const commentLength = buffer.readUInt16LE(centralOffset + 32);
-    const localOffset = buffer.readUInt32LE(centralOffset + 42);
-    const name = buffer
-      .subarray(centralOffset + 46, centralOffset + 46 + filenameLength)
-      .toString("utf8");
-    if (buffer.readUInt32LE(localOffset) !== 0x04034b50) {
-      throw new Error("Invalid ZIP local-file entry");
-    }
-    const localNameLength = buffer.readUInt16LE(localOffset + 26);
-    const localExtraLength = buffer.readUInt16LE(localOffset + 28);
-    const bodyOffset = localOffset + 30 + localNameLength + localExtraLength;
-    const compressed = buffer.subarray(bodyOffset, bodyOffset + compressedSize);
-    const body =
-      method === 0
-        ? Buffer.from(compressed)
-        : method === 8
-          ? inflateRawSync(compressed)
-          : (() => {
-              throw new Error(`Unsupported ZIP compression method ${method}`);
-            })();
-    output.set(name, body);
-    centralOffset += 46 + filenameLength + extraLength + commentLength;
-  }
-  return output;
-}
+});
+
+it("applies each enabled rotation in order", async () => {
+  const source = await sharp(Buffer.from([255, 0, 0, 0, 0, 255]), {
+    raw: { width: 2, height: 1, channels: 3 },
+  })
+    .png()
+    .toBuffer();
+  const step = { op: "rotate", options: { angle: 90 } };
+  const result = image(
+    await executeRoute("process", [part(source)], {
+      steps: [step, step],
+      output: { format: "png", lossless: true },
+    }),
+  );
+  expect(
+    (await sharp(result.body).raw().toBuffer()).equals(
+      await sharp(source).rotate(180).raw().toBuffer(),
+    ),
+  ).toBe(true);
+});
+
+it("uses the archived name for a long batch filename", async () => {
+  const source = (await getFixtures()).basePng;
+  const result = await executeRoute(
+    "batch",
+    [part(source, "x".repeat(99) + ".png", "files")],
+    { pipeline: { steps: [], output: { format: "png" } } },
+  );
+  if (result.kind !== "zip") throw new Error("Expected ZIP");
+  const zip = readZip(result.body);
+  const manifest = ArchiveManifestSchema.parse(
+    JSON.parse(zip.get("manifest.json")!.toString()),
+  );
+  const item = manifest.items[0]!;
+  expect(item.status === "success" && zip.has(item.output)).toBe(true);
+});
+
+it("fits tall overlays within the available height", async () => {
+  const tall = await sharp({
+    create: { width: 2, height: 200, channels: 4, background: "#fff" },
+  })
+    .png()
+    .toBuffer();
+  const result = image(
+    await executeRoute(
+      "watermark",
+      [
+        part((await getFixtures()).basePng),
+        part(tall, "overlay.png", "overlay"),
+      ],
+      { kind: "image", scale: 0.5 },
+    ),
+  );
+  expect(result.height).toBe(80);
+});
+
+it("hides the stroke as well as the fill for a zero opacity watermark", async () => {
+  const canvas = await sharp({
+    create: { width: 240, height: 120, channels: 4, background: "#000" },
+  })
+    .png()
+    .toBuffer();
+  const result = image(
+    await executeRoute("watermark", [part(canvas)], {
+      kind: "text",
+      text: "Hidden",
+      opacity: 0,
+      strokeColor: "#ffffff",
+    }),
+  );
+  expect(
+    (await sharp(result.body).raw().toBuffer()).equals(
+      await sharp(canvas).raw().toBuffer(),
+    ),
+  ).toBe(true);
+});
+
+it("makes an alpha-only change visible in the difference image", async () => {
+  const pixel = (alpha: number) =>
+    sharp(Buffer.from([0, 0, 0, alpha]), {
+      raw: { width: 1, height: 1, channels: 4 },
+    })
+      .png()
+      .toBuffer();
+  const result = image(
+    await executeRoute(
+      "compare-diff",
+      [part(await pixel(0)), part(await pixel(255), "other.png", "other")],
+      { includeAlpha: true },
+    ),
+  );
+  expect((await sharp(result.body).raw().toBuffer())[0]).toBe(255);
+});

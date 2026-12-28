@@ -1,22 +1,32 @@
 import { TOOL_MANIFEST, cloneToolDefaults } from "./manifest"
-import type { ToolControl, ToolDefinition } from "./types"
+import type { ControlCondition, ToolControl, ToolDefinition } from "./types"
+
+function describeCondition(condition: ControlCondition): string {
+  const values = condition.oneOf ?? [condition.equals]
+  const clause = `${condition.path} is ${values.join(" or ")}`
+  return condition.and
+    ? `${clause} and ${describeCondition(condition.and)}`
+    : clause
+}
 
 function optionDetails(tool: ToolDefinition) {
-  return tool.controls
-    .filter(
-      (control, index, controls) =>
-        controls.findIndex((candidate) => candidate.path === control.path) ===
-        index
+  const byPath = new Map<string, Set<string>>()
+  for (const control of tool.controls) {
+    const descriptions = byPath.get(control.path) ?? new Set<string>()
+    const condition = control.visibleWhen
+    const when = condition ? `When ${describeCondition(condition)}, ` : ""
+    descriptions.add(
+      when +
+        [control.description ?? control.label, controlDomain(control)]
+          .filter(Boolean)
+          .join(" ")
     )
-    .map((control) => ({
-      path: control.path,
-      description: [
-        control.description ?? control.label,
-        controlDomain(control),
-      ]
-        .filter(Boolean)
-        .join(" "),
-    }))
+    byPath.set(control.path, descriptions)
+  }
+  return Array.from(byPath, ([path, descriptions]) => ({
+    path,
+    description: [...descriptions].join(" "),
+  }))
 }
 
 function controlDomain(control: ToolControl): string {

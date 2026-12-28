@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+import type { Request } from "express";
 import type { MulterOptions } from "@nestjs/platform-express/multer/interfaces/multer-options.interface";
 import {
   LIMITS,
@@ -60,7 +62,6 @@ export function requireSingleFile(
     throw missingInput('Missing required multipart field "file".');
   }
   requireNonEmpty(file);
-  assertAggregate([file]);
   return file;
 }
 
@@ -87,7 +88,6 @@ export function requireWatermarkFiles(
       );
     }
   }
-  assertAggregate(overlay ? [file, overlay] : [file]);
   return { file, ...(overlay ? { overlay } : {}) };
 }
 
@@ -104,7 +104,6 @@ export function requireCompareFiles(
   }
   requireNonEmpty(file);
   requireNonEmpty(other);
-  assertAggregate([file, other]);
   return { file, other };
 }
 
@@ -127,7 +126,6 @@ export function requireMultipleFiles(
     );
   }
   files.forEach(requireNonEmpty);
-  assertAggregate(files);
   return files;
 }
 
@@ -217,4 +215,16 @@ function missingInput(detail: string): ProblemException {
       detail,
     }),
   );
+}
+
+export function bodyOptions(request: Request): string | undefined {
+  const value = (request.body as { options?: unknown } | undefined)?.options;
+  return typeof value === "string" ? value : undefined;
+}
+
+export function requestIdFor(request: Request): string {
+  const supplied = request.header("x-request-id");
+  return supplied && /^[A-Za-z0-9._:-]{1,128}$/.test(supplied)
+    ? supplied
+    : randomUUID();
 }

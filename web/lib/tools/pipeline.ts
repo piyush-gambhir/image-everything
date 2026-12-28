@@ -1,18 +1,17 @@
+import {
+  resizeDefaults,
+  extendDefaults,
+  normalizeDefaults,
+  filterDefaults,
+  enhanceDefaults,
+} from "./defaults"
 import type { ToolControl } from "./types"
 
 export const PIPELINE_STEP_DEFINITIONS = [
   {
     op: "resize",
     label: "Resize",
-    defaults: {
-      width: 1600,
-      fit: "inside",
-      position: "center",
-      kernel: "lanczos3",
-      background: "#00000000",
-      withoutEnlargement: true,
-      withoutReduction: false,
-    },
+    defaults: resizeDefaults,
   },
   {
     op: "crop",
@@ -46,14 +45,7 @@ export const PIPELINE_STEP_DEFINITIONS = [
   {
     op: "extend",
     label: "Extend / pad",
-    defaults: {
-      top: 24,
-      right: 24,
-      bottom: 24,
-      left: 24,
-      mode: "background",
-      background: "#00000000",
-    },
+    defaults: extendDefaults,
   },
   {
     op: "alpha",
@@ -68,25 +60,12 @@ export const PIPELINE_STEP_DEFINITIONS = [
   {
     op: "normalize",
     label: "Normalize / CLAHE",
-    defaults: {
-      mode: "normalize",
-      lower: 1,
-      upper: 99,
-      width: 3,
-      height: 3,
-      maxSlope: 3,
-    },
+    defaults: normalizeDefaults,
   },
   {
     op: "filter",
     label: "Filter",
-    defaults: {
-      kind: "grayscale",
-      alpha: false,
-      value: 128,
-      grayscale: true,
-      color: "#6d5dfc",
-    },
+    defaults: filterDefaults,
   },
   {
     op: "blur-sharpen",
@@ -126,13 +105,7 @@ export const PIPELINE_STEP_DEFINITIONS = [
   {
     op: "quick-enhance",
     label: "Quick enhance",
-    defaults: {
-      normalize: true,
-      brightness: 1,
-      saturation: 1,
-      hue: 0,
-      sharpen: true,
-    },
+    defaults: enhanceDefaults,
   },
 ] as const
 

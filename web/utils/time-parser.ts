@@ -19,6 +19,7 @@ export function parseTime(
       let hours = parseInt(match12[1])
       const minutes = parseInt(match12[2])
       const seconds = match12[3] ? parseInt(match12[3]) : 0
+      if (hours < 1 || hours > 12 || minutes > 59 || seconds > 59) return null
       const period = match12[4].toUpperCase()
 
       if (period === "PM" && hours !== 12) {
@@ -125,6 +126,7 @@ export function parseDate(dateString: string): Date | null {
       }
     }
 
+    if (isoMatch || usMatch) return null
     const date = new Date(trimmed)
     if (!isNaN(date.getTime())) {
       return date

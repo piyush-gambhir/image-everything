@@ -280,6 +280,15 @@ describe("Nest public gateway -> private image worker", () => {
     });
   });
 
+  it("keeps query credentials out of error responses", async () => {
+    const response = await fetch(
+      `${apiOrigin}/api/v2/images/compress?api_key=invalid-secret`,
+      { method: "POST" },
+    );
+    const value = await expectProblem(response, 401, "UNAUTHORIZED");
+    expect(value.instance).toBe("/api/v2/images/compress");
+    expect(JSON.stringify(value)).not.toContain("invalid-secret");
+  });
   it("reports missing inputs with the stable MISSING_INPUT problem", async () => {
     const response = await postMultipart(
       `${apiOrigin}/api/v2/images/compress`,
@@ -573,6 +582,8 @@ async function expectResult(
   definition: RouteDefinition,
   response: Response,
 ): Promise<void> {
+  expect(response.headers.get("cache-control")).toBe("no-store");
+  expect(response.headers.get("x-content-type-options")).toBe("nosniff");
   if (definition.resultKind === "json") {
     expect(response.headers.get("content-type")).toContain("application/json");
     expect(await response.json()).toEqual(fakeJsonResult(definition.id));

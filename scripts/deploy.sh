@@ -46,41 +46,28 @@ if [[ -n "${TURBO_TOKEN:-}" ]]; then
   BUILD_SECRET_ARGS+=(--secret "id=turbo_token,env=TURBO_TOKEN")
 fi
 
-echo "Building ${WORKER_IMAGE_NAME}:${IMMUTABLE_TAG}"
-docker buildx build \
-  --platform "$BUILD_PLATFORMS" \
-  --file workers/image-worker/Dockerfile \
-  ${BUILD_SECRET_ARGS[@]+"${BUILD_SECRET_ARGS[@]}"} \
-  --tag "${WORKER_IMAGE_NAME}:${IMMUTABLE_TAG}" \
-  --tag "${WORKER_IMAGE_NAME}:${CHANNEL_TAG}" \
-  --provenance=true \
-  --push \
-  .
+build_image() {
+  local image="$1" dockerfile="$2"
+  shift 2
+  echo "Building ${image}:${IMMUTABLE_TAG}"
+  docker buildx build \
+    --platform "$BUILD_PLATFORMS" \
+    --file "$dockerfile" \
+    "$@" \
+    ${BUILD_SECRET_ARGS[@]+"${BUILD_SECRET_ARGS[@]}"} \
+    --tag "${image}:${IMMUTABLE_TAG}" \
+    --tag "${image}:${CHANNEL_TAG}" \
+    --provenance=true \
+    --push \
+    .
+}
 
-echo "Building ${API_IMAGE_NAME}:${IMMUTABLE_TAG}"
-docker buildx build \
-  --platform "$BUILD_PLATFORMS" \
-  --file backend/Dockerfile \
-  ${BUILD_SECRET_ARGS[@]+"${BUILD_SECRET_ARGS[@]}"} \
-  --tag "${API_IMAGE_NAME}:${IMMUTABLE_TAG}" \
-  --tag "${API_IMAGE_NAME}:${CHANNEL_TAG}" \
-  --provenance=true \
-  --push \
-  .
-
-echo "Building ${WEB_IMAGE_NAME}:${IMMUTABLE_TAG}"
-docker buildx build \
-  --platform "$BUILD_PLATFORMS" \
-  --file web/Dockerfile \
+build_image "$WORKER_IMAGE_NAME" workers/image-worker/Dockerfile
+build_image "$API_IMAGE_NAME" backend/Dockerfile
+build_image "$WEB_IMAGE_NAME" web/Dockerfile \
   --build-arg "NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}" \
   --build-arg "NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL:-}" \
-  --build-arg "NEXT_PUBLIC_API_KEY=${NEXT_PUBLIC_API_KEY:-}" \
-  ${BUILD_SECRET_ARGS[@]+"${BUILD_SECRET_ARGS[@]}"} \
-  --tag "${WEB_IMAGE_NAME}:${IMMUTABLE_TAG}" \
-  --tag "${WEB_IMAGE_NAME}:${CHANNEL_TAG}" \
-  --provenance=true \
-  --push \
-  .
+  --build-arg "NEXT_PUBLIC_API_KEY=${NEXT_PUBLIC_API_KEY:-}"
 
 echo "Published:"
 echo "  ${WORKER_IMAGE_NAME}:${IMMUTABLE_TAG}"

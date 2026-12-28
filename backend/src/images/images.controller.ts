@@ -1,5 +1,3 @@
-import { randomUUID } from "node:crypto";
-
 import {
   Body,
   Controller,
@@ -32,6 +30,8 @@ import {
 import { ImagesService } from "@/images/images.service";
 import {
   assertAggregate,
+  bodyOptions,
+  requestIdFor,
   multipleUploadOptions,
   pairUploadOptions,
   parseOptionsJson,
@@ -42,26 +42,9 @@ import {
 } from "@/shared/multipart";
 import { ProblemException, problem } from "@/shared/problem";
 import { sendWorkerResponse } from "@/shared/worker-response";
-import type {
-  WorkerResultKind,
-  WorkerUpload,
-} from "@/worker/image-worker.client";
+import type { WorkerUpload } from "@/worker/image-worker.client";
 
 type LegacyOperation = V1OperationId;
-
-const LEGACY_ROUTES: Record<LegacyOperation, { kind: WorkerResultKind }> = {
-  metadata: { kind: "json" },
-  clean: { kind: "image" },
-  compress: { kind: "image" },
-  resize: { kind: "image" },
-  convert: { kind: "image" },
-  crop: { kind: "image" },
-  rotate: { kind: "image" },
-  watermark: { kind: "image" },
-  "auto-enhance": { kind: "image" },
-  transform: { kind: "image" },
-  batch: { kind: "zip" },
-};
 
 @ApiTags("images-v1-compatibility")
 @ApiBearerAuth("api-key")
@@ -228,7 +211,6 @@ export class ImagesController {
     originalName?: string;
     fallbackZipName?: string;
   }): Promise<void> {
-    const mapping = LEGACY_ROUTES[args.operation];
     const contract = V1_OPERATION_MAP[args.operation];
     const definition = getRouteByWorkerPath(`/v2/${contract.v2Route}`);
     if (!definition) {
@@ -257,7 +239,7 @@ export class ImagesController {
     await sendWorkerResponse({
       worker,
       response: args.response,
-      kind: mapping.kind,
+      kind: definition.resultKind,
       routeId: definition.id,
       originalName: args.originalName,
       fallbackZipName: args.fallbackZipName,
@@ -299,16 +281,4 @@ function zodIssues(
       : "options";
     return [{ path: path || "options", message: value.message }];
   });
-}
-
-function bodyOptions(request: Request): string | undefined {
-  const value = (request.body as { options?: unknown } | undefined)?.options;
-  return typeof value === "string" ? value : undefined;
-}
-
-function requestIdFor(request: Request): string {
-  const supplied = request.header("x-request-id");
-  return supplied && /^[A-Za-z0-9._:-]{1,128}$/.test(supplied)
-    ? supplied
-    : randomUUID();
 }
