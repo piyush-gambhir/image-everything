@@ -19,21 +19,6 @@ async function pixels(buffer: Buffer): Promise<number[]> {
   );
 }
 
-const effectIds = [
-  "color-space",
-  "extract-channel",
-  "duotone",
-  "posterize",
-  "solarize",
-  "levels",
-  "color-matrix",
-  "convolve",
-  "morphology",
-  "replace-color",
-  "chroma-key",
-  "noise",
-];
-
 describe("color and pixel effects", () => {
   it.each(["srgb", "b-w", "cmyk"])(
     "encodes a real %s colour space",
@@ -435,7 +420,7 @@ describe("color and pixel effects", () => {
 
   it("rejects animated input via the shared still-image guard", async () => {
     await expect(
-      executeEffect(effectIds[0]!, ANIMATED_GIF, "animated.gif", {}),
+      executeEffect("color-space", ANIMATED_GIF, "animated.gif", {}),
     ).rejects.toMatchObject({ code: "ANIMATED_INPUT_UNSUPPORTED" });
   });
 

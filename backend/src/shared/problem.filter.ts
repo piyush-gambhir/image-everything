@@ -32,11 +32,12 @@ export class ProblemFilter implements ExceptionFilter {
     ) {
       return;
     }
-    const document = this.toProblem(error, request.originalUrl || request.url);
+    const path = (request.originalUrl || request.url).split("?", 1)[0];
+    const document = this.toProblem(error, path);
 
     if (document.status >= 500 && !(error instanceof ProblemException)) {
       this.logger.error(
-        `Request failed: ${request.method} ${request.originalUrl || request.url}`,
+        `Request failed: ${request.method} ${path}`,
         error instanceof Error ? error.stack : undefined,
       );
     }

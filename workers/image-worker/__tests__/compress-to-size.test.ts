@@ -113,11 +113,11 @@ describe("compress-to-size search", () => {
   it("keeps the verdict and encode limit for every maxIterations", async () => {
     for (let maxIterations = 1; maxIterations <= 12; maxIterations += 1) {
       for (let target = 150_000; target < 2_500_000; target *= 1.2) {
-        const { quality, encodes, before } = await run(large, {
+        const { quality, encodes } = await run(large, {
           targetBytes: Math.round(target),
           maxIterations,
         });
-        expect(quality === undefined).toBe(before.best === undefined);
+        expect(quality === undefined).toBe(size.of(20) > Math.round(target));
         expect(encodes).toBeLessThanOrEqual(maxIterations);
       }
     }

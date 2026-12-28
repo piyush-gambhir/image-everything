@@ -105,10 +105,6 @@ function output(pipeline: Sharp, file: FileInput, options: CommonOptions) {
 
 function validateRegion(region: Region, width: number, height: number): void {
   if (
-    region.left < 0 ||
-    region.top < 0 ||
-    region.width <= 0 ||
-    region.height <= 0 ||
     region.left + region.width > width ||
     region.top + region.height > height
   ) {
@@ -365,8 +361,7 @@ export async function executeLayout(
           );
         }
       }
-      let shadow = rawImage(mask, width, height);
-      if (opts.blur > 0) shadow = shadow.blur(opts.blur);
+      const shadow = rawImage(mask, width, height).blur(opts.blur);
       const shadowRaw = await shadow
         .raw()
         .toBuffer({ resolveWithObject: true });
@@ -515,21 +510,11 @@ export async function executeLayout(
     }
     case "icon-set": {
       const opts = IconSetOptionsSchema.parse(rawOptions);
-      if (
-        opts.sizes.reduce((sum, size) => sum + size * size, 0) >
-        LIMITS.maxOutputPixels
-      )
-        throw new DomainError(
-          "OUTPUT_LIMIT_EXCEEDED",
-          "Combined icon dimensions exceed the output pixel limit.",
-          413,
-        );
       const entries: ArchiveEntry[] = [];
       const icons = [];
       const icoImages: { size: number; body: Buffer }[] = [];
       let totalBytes = 0;
       for (const size of opts.sizes) {
-        enforceOutputDimensions(size, size);
         const icon = await encodeImage(
           opened.image
             .clone()
@@ -600,7 +585,6 @@ export async function executeLayout(
       for (const region of opts.regions) {
         let replacement: Buffer;
         if (opts.mode === "solid") {
-          color[3] = 255;
           replacement = Buffer.alloc(region.width * region.height * 4);
           for (let offset = 0; offset < replacement.length; offset += 4)
             color.copy(replacement, offset);

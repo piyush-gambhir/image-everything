@@ -1,3 +1,4 @@
+import { PositionSchema } from "./formats";
 import type { ToolId } from "./registry";
 import { getToolOptionsSchema } from "./registry";
 
@@ -59,27 +60,13 @@ function translateCompress(value: unknown): unknown {
 
 function translateResize(value: unknown): unknown {
   const input = asRecord(value);
-  const allowedPositions = new Set([
-    "center",
-    "top",
-    "right top",
-    "right",
-    "right bottom",
-    "bottom",
-    "left bottom",
-    "left",
-    "left top",
-    "entropy",
-    "attention",
-  ]);
   return {
     width: input.width,
     height: input.height,
     fit: input.fit ?? "cover",
-    position:
-      typeof input.position === "string" && allowedPositions.has(input.position)
-        ? input.position
-        : "center",
+    position: PositionSchema.safeParse(input.position).success
+      ? input.position
+      : "center",
     background: input.background ?? "#00000000",
     withoutEnlargement: input.withoutEnlargement ?? false,
   };

@@ -56,8 +56,16 @@ function deadlineCheck(started: number): void {
   }
 }
 
-async function rgbaImage(buffer: Buffer): Promise<RgbaImage> {
-  const opened = await openStillImage(buffer);
+function applyRgbTable(data: Buffer, lut: Uint8Array) {
+  const started = Date.now();
+  for (let offset = 0; offset < data.length; offset += 4) {
+    if ((offset & 0xfffff) === 0) deadlineCheck(started);
+    data[offset] = lut[data[offset]!]!;
+    data[offset + 1] = lut[data[offset + 1]!]!;
+    data[offset + 2] = lut[data[offset + 2]!]!;
+  }
+}
+function assertRgbaSize(opened: { width: number; height: number }) {
   enforceOutputDimensions(opened.width, opened.height);
   if (opened.width * opened.height * 4 > MAX_RAW_BYTES) {
     throw new DomainError(
@@ -66,6 +74,10 @@ async function rgbaImage(buffer: Buffer): Promise<RgbaImage> {
       413,
     );
   }
+}
+async function rgbaImage(buffer: Buffer): Promise<RgbaImage> {
+  const opened = await openStillImage(buffer);
+  assertRgbaSize(opened);
   const { data, info } = await opened.image
     .toColourspace("srgb")
     .ensureAlpha()
@@ -193,14 +205,7 @@ export async function executeEffect(
     case "extract-channel": {
       const options = ExtractChannelOptionsSchema.parse(inputOptions);
       const opened = await openStillImage(buffer);
-      enforceOutputDimensions(opened.width, opened.height);
-      if (opened.width * opened.height * 4 > MAX_RAW_BYTES) {
-        throw new DomainError(
-          "OUTPUT_LIMIT_EXCEEDED",
-          `Pixel effects require at most ${MAX_RAW_BYTES} bytes of decoded RGBA pixels.`,
-          413,
-        );
-      }
+      assertRgbaSize(opened);
       return encodeImage(
         opened.image
           .toColourspace("srgb")
@@ -214,13 +219,10 @@ export async function executeEffect(
     case "duotone": {
       const options = DuotoneOptionsSchema.parse(inputOptions);
       const image = await rgbaImage(buffer);
-      const dark = rgb(options.dark);
+      const [dr, dg, db] = rgb(options.dark);
       const light = rgb(options.light);
       const amount = options.amount;
       const keep = 1 - amount;
-      const dr = dark[0];
-      const dg = dark[1];
-      const db = dark[2];
       const spanR = light[0] - dr;
       const spanG = light[1] - dg;
       const spanB = light[2] - db;
@@ -250,14 +252,7 @@ export async function executeEffect(
       for (let v = 0; v < 256; v += 1) {
         lut[v] = byte((Math.round((v / 255) * factor) * 255) / factor);
       }
-      const data = image.data;
-      const started = Date.now();
-      for (let offset = 0; offset < data.length; offset += 4) {
-        if ((offset & 0xfffff) === 0) deadlineCheck(started);
-        data[offset] = lut[data[offset]!]!;
-        data[offset + 1] = lut[data[offset + 1]!]!;
-        data[offset + 2] = lut[data[offset + 2]!]!;
-      }
+      applyRgbTable(image.data, lut);
       return finish(image, filename, options);
     }
     case "solarize": {
@@ -268,14 +263,7 @@ export async function executeEffect(
       for (let v = 0; v < 256; v += 1) {
         lut[v] = v >= threshold ? 255 - v : v;
       }
-      const data = image.data;
-      const started = Date.now();
-      for (let offset = 0; offset < data.length; offset += 4) {
-        if ((offset & 0xfffff) === 0) deadlineCheck(started);
-        data[offset] = lut[data[offset]!]!;
-        data[offset + 1] = lut[data[offset + 1]!]!;
-        data[offset + 2] = lut[data[offset + 2]!]!;
-      }
+      applyRgbTable(image.data, lut);
       return finish(image, filename, options);
     }
     case "levels": {
@@ -293,14 +281,7 @@ export async function executeEffect(
             ),
         );
       }
-      const data = image.data;
-      const started = Date.now();
-      for (let offset = 0; offset < data.length; offset += 4) {
-        if ((offset & 0xfffff) === 0) deadlineCheck(started);
-        data[offset] = lut[data[offset]!]!;
-        data[offset + 1] = lut[data[offset + 1]!]!;
-        data[offset + 2] = lut[data[offset + 2]!]!;
-      }
+      applyRgbTable(image.data, lut);
       return finish(image, filename, options);
     }
     case "color-matrix": {
@@ -393,15 +374,9 @@ export async function executeEffect(
     case "replace-color": {
       const options = ReplaceColorOptionsSchema.parse(inputOptions);
       const image = await rgbaImage(buffer);
-      const from = rgb(options.from);
-      const to = rgb(options.to);
+      const [fr, fg, fb] = rgb(options.from);
+      const [tr, tg, tb] = rgb(options.to);
       const squaredTolerance = options.tolerance ** 2;
-      const fr = from[0];
-      const fg = from[1];
-      const fb = from[2];
-      const tr = byte(to[0]);
-      const tg = byte(to[1]);
-      const tb = byte(to[2]);
       const data = image.data;
       const started = Date.now();
       for (let offset = 0; offset < data.length; offset += 4) {
@@ -420,10 +395,7 @@ export async function executeEffect(
     case "chroma-key": {
       const options = ChromaKeyOptionsSchema.parse(inputOptions);
       const image = await rgbaImage(buffer);
-      const key = rgb(options.color);
-      const kr = key[0];
-      const kg = key[1];
-      const kb = key[2];
+      const [kr, kg, kb] = rgb(options.color);
       const tol = options.tolerance;
       const softness = options.softness;
       const data = image.data;

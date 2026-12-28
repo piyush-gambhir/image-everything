@@ -112,8 +112,8 @@ describe("OptionControls", () => {
   })
 
   it("converts datetime-local values to an offset-bearing ISO instant", () => {
-    expect(toIsoDateTime("2026-08-10T12:00")).toMatch(
-      /^2026-08-10T\d{2}:\d{2}:00\.000Z$/
+    expect(toIsoDateTime("2026-08-10T12:00")).toBe(
+      new Date(2026, 7, 10, 12).toISOString()
     )
   })
 

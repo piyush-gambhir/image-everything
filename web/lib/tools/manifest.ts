@@ -1,4 +1,11 @@
 import {
+  resizeDefaults,
+  extendDefaults,
+  normalizeDefaults,
+  filterDefaults,
+  enhanceDefaults,
+} from "./defaults"
+import {
   ENCODER_OPTION_APPLICABILITY,
   getToolOptionsSchema,
 } from "@image-everything/contracts"
@@ -253,6 +260,45 @@ export const CATEGORY_META: Record<
   },
 }
 
+const adjustmentControls = [
+  {
+    type: "range",
+    path: "brightness",
+    label: "Brightness",
+    min: 0.1,
+    max: 3,
+    step: 0.05,
+  },
+  {
+    type: "range",
+    path: "saturation",
+    label: "Saturation",
+    min: 0,
+    max: 3,
+    step: 0.05,
+  },
+  {
+    type: "range",
+    path: "hue",
+    label: "Hue",
+    min: -360,
+    max: 360,
+    step: 1,
+    unit: "°",
+  },
+] as const
+const defaultPipeline = {
+  version: 1,
+  steps: [
+    {
+      id: "step-resize",
+      op: "resize",
+      enabled: true,
+      options: { width: 1600, fit: "inside", withoutEnlargement: true },
+    },
+  ],
+  output: { format: "webp", quality: 82 },
+}
 export const TOOL_MANIFEST = [
   {
     id: "compress",
@@ -429,15 +475,7 @@ export const TOOL_MANIFEST = [
     inputKind: "single",
     resultKind: "image",
     controlMode: "fields",
-    defaults: {
-      width: 1600,
-      fit: "inside",
-      position: "center",
-      kernel: "lanczos3",
-      background: "#00000000",
-      withoutEnlargement: true,
-      withoutReduction: false,
-    },
+    defaults: resizeDefaults,
     controls: [
       {
         type: "number",
@@ -601,40 +639,10 @@ export const TOOL_MANIFEST = [
     inputKind: "single",
     resultKind: "image",
     controlMode: "fields",
-    defaults: {
-      normalize: true,
-      brightness: 1,
-      saturation: 1,
-      hue: 0,
-      sharpen: true,
-    },
+    defaults: enhanceDefaults,
     controls: [
       { type: "boolean", path: "normalize", label: "Normalize contrast" },
-      {
-        type: "range",
-        path: "brightness",
-        label: "Brightness",
-        min: 0.1,
-        max: 3,
-        step: 0.05,
-      },
-      {
-        type: "range",
-        path: "saturation",
-        label: "Saturation",
-        min: 0,
-        max: 3,
-        step: 0.05,
-      },
-      {
-        type: "range",
-        path: "hue",
-        label: "Hue",
-        min: -360,
-        max: 360,
-        step: 1,
-        unit: "°",
-      },
+      ...adjustmentControls,
       { type: "boolean", path: "sharpen", label: "Sharpen" },
     ],
     keywords: ["enhance", "normalize", "brightness", "saturation", "sharpen"],
@@ -811,14 +819,7 @@ export const TOOL_MANIFEST = [
     inputKind: "single",
     resultKind: "image",
     controlMode: "fields",
-    defaults: {
-      top: 24,
-      right: 24,
-      bottom: 24,
-      left: 24,
-      mode: "background",
-      background: "#00000000",
-    },
+    defaults: extendDefaults,
     controls: [
       {
         type: "number",
@@ -929,31 +930,7 @@ export const TOOL_MANIFEST = [
     controlMode: "fields",
     defaults: { brightness: 1, saturation: 1, hue: 0, contrast: 0, gamma: 1 },
     controls: [
-      {
-        type: "range",
-        path: "brightness",
-        label: "Brightness",
-        min: 0.1,
-        max: 3,
-        step: 0.05,
-      },
-      {
-        type: "range",
-        path: "saturation",
-        label: "Saturation",
-        min: 0,
-        max: 3,
-        step: 0.05,
-      },
-      {
-        type: "range",
-        path: "hue",
-        label: "Hue",
-        min: -360,
-        max: 360,
-        step: 1,
-        unit: "°",
-      },
+      ...adjustmentControls,
       {
         type: "range",
         path: "contrast",
@@ -985,14 +962,7 @@ export const TOOL_MANIFEST = [
     inputKind: "single",
     resultKind: "image",
     controlMode: "fields",
-    defaults: {
-      mode: "normalize",
-      lower: 1,
-      upper: 99,
-      width: 3,
-      height: 3,
-      maxSlope: 3,
-    },
+    defaults: normalizeDefaults,
     controls: [
       {
         type: "select",
@@ -1063,13 +1033,7 @@ export const TOOL_MANIFEST = [
     inputKind: "single",
     resultKind: "image",
     controlMode: "fields",
-    defaults: {
-      kind: "grayscale",
-      alpha: false,
-      value: 128,
-      grayscale: true,
-      color: "#6d5dfc",
-    },
+    defaults: filterDefaults,
     controls: [
       {
         type: "select",
@@ -1781,18 +1745,7 @@ export const TOOL_MANIFEST = [
     inputKind: "single",
     resultKind: "image",
     controlMode: "pipeline",
-    defaults: {
-      version: 1,
-      steps: [
-        {
-          id: "step-resize",
-          op: "resize",
-          enabled: true,
-          options: { width: 1600, fit: "inside", withoutEnlargement: true },
-        },
-      ],
-      output: { format: "webp", quality: 82 },
-    },
+    defaults: defaultPipeline,
     controls: [],
     keywords: ["workflow", "chain", "preset", "automation", "recipe"],
   },
@@ -1811,18 +1764,7 @@ export const TOOL_MANIFEST = [
     minimumFiles: 1,
     maximumFiles: 20,
     defaults: {
-      pipeline: {
-        version: 1,
-        steps: [
-          {
-            id: "step-resize",
-            op: "resize",
-            enabled: true,
-            options: { width: 1600, fit: "inside", withoutEnlargement: true },
-          },
-        ],
-        output: { format: "webp", quality: 82 },
-      },
+      pipeline: defaultPipeline,
       continueOnError: true,
       filenamePrefix: "processed",
     },
@@ -1961,11 +1903,6 @@ export const TOOL_ALIASES: Record<string, ToolSlug> = {
   "auto-enhance": "quick-enhance",
   clean: "metadata-cleaner",
   transform: "pipeline",
-  metadata: "metadata-inspector",
-  rotate: "rotate-flip",
-  responsive: "responsive-set",
-  frame: "frame-rounded-corners",
-  collage: "collage-contact-sheet",
 }
 
 export function getToolBySlug(slug: string): ToolDefinition | undefined {

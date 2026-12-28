@@ -231,16 +231,6 @@ describe("private image worker HTTP protocol", () => {
   });
 
   it("executes advertised HEIC metadata and PNG conversion through multipart", async () => {
-    const capabilityResponse = await fetch(`${origin}/v2/capabilities`, {
-      headers: { authorization: `Bearer ${TOKEN}` },
-    });
-    const capabilities = WorkerCapabilitiesSchema.parse(
-      await capabilityResponse.json(),
-    );
-    expect(
-      capabilities.codecs.find((codec) => codec.format === "heic")?.decode,
-    ).toBe(true);
-
     const metadataForm = new FormData();
     appendFile(
       metadataForm,

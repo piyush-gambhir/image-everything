@@ -22,10 +22,14 @@ export function useCopyToClipboard(): UseCopyToClipboardResult {
         textarea.style.position = "fixed"
         textarea.style.left = "-9999px"
         document.body.appendChild(textarea)
-        textarea.focus()
-        textarea.select()
-        document.execCommand("copy")
-        document.body.removeChild(textarea)
+        try {
+          textarea.focus()
+          textarea.select()
+          if (!document.execCommand("copy"))
+            throw new Error("Clipboard copy failed")
+        } finally {
+          textarea.remove()
+        }
       }
       setIsCopied(true)
       setError(null)

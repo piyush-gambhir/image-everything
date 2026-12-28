@@ -37,40 +37,14 @@ const passwordSchema = z
       "Password must contain at least one special character (@, $, !, %, *, ?, &)",
   })
 
-const createImageFileSchema = (maxFileSize: number, allowedTypes: string[]) =>
+const createFileSchema = (
+  kind: string,
+  maxFileSize: number,
+  allowedTypes: string[]
+) =>
   z.object({
     type: z.string().refine((type) => allowedTypes.includes(type), {
-      error: `Invalid image type. Only ${allowedTypes.join(", ")} are allowed.`,
-    }),
-    size: z.number().refine((size) => size <= maxFileSize, {
-      error: `File size should be less than ${maxFileSize / (1024 * 1024)} MB.`,
-    }),
-  })
-
-const createVideoFileSchema = (maxFileSize: number, allowedTypes: string[]) =>
-  z.object({
-    type: z.string().refine((type) => allowedTypes.includes(type), {
-      error: `Invalid video type. Only ${allowedTypes.join(", ")} are allowed.`,
-    }),
-    size: z.number().refine((size) => size <= maxFileSize, {
-      error: `File size should be less than ${maxFileSize / (1024 * 1024)} MB.`,
-    }),
-  })
-
-const createAudioFileSchema = (maxFileSize: number, allowedTypes: string[]) =>
-  z.object({
-    type: z.string().refine((type) => allowedTypes.includes(type), {
-      error: `Invalid audio type. Only ${allowedTypes.join(", ")} are allowed.`,
-    }),
-    size: z.number().refine((size) => size <= maxFileSize, {
-      error: `File size should be less than ${maxFileSize / (1024 * 1024)} MB.`,
-    }),
-  })
-
-const createPDFFileSchema = (maxFileSize: number, allowedTypes: string[]) =>
-  z.object({
-    type: z.string().refine((type) => allowedTypes.includes(type), {
-      error: `Invalid PDF type. Only ${allowedTypes.join(", ")} are allowed.`,
+      error: `Invalid ${kind} type. Only ${allowedTypes.join(", ")} are allowed.`,
     }),
     size: z.number().refine((size) => size <= maxFileSize, {
       error: `File size should be less than ${maxFileSize / (1024 * 1024)} MB.`,
@@ -82,12 +56,9 @@ export const signUpSchema = z.object({
   password: passwordSchema,
 })
 
-export function validateEmail(email: string): {
-  valid: boolean
-  message: string
-} {
+function validate(schema: z.ZodType, input: unknown) {
   try {
-    emailSchema.parse(email)
+    schema.parse(input)
     return { valid: true, message: "" }
   } catch (e) {
     if (e instanceof z.ZodError) {
@@ -96,104 +67,54 @@ export function validateEmail(email: string): {
     return { valid: false, message: "An unknown error occurred" }
   }
 }
+export function validateEmail(email: string): {
+  valid: boolean
+  message: string
+} {
+  return validate(emailSchema, email)
+}
 
 export function validateURL(url: string): { valid: boolean; message: string } {
-  try {
-    urlSchema.parse(url)
-    return { valid: true, message: "" }
-  } catch (e) {
-    if (e instanceof z.ZodError) {
-      return { valid: false, message: e.issues[0]?.message ?? "Invalid input" }
-    }
-    return { valid: false, message: "An unknown error occurred" }
-  }
+  return validate(urlSchema, url)
 }
 
 export function validateString(str: string): {
   valid: boolean
   message: string
 } {
-  try {
-    stringSchema.parse(str)
-    return { valid: true, message: "" }
-  } catch (e) {
-    if (e instanceof z.ZodError) {
-      return { valid: false, message: e.issues[0]?.message ?? "Invalid input" }
-    }
-    return { valid: false, message: "An unknown error occurred" }
-  }
+  return validate(stringSchema, str)
 }
 
 export function validateNumber(num: number): {
   valid: boolean
   message: string
 } {
-  try {
-    numberSchema.parse(num)
-    return { valid: true, message: "" }
-  } catch (e) {
-    if (e instanceof z.ZodError) {
-      return { valid: false, message: e.issues[0]?.message ?? "Invalid input" }
-    }
-    return { valid: false, message: "An unknown error occurred" }
-  }
+  return validate(numberSchema, num)
 }
 
 export function validateInteger(num: number): {
   valid: boolean
   message: string
 } {
-  try {
-    integerSchema.parse(num)
-    return { valid: true, message: "" }
-  } catch (e) {
-    if (e instanceof z.ZodError) {
-      return { valid: false, message: e.issues[0]?.message ?? "Invalid input" }
-    }
-    return { valid: false, message: "An unknown error occurred" }
-  }
+  return validate(integerSchema, num)
 }
 
 export function validateDate(date: Date): { valid: boolean; message: string } {
-  try {
-    dateSchema.parse(date)
-    return { valid: true, message: "" }
-  } catch (e) {
-    if (e instanceof z.ZodError) {
-      return { valid: false, message: e.issues[0]?.message ?? "Invalid input" }
-    }
-    return { valid: false, message: "An unknown error occurred" }
-  }
+  return validate(dateSchema, date)
 }
 
 export function validateStringArray(arr: string[]): {
   valid: boolean
   message: string
 } {
-  try {
-    stringArraySchema.parse(arr)
-    return { valid: true, message: "" }
-  } catch (e) {
-    if (e instanceof z.ZodError) {
-      return { valid: false, message: e.issues[0]?.message ?? "Invalid input" }
-    }
-    return { valid: false, message: "An unknown error occurred" }
-  }
+  return validate(stringArraySchema, arr)
 }
 
 export function validatePassword(password: string): {
   valid: boolean
   message: string
 } {
-  try {
-    passwordSchema.parse(password)
-    return { valid: true, message: "" }
-  } catch (e) {
-    if (e instanceof z.ZodError) {
-      return { valid: false, message: e.issues[0]?.message ?? "Invalid input" }
-    }
-    return { valid: false, message: "An unknown error occurred" }
-  }
+  return validate(passwordSchema, password)
 }
 
 export function validateSignUpCredentials(credentials: {
@@ -203,15 +124,7 @@ export function validateSignUpCredentials(credentials: {
   valid: boolean
   message: string
 } {
-  try {
-    signUpSchema.parse(credentials)
-    return { valid: true, message: "" }
-  } catch (e) {
-    if (e instanceof z.ZodError) {
-      return { valid: false, message: e.issues[0]?.message ?? "Invalid input" }
-    }
-    return { valid: false, message: "An unknown error occurred" }
-  }
+  return validate(signUpSchema, credentials)
 }
 
 export function validateImageFile({
@@ -223,15 +136,10 @@ export function validateImageFile({
   maxFileSize?: number
   allowedTypes?: string[]
 }): { valid: boolean; message: string } {
-  try {
-    createImageFileSchema(maxFileSize, allowedTypes).parse(imageFile)
-    return { valid: true, message: "" }
-  } catch (e) {
-    if (e instanceof z.ZodError) {
-      return { valid: false, message: e.issues[0]?.message ?? "Invalid input" }
-    }
-    return { valid: false, message: "An unknown error occurred" }
-  }
+  return validate(
+    createFileSchema("image", maxFileSize, allowedTypes),
+    imageFile
+  )
 }
 
 export function validateVideoFile({
@@ -243,15 +151,10 @@ export function validateVideoFile({
   maxFileSize?: number
   allowedTypes?: string[]
 }): { valid: boolean; message: string } {
-  try {
-    createVideoFileSchema(maxFileSize, allowedTypes).parse(videoFile)
-    return { valid: true, message: "" }
-  } catch (e) {
-    if (e instanceof z.ZodError) {
-      return { valid: false, message: e.issues[0]?.message ?? "Invalid input" }
-    }
-    return { valid: false, message: "An unknown error occurred" }
-  }
+  return validate(
+    createFileSchema("video", maxFileSize, allowedTypes),
+    videoFile
+  )
 }
 
 export function validatePDFFile({
@@ -263,15 +166,7 @@ export function validatePDFFile({
   maxFileSize?: number
   allowedTypes?: string[]
 }): { valid: boolean; message: string } {
-  try {
-    createPDFFileSchema(maxFileSize, allowedTypes).parse(pdfFile)
-    return { valid: true, message: "" }
-  } catch (e) {
-    if (e instanceof z.ZodError) {
-      return { valid: false, message: e.issues[0]?.message ?? "Invalid input" }
-    }
-    return { valid: false, message: "An unknown error occurred" }
-  }
+  return validate(createFileSchema("PDF", maxFileSize, allowedTypes), pdfFile)
 }
 
 export function validateAudioFile({
@@ -283,13 +178,8 @@ export function validateAudioFile({
   maxFileSize?: number
   allowedTypes?: string[]
 }): { valid: boolean; message: string } {
-  try {
-    createAudioFileSchema(maxFileSize, allowedTypes).parse(audioFile)
-    return { valid: true, message: "" }
-  } catch (e) {
-    if (e instanceof z.ZodError) {
-      return { valid: false, message: e.issues[0]?.message ?? "Invalid input" }
-    }
-    return { valid: false, message: "An unknown error occurred" }
-  }
+  return validate(
+    createFileSchema("audio", maxFileSize, allowedTypes),
+    audioFile
+  )
 }

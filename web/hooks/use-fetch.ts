@@ -28,7 +28,17 @@ export function useFetch<T = unknown>(
   const [error, setError] = useState<unknown>(null)
   const abortRef = useRef<AbortController | null>(null)
 
-  const initStr = init ? JSON.stringify(init) : ""
+  // Track equivalent inline options without rebuilding the request from JSON.
+  const requestKey = init
+    ? JSON.stringify({
+        ...init,
+        headers: Array.from(new Headers(init.headers)),
+        body:
+          init.body instanceof FormData
+            ? Array.from(init.body.entries())
+            : init.body,
+      })
+    : ""
 
   const doFetch = useCallback(async () => {
     abortRef.current?.abort()
@@ -37,10 +47,11 @@ export function useFetch<T = unknown>(
     setLoading(true)
     setError(null)
     try {
-      const initObj = initStr ? (JSON.parse(initStr) as RequestInit) : {}
       const response = await fetch(url, {
-        ...initObj,
-        signal: controller.signal,
+        ...init,
+        signal: init?.signal
+          ? AbortSignal.any([controller.signal, init.signal])
+          : controller.signal,
       })
 
       if (!response.ok) {
@@ -49,6 +60,7 @@ export function useFetch<T = unknown>(
 
       const parseFn = parser ?? ((res: Response) => res.json() as Promise<T>)
       const result = await parseFn(response)
+      if (controller.signal.aborted) return
       setData(result)
       onSuccess?.(result)
     } catch (err) {
@@ -59,7 +71,7 @@ export function useFetch<T = unknown>(
             err !== null &&
             "name" in err &&
             (err as { name: string }).name === "AbortError"
-      if (isAbortError) return
+      if (isAbortError || controller.signal.aborted) return
       setError(err)
       onError?.(err)
     } finally {
@@ -67,13 +79,13 @@ export function useFetch<T = unknown>(
         setLoading(false)
       }
     }
-  }, [url, initStr, parser, onSuccess, onError])
+  }, [url, init, parser, onSuccess, onError])
 
   useEffect(() => {
     if (immediate) void doFetch()
     return () => abortRef.current?.abort()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [url, immediate, initStr, ...deps])
+  }, [url, immediate, requestKey, ...deps])
 
   return { data, loading, error, refetch: doFetch } as const
 }

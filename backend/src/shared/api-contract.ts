@@ -1,4 +1,8 @@
-import { INPUT_MIME_TO_FORMAT, OUTPUT_FORMAT_TO_MIME } from "@/lib/types";
+import {
+  INPUT_MIME_TO_FORMAT,
+  V1_OPERATION_IDS as IMAGE_OPERATIONS,
+} from "@image-everything/contracts";
+import { OUTPUT_FORMAT_TO_MIME } from "@/lib/types";
 
 export const API_VERSION = "v1" as const;
 
@@ -9,20 +13,7 @@ export const MAX_OUTPUT_DIMENSION = 20_000;
 export const MAX_BATCH_FILES = 20;
 export const MAX_TRANSFORM_OPERATIONS = 20;
 
-export const IMAGE_OPERATIONS = [
-  "metadata",
-  "clean",
-  "compress",
-  "resize",
-  "convert",
-  "crop",
-  "rotate",
-  "watermark",
-  "auto-enhance",
-  "transform",
-  "batch",
-] as const;
-
+export { IMAGE_OPERATIONS };
 const CODECS = [
   {
     format: "jpeg",
@@ -83,9 +74,7 @@ const CODECS = [
 ] as const;
 
 export function getCapabilities() {
-  const inputFormats = [
-    ...new Set(Object.values(INPUT_MIME_TO_FORMAT).map(normalizeFormat)),
-  ];
+  const inputFormats = [...new Set(Object.values(INPUT_MIME_TO_FORMAT))];
   const outputFormats = Object.keys(OUTPUT_FORMAT_TO_MIME);
 
   return {
@@ -121,8 +110,4 @@ export function getCapabilities() {
       acceptedCredentials: ["Authorization: Bearer <key>", "?api_key=<key>"],
     },
   };
-}
-
-function normalizeFormat(format: string): string {
-  return format === "jpg" ? "jpeg" : format;
 }

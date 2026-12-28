@@ -160,7 +160,8 @@ export function parseTimestamp(timestamp: string | number): Date | null {
   try {
     if (typeof timestamp === "number") {
       const ts = timestamp < 10000000000 ? timestamp * 1000 : timestamp
-      return new Date(ts)
+      const date = new Date(ts)
+      return Number.isNaN(date.getTime()) ? null : date
     }
 
     const date = new Date(timestamp)
@@ -183,7 +184,7 @@ export function isTimestampExpired(
 ): boolean {
   const date =
     typeof timestamp === "object" ? timestamp : parseTimestamp(timestamp)
-  if (!date) return true
+  if (!date || Number.isNaN(date.getTime())) return true
 
   return Date.now() - date.getTime() > durationMs
 }

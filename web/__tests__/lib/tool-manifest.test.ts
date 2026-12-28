@@ -11,8 +11,9 @@ import {
   getToolById,
   getToolBySlug,
 } from "@/lib/tools/manifest"
+import { API_ENDPOINTS } from "@/lib/tools/api-reference"
 import { TOOL_ICON_REGISTRY } from "@/lib/tools/registry"
-import { TOOL_CONTROL_REGISTRY } from "@/components/tool-workspace/pipeline-builder"
+
 import {
   getValueAtPath,
   matchesCondition,
@@ -22,6 +23,19 @@ import {
 import type { SerializableValue, ToolControl } from "@/lib/tools/types"
 
 describe("v2 tool manifest", () => {
+  it("documents each format's encoder effort range under a single option", () => {
+    const convert = API_ENDPOINTS.find(({ key }) => key === "convert")!
+    const entries = convert.optionDetails.filter(
+      ({ path }) => path === "effort"
+    )
+    expect(entries).toHaveLength(1)
+    const description = entries[0].description
+    expect(description).toMatch(/format is webp.*?Range: 0–6/)
+    expect(description).toMatch(
+      /format is png and lossless is false.*?Range: 1–9/
+    )
+  })
+
   it("is the complete, unique, functional contract surface", () => {
     expect(TOOL_MANIFEST).toHaveLength(TOOL_IDS.length)
     expect(TOOL_MANIFEST.map((tool) => tool.id)).toEqual(TOOL_IDS)
@@ -41,7 +55,9 @@ describe("v2 tool manifest", () => {
       expect(getToolById(tool.id)).toBe(tool)
       expect(getToolBySlug(tool.slug)).toBe(tool)
       expect(TOOL_ICON_REGISTRY[tool.id]).toBeDefined()
-      expect(TOOL_CONTROL_REGISTRY[tool.id]).toBe(tool.controlMode)
+      expect(tool.controlMode).toBe(
+        ["process", "batch"].includes(tool.id) ? "pipeline" : "fields"
+      )
 
       const contractRoute = V2_ROUTE_REGISTRY.find(
         (route) => route.toolId === tool.id && route.id !== "compare-diff"

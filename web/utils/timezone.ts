@@ -21,33 +21,17 @@ export function getTimezoneOffset(
   const dateObj = typeof date === "object" ? date : new Date(date)
   const tz = timezone || getUserTimezone()
 
-  const utcTime = dateObj.getTime()
-
-  const tzDateString = new Intl.DateTimeFormat("en-US", {
+  const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: tz,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: false,
-  }).format(dateObj)
-
-  const [datePart, timePart] = tzDateString.split(", ")
-  const [month, day, year] = datePart.split("/")
-  const [hour, minute, second] = timePart.split(":")
-
-  const tzDate = new Date(
-    parseInt(year),
-    parseInt(month) - 1,
-    parseInt(day),
-    parseInt(hour),
-    parseInt(minute),
-    parseInt(second)
+    timeZoneName: "longOffset",
+  }).formatToParts(dateObj)
+  const offset = parts.find((part) => part.type === "timeZoneName")?.value
+  if (offset === "GMT") return 0
+  const match = offset?.match(/^GMT([+-])(\d+):(\d+)/)
+  if (!match) throw new RangeError("Invalid timezone offset")
+  return (
+    (match[1] === "-" ? -1 : 1) * (Number(match[2]) * 60 + Number(match[3]))
   )
-
-  return (tzDate.getTime() - utcTime) / 60000
 }
 
 /**
@@ -188,8 +172,8 @@ export function isDaylightSavingTime(
 
   const currentOffset = getTimezoneOffset(dateObj, tz)
 
-  const standardOffset = Math.max(janOffset, julOffset)
-  return currentOffset !== standardOffset
+  const standardOffset = Math.min(janOffset, julOffset)
+  return currentOffset > standardOffset
 }
 
 /**
@@ -224,7 +208,7 @@ export function getCommonTimezones(): Record<string, string[]> {
       "America/Denver",
       "America/Los_Angeles",
       "America/Anchorage",
-      "America/Honolulu",
+      "Pacific/Honolulu",
       "America/Toronto",
       "America/Mexico_City",
       "America/Sao_Paulo",
@@ -256,10 +240,10 @@ export function getCommonTimezones(): Record<string, string[]> {
     ],
     Pacific: [
       "Pacific/Auckland",
-      "Pacific/Sydney",
-      "Pacific/Melbourne",
-      "Pacific/Brisbane",
-      "Pacific/Perth",
+      "Australia/Sydney",
+      "Australia/Melbourne",
+      "Australia/Brisbane",
+      "Australia/Perth",
       "Pacific/Fiji",
     ],
     Africa: [

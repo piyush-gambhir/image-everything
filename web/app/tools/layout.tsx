@@ -1,7 +1,1 @@
-import type { ReactNode } from "react"
-
-import { AppShell } from "@/components/app-shell"
-
-export default function ToolsLayout({ children }: { children: ReactNode }) {
-  return <AppShell>{children}</AppShell>
-}
+export { default } from "../[tool]/layout"

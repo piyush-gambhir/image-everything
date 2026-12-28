@@ -297,7 +297,6 @@ export function createImageWorkerServer(
             response.destroy();
             return;
           }
-          setSecurityHeaders(response);
           const problem = asDomainError(error).toProblem(
             requestPath(request),
             id,

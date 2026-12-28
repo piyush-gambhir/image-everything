@@ -244,10 +244,16 @@ async function compareRaw(
       absoluteSum += delta;
       squaresSum += delta * delta;
       if (delta > options.threshold) differs = true;
-      difference[offset] =
-        channel === 3
-          ? 255
-          : Math.min(255, Math.round(delta * options.amplify));
+      const intensity = Math.min(255, Math.round(delta * options.amplify));
+      if (channel === 3) {
+        // The diff itself is opaque. Show alpha differences in the RGB channels.
+        for (let i = offset - 3; i < offset; i++) {
+          difference[i] = Math.max(difference[i]!, intensity);
+        }
+        difference[offset] = 255;
+      } else {
+        difference[offset] = intensity;
+      }
     }
     if (differs) differingPixels += 1;
   }

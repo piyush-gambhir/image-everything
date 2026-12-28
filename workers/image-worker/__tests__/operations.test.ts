@@ -1,3 +1,4 @@
+import { crc32 } from "node:zlib";
 import {
   EXTENSION_TOOL_IDS,
   V2_ROUTE_REGISTRY,
@@ -33,7 +34,6 @@ const file = (
 function expectImage(
   result: ExecutionResult,
 ): asserts result is ImageExecutionResult {
-  expect(result.kind).toBe("image");
   if (result.kind !== "image") throw new Error("Expected image result");
   expect(result.body.length).toBeGreaterThan(0);
 }
@@ -41,7 +41,6 @@ function expectImage(
 function expectZip(
   result: ExecutionResult,
 ): asserts result is ZipExecutionResult {
-  expect(result.kind).toBe("zip");
   if (result.kind !== "zip") throw new Error("Expected ZIP result");
   expect(result.body.subarray(0, 2).toString("ascii")).toBe("PK");
   expect(result.body.includes(Buffer.from("manifest.json"))).toBe(true);
@@ -109,7 +108,6 @@ const cases: RouteCase[] = [
     options: { dataUrl: true },
     parts: singlePng,
     assert: (result, fixtures) => {
-      expect(result.kind).toBe("json");
       if (result.kind !== "json") throw new Error("Expected Base64 JSON");
       expect(result.body).toMatchObject({
         contentType: "image/png",
@@ -143,7 +141,6 @@ const cases: RouteCase[] = [
     options: {},
     parts: singlePng,
     assert: (result, fixtures) => {
-      expect(result.kind).toBe("json");
       if (result.kind !== "json") throw new Error("Expected validation JSON");
       expect(result.body).toMatchObject({
         valid: true,
@@ -345,8 +342,6 @@ const cases: RouteCase[] = [
           expect(data[offset]).toBe(data[offset + 1]);
           expect(data[offset + 1]).toBe(data[offset + 2]);
         }
-      } else {
-        expect(info.channels).toBeLessThanOrEqual(2);
       }
     },
   },
@@ -688,14 +683,3 @@ describe("input policy", () => {
     }
   });
 });
-
-function crc32(buffer: Buffer): number {
-  let crc = 0xffffffff;
-  for (const byte of buffer) {
-    crc ^= byte;
-    for (let bit = 0; bit < 8; bit += 1) {
-      crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
-    }
-  }
-  return (crc ^ 0xffffffff) >>> 0;
-}

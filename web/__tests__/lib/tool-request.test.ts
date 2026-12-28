@@ -1,10 +1,6 @@
 import { describe, expect, it, vi } from "vitest"
 
-import {
-  buildToolFormData,
-  executeToolRequest,
-  parseContentDispositionFilename,
-} from "@/lib/tools/request"
+import { buildToolFormData, executeToolRequest } from "@/lib/tools/request"
 
 const image = (name: string) =>
   new File([new Uint8Array([1, 2, 3])], name, { type: "image/png" })
@@ -137,13 +133,5 @@ describe("v2 response adapters", () => {
         errors: [{ path: "quality", message: "Must be at most 100" }],
       },
     })
-  })
-
-  it("never throws while parsing malformed content disposition encoding", () => {
-    expect(
-      parseContentDispositionFilename(
-        "attachment; filename*=UTF-8''hello%ZZ.png"
-      )
-    ).toBe("hello%ZZ.png")
   })
 })

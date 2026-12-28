@@ -75,11 +75,14 @@ export function getMonthName(
  * @returns {number} The week number (1-53).
  */
 export function getWeekNumber(date: Date | string | number): number {
-  const dateObj = typeof date === "object" ? new Date(date) : new Date(date)
-  const firstDayOfYear = new Date(dateObj.getFullYear(), 0, 1)
-  const pastDaysOfYear =
-    (dateObj.getTime() - firstDayOfYear.getTime()) / 86400000
-  return Math.ceil((pastDaysOfYear + firstDayOfYear.getDay() + 1) / 7)
+  const input = new Date(date)
+  // ISO weeks belong to the year containing their Thursday.
+  const thursday = new Date(
+    Date.UTC(input.getFullYear(), input.getMonth(), input.getDate())
+  )
+  thursday.setUTCDate(thursday.getUTCDate() + 4 - (thursday.getUTCDay() || 7))
+  const first = Date.UTC(thursday.getUTCFullYear(), 0, 1)
+  return 1 + Math.floor((thursday.getTime() - first) / 604800000)
 }
 
 /**

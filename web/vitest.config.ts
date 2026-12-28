@@ -26,10 +26,6 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "./"),
-      "@/app": path.resolve(import.meta.dirname, "./app"),
-      "@/hooks": path.resolve(import.meta.dirname, "./hooks"),
-      "@/utils": path.resolve(import.meta.dirname, "./utils"),
-      "@/components": path.resolve(import.meta.dirname, "./components"),
       "@image-everything/contracts": path.resolve(
         import.meta.dirname,
         "../packages/image-contracts/src/index.ts"

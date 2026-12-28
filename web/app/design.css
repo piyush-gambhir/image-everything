@@ -10,11 +10,6 @@
   font-weight: 100 1000;
   font-display: swap;
 }
-@font-face {
-  font-family: HomePen;
-  src: url("./pen.woff2") format("woff2");
-  font-display: swap;
-}
 :root {
   --paper: #fbfaf8;
   --ink: #1c191f;
@@ -44,9 +39,6 @@ body {
   align-items: center;
   gap: 0.48rem;
   line-height: 1.15;
-  color: white;
-  background: #111;
-  padding: 0.58rem 0.78rem;
   border-radius: 0.8rem;
   font-size: 0.94rem;
   font-weight: 600;
@@ -54,8 +46,6 @@ body {
   white-space: nowrap;
 }
 .product-mark svg {
-  width: 1.22em;
-  height: 1.22em;
   flex: none;
 }
 .product-banner {
@@ -67,22 +57,14 @@ body {
 .product-banner h1,
 #nd-page h1 {
   font-size: clamp(2rem, 3.5vw, 3.35rem);
-  font-weight: 700;
-  line-height: 1.08;
-  letter-spacing: -0.055em;
 }
 .product-banner p {
   color: #4b4544;
 }
 .product-label {
   display: block;
-  font:
-    400 1.07rem/1.3 HomePen,
-    cursive;
   text-transform: uppercase;
-  color: #524948;
   margin-bottom: 0.7rem;
-  letter-spacing: 0.02em;
 }
 .site-footer {
   background: #111;
@@ -276,7 +258,6 @@ html:root {
 }
 #nd-page .prose :where(h2, h3) {
   font-weight: 700;
-  letter-spacing: -0.034em;
 }
 #nd-page .prose a {
   text-underline-offset: 3px;
@@ -294,9 +275,7 @@ html:root {
 .workbar a[href*="docs"] {
   background: var(--ink);
   color: #fff;
-  border-radius: 999px;
   padding: 0.5rem 1rem;
-  font-weight: 500;
 }
 .workbar a[href*="docs"]:hover {
   background: #363536;
@@ -319,8 +298,6 @@ html:root {
 }
 .directory section h2 {
   font-size: 1.6rem;
-  letter-spacing: -0.04em;
-  font-weight: 700;
 }
 .directory section ul {
   margin: 1rem 0 0;
@@ -328,7 +305,6 @@ html:root {
 }
 .directory section li a {
   background: #fff;
-  padding: 1.15rem;
   border-radius: 1.15rem;
 }
 .directory section li a > span:first-child {
@@ -338,12 +314,6 @@ html:root {
 }
 .directory section li:nth-child(3n + 2) a > span:first-child {
   background: #ffe2cc;
-}
-.directory section li:nth-child(3n) a > span:first-child {
-  background: #f8dfea;
-}
-.directory section li a:hover {
-  background: color-mix(in srgb, var(--tint) 62%, white);
 }
 @media (prefers-reduced-motion: no-preference) {
   .directory section li a {
@@ -375,9 +345,6 @@ html:root {
 [data-slot="sidebar-header"] [data-sidebar="menu-button"] {
   color: var(--ink);
   background: transparent;
-}
-[data-slot="sidebar-header"] input {
-  border-radius: 999px;
 }
 
 .workbar {
@@ -506,9 +473,6 @@ main :is(.btn-primary, [data-variant="default"]) {
     outline: 3px solid Highlight !important;
   }
 }
-[data-slot="sidebar-header"] input {
-  background: #fff9;
-}
 [data-slot="sidebar-content"] {
   scrollbar-width: thin;
   scrollbar-color: #ccc9c5 transparent;
@@ -524,9 +488,6 @@ main :is(.btn-primary, [data-variant="default"]) {
   padding: 0;
 }
 .product-mark svg {
-  background: var(--tint);
-  padding: 5px;
-  border-radius: 8px;
   width: 1.85rem;
   height: 1.85rem;
 }

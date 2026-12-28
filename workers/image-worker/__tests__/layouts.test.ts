@@ -50,12 +50,10 @@ function image(
   result: ExecutionResult,
 ): asserts result is ImageExecutionResult {
   expect(result.kind).toBe("image");
-  if (result.kind !== "image") throw new Error("Expected image");
 }
 
 function zip(result: ExecutionResult): asserts result is ZipExecutionResult {
   expect(result.kind).toBe("zip");
-  if (result.kind !== "zip") throw new Error("Expected ZIP");
 }
 
 async function pixels(buffer: Buffer) {

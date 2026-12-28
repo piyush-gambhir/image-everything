@@ -22,7 +22,6 @@ export type WorkerExecution = {
   route: string;
   uploads: WorkerUpload[];
   options?: unknown;
-  rawOptions?: string;
   requestId?: string;
   /** Aborts when the public client no longer wants the result. */
   signal?: AbortSignal;
@@ -84,9 +83,7 @@ export class ImageWorkerClient {
       });
       form.append(upload.fieldName, blob, upload.file.originalname || "image");
     }
-    if (input.rawOptions !== undefined) {
-      form.append("options", input.rawOptions);
-    } else if (input.options !== undefined) {
+    if (input.options !== undefined) {
       form.append("options", JSON.stringify(input.options));
     }
 

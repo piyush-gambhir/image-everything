@@ -2,7 +2,6 @@
 
 import * as React from "react"
 
-import { imageApiPath } from "@/lib/api"
 import {
   executeToolRequest,
   type BinaryToolResponse,
@@ -12,10 +11,6 @@ import {
   type ToolResponse,
 } from "@/lib/tools/request"
 import type { SerializableValue, ToolResultKind } from "@/lib/tools/types"
-
-export type ImageOperationResult = BinaryToolResponse & { url: string }
-
-export type ImageOperationError = ToolProblem
 
 /** Why a finished primary result has no auxiliary result (yet). */
 export type AuxiliaryState =
@@ -219,48 +214,6 @@ export function useToolOperation({
     result,
     error,
     isStale: result !== null && result.revision !== revision,
-  }
-}
-
-export function useImageOperation(operation: string) {
-  const endpoint = operation.startsWith("/")
-    ? operation
-    : imageApiPath(operation)
-  const operationState = useToolOperation({
-    endpoint,
-    resultKind: "image",
-    revision: 0,
-  })
-
-  const run = React.useCallback(
-    async (
-      file: File,
-      options?: unknown,
-      extras?: Record<string, File | undefined>
-    ) => {
-      const result = await operationState.run(
-        extras?.overlay
-          ? { kind: "overlay", file, overlay: extras.overlay }
-          : { kind: "single", file },
-        options as Record<string, SerializableValue> | undefined
-      )
-      return result?.primary.kind === "image" || result?.primary.kind === "zip"
-        ? result.primary
-        : undefined
-    },
-    [operationState]
-  )
-
-  return {
-    run,
-    reset: operationState.reset,
-    isLoading: operationState.isLoading,
-    result:
-      operationState.result?.primary.kind === "image" ||
-      operationState.result?.primary.kind === "zip"
-        ? operationState.result.primary
-        : null,
-    error: operationState.error,
   }
 }
 

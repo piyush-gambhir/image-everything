@@ -93,6 +93,8 @@ export function OptionControls({
               }
             }
             if (
+              candidate.visibleWhen &&
+              !matchesCondition(value, candidate.visibleWhen) &&
               matchesCondition(updated, candidate.visibleWhen) &&
               getValueAtPath(updated, candidate.path) === undefined
             ) {
@@ -100,6 +102,17 @@ export function OptionControls({
               if (fallback !== undefined) {
                 updated = setValueAtPath(updated, candidate.path, fallback)
               }
+            }
+          }
+          if (
+            controls.some((c) => c.path === "percent") &&
+            next !== undefined
+          ) {
+            if (control.path === "percent") {
+              delete updated.width
+              delete updated.height
+            } else if (control.path === "width" || control.path === "height") {
+              delete updated.percent
             }
           }
           onChange(updated)
@@ -133,7 +146,7 @@ function ControlField({
   onChange: (value: SerializableValue | undefined) => void
   unavailableFormats: ReadonlySet<string>
 }) {
-  const id = `option-${control.path.replace(/[^a-z0-9]/gi, "-")}`
+  const id = React.useId()
 
   if (control.type === "boolean") {
     return (

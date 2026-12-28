@@ -21,7 +21,11 @@ import {
 } from "@image-everything/contracts";
 
 import { readResponseBytes } from "@/shared/fetch-body";
-import { attachmentHeader, outputFilename } from "@/shared/image-response";
+import {
+  attachmentHeader,
+  outputFilename,
+  replaceUnsafeCodePoints,
+} from "@/shared/image-response";
 import { ProblemException, problem } from "@/shared/problem";
 import type { WorkerResultKind } from "@/worker/image-worker.client";
 
@@ -125,7 +129,7 @@ async function sendResponse(args: WorkerResponseOptions): Promise<void> {
       stream.off("error", onStreamError);
       args.response.off("error", onResponseError);
       args.response.off("finish", onFinish);
-      args.response.off("close", onClose);
+      args.response.off("close", onResponseError);
       if (error) reject(error);
       else resolve();
     };
@@ -144,14 +148,10 @@ async function sendResponse(args: WorkerResponseOptions): Promise<void> {
       finish();
     };
     const onFinish = () => finish();
-    const onClose = () => {
-      stream.destroy();
-      finish();
-    };
     stream.once("error", onStreamError);
     args.response.once("error", onResponseError);
     args.response.once("finish", onFinish);
-    args.response.once("close", onClose);
+    args.response.once("close", onResponseError);
     stream.pipe(args.response);
   });
 }
@@ -330,15 +330,6 @@ function safeWorkerFilename(header: string | null): string | null {
     .replace(/[. ]+$/, "")
     .trim();
   return Array.from(candidate).slice(0, 160).join("") || null;
-}
-
-function replaceUnsafeCodePoints(value: string): string {
-  return Array.from(value, (character) => {
-    const codePoint = character.codePointAt(0) ?? 0;
-    const isControl = codePoint <= 0x1f || codePoint === 0x7f;
-    const isUnpairedSurrogate = codePoint >= 0xd800 && codePoint <= 0xdfff;
-    return isControl || isUnpairedSurrogate ? "_" : character;
-  }).join("");
 }
 
 function extensionForMime(mime: string): string | null {

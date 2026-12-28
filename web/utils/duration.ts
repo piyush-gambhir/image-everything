@@ -9,102 +9,42 @@ export const TIME_CONSTANTS = {
   YEAR: 365 * 24 * 60 * 60 * 1000,
 } as const
 
-/**
- * Converts milliseconds to seconds.
- *
- * @param {number} milliseconds - The duration in milliseconds.
- * @returns {number} The duration in seconds.
- */
 export function msToSeconds(milliseconds: number): number {
   return milliseconds / TIME_CONSTANTS.SECOND
 }
 
-/**
- * Converts milliseconds to minutes.
- *
- * @param {number} milliseconds - The duration in milliseconds.
- * @returns {number} The duration in minutes.
- */
 export function msToMinutes(milliseconds: number): number {
   return milliseconds / TIME_CONSTANTS.MINUTE
 }
 
-/**
- * Converts milliseconds to hours.
- *
- * @param {number} milliseconds - The duration in milliseconds.
- * @returns {number} The duration in hours.
- */
 export function msToHours(milliseconds: number): number {
   return milliseconds / TIME_CONSTANTS.HOUR
 }
 
-/**
- * Converts milliseconds to days.
- *
- * @param {number} milliseconds - The duration in milliseconds.
- * @returns {number} The duration in days.
- */
 export function msToDays(milliseconds: number): number {
   return milliseconds / TIME_CONSTANTS.DAY
 }
 
-/**
- * Converts milliseconds to weeks.
- *
- * @param {number} milliseconds - The duration in milliseconds.
- * @returns {number} The duration in weeks.
- */
 export function msToWeeks(milliseconds: number): number {
   return milliseconds / TIME_CONSTANTS.WEEK
 }
 
-/**
- * Converts seconds to milliseconds.
- *
- * @param {number} seconds - The duration in seconds.
- * @returns {number} The duration in milliseconds.
- */
 export function secondsToMs(seconds: number): number {
   return seconds * TIME_CONSTANTS.SECOND
 }
 
-/**
- * Converts minutes to milliseconds.
- *
- * @param {number} minutes - The duration in minutes.
- * @returns {number} The duration in milliseconds.
- */
 export function minutesToMs(minutes: number): number {
   return minutes * TIME_CONSTANTS.MINUTE
 }
 
-/**
- * Converts hours to milliseconds.
- *
- * @param {number} hours - The duration in hours.
- * @returns {number} The duration in milliseconds.
- */
 export function hoursToMs(hours: number): number {
   return hours * TIME_CONSTANTS.HOUR
 }
 
-/**
- * Converts days to milliseconds.
- *
- * @param {number} days - The duration in days.
- * @returns {number} The duration in milliseconds.
- */
 export function daysToMs(days: number): number {
   return days * TIME_CONSTANTS.DAY
 }
 
-/**
- * Converts weeks to milliseconds.
- *
- * @param {number} weeks - The duration in weeks.
- * @returns {number} The duration in milliseconds.
- */
 export function weeksToMs(weeks: number): number {
   return weeks * TIME_CONSTANTS.WEEK
 }
@@ -198,7 +138,7 @@ export function formatDuration(
 ): string {
   const { verbose = false, maxUnits = 2, compact = false } = options
 
-  if (milliseconds === 0) {
+  if (Math.abs(milliseconds) < TIME_CONSTANTS.SECOND) {
     return verbose ? "0 seconds" : "0s"
   }
 
@@ -336,7 +276,8 @@ export function getDurationProgress(
 ): number {
   const start = typeof startDate === "object" ? startDate : new Date(startDate)
   const elapsed = Date.now() - start.getTime()
-  return Math.min(100, (elapsed / durationMs) * 100)
+  if (durationMs <= 0) return elapsed < 0 ? 0 : 100
+  return Math.min(100, Math.max(0, (elapsed / durationMs) * 100))
 }
 
 /**

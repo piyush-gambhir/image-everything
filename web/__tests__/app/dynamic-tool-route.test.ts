@@ -14,7 +14,6 @@ describe("dynamic v2 tool route", () => {
     expect(generateStaticParams()).toEqual(
       TOOL_MANIFEST.map((tool) => ({ tool: tool.slug }))
     )
-    expect(generateStaticParams()).toHaveLength(TOOL_MANIFEST.length)
     for (const tool of TOOL_MANIFEST) {
       expect(resolveToolSlug(tool.id)).toBe(tool.slug)
     }
